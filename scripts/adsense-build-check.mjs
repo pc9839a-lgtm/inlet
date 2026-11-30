@@ -18,9 +18,7 @@ const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || '';
 if (!new RegExp(`<meta\\s+name=["']google-adsense-account["']\\s+content=["']ca-pub-${publisher}["']`, 'i').test(head)) {
   throw new Error('AdSense check: publisher account meta missing from root <head>');
 }
-if (!head.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-' + publisher)) {
-  throw new Error('AdSense check: publisher verification script missing from root <head>');
-}
+// The account meta and ads.txt verify ownership without loading Auto ads in the shared SPA.
 
 const ads = load('ads.txt');
 const entry = `google.com, pub-${publisher}, DIRECT, f08c47fec0942fa0`;
@@ -36,4 +34,4 @@ if (!load('sitemap.xml').includes('https://pagero.kr/')) {
   throw new Error('AdSense check: root sitemap is missing pagero.kr');
 }
 
-console.log('AdSense build checks passed: root publisher metadata, script, ads.txt, robots and sitemap');
+console.log('AdSense build checks passed: root publisher metadata, ads.txt, robots and sitemap');
