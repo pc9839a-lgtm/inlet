@@ -106,6 +106,27 @@ function prepareHeaders(sourceHeaders, { publicCanonicalHost = false } = {}) {
   return headers;
 }
 
+// Keep Google ads on verified, indexable editorial articles only.
+export function isLifeEditorialAdPage(html, hostname, pathname, status) {
+  if (hostname !== 'pagero.kr' || status !== 200) return false;
+  const match = pathname.match(/^\/life\/(car|support|food)\/[a-z0-9-]+\/?$/);
+  if (!match) return false;
+  const canonical = 'https://pagero.kr' + pathname.replace(/\/?$/, '/');
+  if (!html.includes('<link rel="canonical" href="' + canonical + '">')) return false;
+  if (/<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*\bnoindex\b/i.test(html)) return false;
+  return match[1] === 'food'
+    ? /<article\b[^>]*\bclass=["']food-guide(?:\s|["'])/i.test(html)
+    : /\bclass=["']article-content(?:\s|["'])/i.test(html);
+}
+
+export function removeLifeGoogleAds(html) {
+  return html
+    .replace(/<div\b[^>]*\bclass=["']ad-slot["'][^>]*>\s*<span\b[^>]*>ADVERTISEMENT<\/span>\s*<ins\b[^>]*\bclass=["']adsbygoogle["'][^>]*>[\s\S]*?<\/ins>\s*<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>\s*<\/div>/gi, '')
+    .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["'](?:https:)?\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/gi, '')
+    .replace(/<ins\b[^>]*\bclass=["']adsbygoogle(?:\s[^"']*)?["'][^>]*>[\s\S]*?<\/ins>/gi, '')
+    .replace(/<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>/gi, '');
+}
+
 function proxyErrorHtml() {
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>생활비서 연결 오류</title></head><body><main><h1>생활비서 페이지를 불러오지 못했습니다.</h1><p>잠시 후 다시 시도해 주세요.</p></main></body></html>`;
 }
@@ -187,6 +208,11 @@ export async function onRequest(context) {
 
   let text = await upstreamResponse.text();
   text = rewriteLifeText(text, contentType);
+  if (contentType.toLowerCase().includes('text/html')) {
+    const allowed = isLifeEditorialAdPage(text, incoming.hostname.toLowerCase(), incoming.pathname, upstreamResponse.status);
+    if (!allowed) text = removeLifeGoogleAds(text);
+    headers.set('X-Pagero-Ad-Policy', allowed ? 'editorial-only' : 'excluded');
+  }
 
   return new Response(text, {
     status: upstreamResponse.status,
