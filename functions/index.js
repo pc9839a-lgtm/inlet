@@ -9,7 +9,6 @@ const C63_HOME_HTML = `<!doctype html>
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="description" content="페이지로에서 모바일 랜딩페이지를 만들고 접수와 통계를 한곳에서 관리하세요." />
   <link rel="canonical" href="https://pagero.kr/" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1906196934401001" crossorigin="anonymous"></script>
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -39,7 +38,7 @@ const C63_HOME_HTML = `<!doctype html>
   <link rel="modulepreload" crossorigin href="/c63-assets/monthRange-D959kZuv.js">
   <link rel="stylesheet" crossorigin href="/c63-assets/index-B0Q5rFVf.css?v=20260928-mobile-root-v3-static-stack">
   <link rel="stylesheet" href="/c63-life-bridge.css?v=20261130-life-discovery">
-  <script defer src="/c63-life-bridge.js?v=20261130-life-discovery"></script>
+  <script defer src="/c63-life-bridge.js?v=20261130-life-updated"></script>
   <link rel="stylesheet" href="/c63-practical-bridge.css?v=20261101-2240-c">
   <script defer src="/c63-practical-bridge.js?v=20261101-2240-c"></script>
   <style>
