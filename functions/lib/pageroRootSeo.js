@@ -96,7 +96,9 @@ function enrichRootFallback(html) {
   const heroAfter = '<small>모바일 랜딩페이지 제작·운영 서비스</small><h1>페이지로 - 모바일 랜딩페이지 제작과 접수 관리</h1><p>페이지로(PAGERO)는 상담 신청, 방문 예약, 견적 문의, 이벤트 접수용 모바일 랜딩페이지를 빠르게 만들고, 접수 내역과 페이지 방문·버튼 클릭·문의 전환 통계까지 한곳에서 관리할 수 있는 웹 기반 제작·운영 서비스입니다.</p>';
   let next = html.replace(heroBefore, heroAfter);
 
-  const lifeStart = '<section class="pagero-ssr-life"><h2>생활에 필요한 정보를 한곳에</h2>';
+  // Match the stable section identity, not editable marketing copy.
+  const lifeStart = next.match(/<section\b[^>]*\baria-labelledby="pagero-ssr-life-title"[^>]*>/)?.[0]
+    || '<section class="pagero-ssr-life"><h2>생활에 필요한 정보를 한곳에</h2>';
   if (next.includes(lifeStart) && !next.includes('페이지로는 어떤 서비스인가요?')) {
     const brandSection = '<section class="pagero-ssr-life"><h2>페이지로는 어떤 서비스인가요?</h2><p>페이지로는 개발 지식이 없어도 모바일 중심 랜딩페이지를 제작하고 실제 문의 접수까지 운영할 수 있도록 만든 서비스입니다. 보험·병원·교육·행사·예약·상담처럼 고객의 연락처와 요청사항을 받아야 하는 업무에서 페이지 제작과 접수 관리를 따로 나누지 않고 한 흐름으로 사용할 수 있습니다.</p><div class="pagero-ssr-grid"><article class="pagero-ssr-card"><h2>노코드 페이지 제작</h2><p>텍스트, 이미지, 버튼, 신청폼을 조합해 모바일 화면에 맞는 랜딩페이지를 구성하고 공개할 수 있습니다.</p></article><article class="pagero-ssr-card"><h2>문의 접수 관리</h2><p>상담 신청과 예약·견적 요청을 페이지에서 받고 접수함에서 확인해 후속 업무로 이어갈 수 있습니다.</p></article><article class="pagero-ssr-card"><h2>전환 흐름 확인</h2><p>페이지 방문과 주요 버튼 클릭, 문의 전환 데이터를 확인해 어떤 페이지가 실제 접수로 이어지는지 파악할 수 있습니다.</p></article><article class="pagero-ssr-card"><h2>페이지로 브랜드</h2><p>페이지로(PAGERO)의 공식 웹사이트는 pagero.kr이며 서비스 소개, 이용 안내, 개인정보처리방침과 생활정보 콘텐츠를 같은 도메인에서 제공합니다.</p></article></div></section>';
     next = next.replace(lifeStart, `${brandSection}${lifeStart}`);
