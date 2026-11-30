@@ -137,7 +137,7 @@
     renderPosts(fallbackPosts);
     latestPosts().then((items) => {
       if (items.length < 4) return;
-      listTitle.textContent = '최신 생활정보';
+      listTitle.textContent = '최근 업데이트된 생활정보';
       renderPosts(items);
     });
 
