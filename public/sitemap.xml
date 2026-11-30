@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://pagero.kr/</loc></url>
+  <url><loc>https://pagero.kr/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://pagero.kr/life/</loc></url>
   <url><loc>https://pagero.kr/about</loc></url>
   <url><loc>https://pagero.kr/contact</loc></url>
   <url><loc>https://pagero.kr/tools/lead-calculator/</loc></url>
   <url><loc>https://pagero.kr/tools/form-planner/</loc><lastmod>2026-11-01</lastmod></url>
   <url><loc>https://pagero.kr/guide/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://pagero.kr/guide/landing-page-prelaunch/</loc></url>
-  <url><loc>https://pagero.kr/privacy</loc></url>
+  <url><loc>https://pagero.kr/privacy</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://pagero.kr/terms</loc></url>
   <url><loc>https://pagero.kr/guide/lead-funnel-metrics/</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://pagero.kr/guide/form-submission-debug/</loc><lastmod>2026-10-13</lastmod></url>
