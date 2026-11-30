@@ -290,7 +290,7 @@ const WAYZI_STATIC_PAGES = {
   '/privacy': {
     eyebrow: '정책 안내',
     title: '개인정보처리방침',
-    updatedAt: '2026.05.26',
+    updatedAt: '2026.11.30',
     links: [
       ['홈으로', '/'],
       ['사이트 소개', '/about'],
@@ -336,6 +336,10 @@ const WAYZI_STATIC_PAGES = {
       {
         title: '9. 문의처',
         body: ['개인정보 열람, 정정, 삭제, 처리정지 요청은 서비스 내 문의 채널 또는 관리자에게 접수할 수 있습니다. 문의 이메일: support@pagero.kr'],
+      },
+      {
+        title: '10. 쿠키, 방문 분석 및 Google 광고',
+        body: ['페이지로는 공개 서비스 안내 화면의 이용 현황을 파악하기 위해 Google 애널리틱스 등 방문 분석 기술을 사용할 수 있습니다. 생활비서 등 광고 게재 대상 콘텐츠에서는 Google AdSense 및 제3자 광고 사업자가 쿠키, 웹 비콘, IP 주소와 기타 온라인 식별자를 사용하거나 읽을 수 있으며, 이용자의 본 사이트 또는 다른 사이트 방문 기록에 따라 광고를 제공하고 성과를 측정할 수 있습니다. Google Sheets 연동 데이터와 고객 문의 데이터는 이러한 광고 목적으로 사용하지 않습니다. 이용자는 브라우저에서 쿠키를 차단하거나 삭제하고 Google 광고 설정(https://adssettings.google.com/)에서 개인 맞춤 광고를 관리할 수 있습니다. Google의 데이터 처리 방식은 https://policies.google.com/technologies/partner-sites?hl=ko 에서 확인할 수 있습니다.', '제3자 맞춤 광고 선택 도구: https://www.aboutads.info/choices/', '생활비서의 별도 개인정보처리방침: https://pagero.kr/life/privacy-policy/'],
       },
     ],
   },
