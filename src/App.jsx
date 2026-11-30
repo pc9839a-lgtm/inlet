@@ -709,6 +709,10 @@ function App() {
   useEffect(() => {
     if (!publicLandingSlug) return undefined;
     let alive = true;
+    // Only confirmed missing public pages are excluded from indexing. A temporary
+    // API/network error must not accidentally deindex a customer's valid page.
+    const clearMissingPageRobots = () => document.querySelector('meta[data-pagero-missing-page]')?.remove();
+    clearMissingPageRobots();
     setPublicPageLoading(true);
     setPublicPageLoaded(false);
     setPublicPageError('');
@@ -728,6 +732,13 @@ function App() {
         if (!alive) return;
         setPublicServerPage(nextPage);
         setPublicPageError(nextPage ? '' : '페이지를 찾을 수 없습니다.');
+        if (!nextPage) {
+          const robots = document.createElement('meta');
+          robots.name = 'robots';
+          robots.content = 'noindex,follow';
+          robots.setAttribute('data-pagero-missing-page', '');
+          document.head.appendChild(robots);
+        }
       })
       .catch((error) => {
         if (!alive) return;
@@ -741,7 +752,7 @@ function App() {
           setPublicPageLoaded(true);
         }
       });
-    return () => { alive = false; };
+    return () => { alive = false; clearMissingPageRobots(); };
   }, [publicLandingSlug]);
   useInboxLeadSync({
     tab,
