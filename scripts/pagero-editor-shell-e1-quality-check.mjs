@@ -445,7 +445,7 @@ assert(workflowCss.includes("data-editor-density='compact'")
   && workflowCss.includes('grid-template-columns: minmax(0, 1fr) !important;')
   && editPanelLayoutCss.includes('@media (max-width: 899px)')
   && previewPaneCss.includes("data-editor-density='compact'")
-  && previewPaneCss.includes('grid-column: 2 !important;'),
+  && previewPaneCss.includes('grid-column: var(--editor-preview-grid-column, 1) !important;'),
   'zoomed desktop must switch tasks without shrinking the real 390px page');
 assert(layout.includes('className="editor-page-more"')
   && layout.includes("onClick={() => openPageOptions('design')}")
