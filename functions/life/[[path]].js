@@ -121,10 +121,24 @@ export function isLifeEditorialAdPage(html, hostname, pathname, status) {
 
 export function removeLifeGoogleAds(html) {
   return html
+    .replace(/<script\b[^>]*\bdata-pagero-adsense-(?:loader|slot)(?=[\s=>])[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<div\b[^>]*\bclass=["']ad-slot["'][^>]*>\s*<span\b[^>]*>ADVERTISEMENT<\/span>\s*<ins\b[^>]*\bclass=["']adsbygoogle["'][^>]*>[\s\S]*?<\/ins>\s*<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>\s*<\/div>/gi, '')
     .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["'](?:https:)?\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/gi, '')
     .replace(/<ins\b[^>]*\bclass=["']adsbygoogle(?:\s[^"']*)?["'][^>]*>[\s\S]*?<\/ins>/gi, '')
     .replace(/<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>/gi, '');
+}
+
+// Protect canonical production traffic from automated tests even while the
+// upstream LIFE build is still serving its older unguarded HTML.
+export function guardLegacyLifeAds(html) {
+  const condition = 'location.origin==="https://pagero.kr"&&!navigator.webdriver&&/^\\/life\\/(car|support|food)\\/[a-z0-9-]+\\/?$/.test(location.pathname)';
+  return html
+    .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["']https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/gi, tag => {
+      const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+      return '<script data-pagero-adsense-loader>(function(){if(!('+condition+'))return;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src='+JSON.stringify(src)+';document.head.appendChild(s)})();</script>';
+    })
+    .replace(/<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>/gi,
+      '<script data-pagero-adsense-slot>(function(){if(!('+condition+')){var slot=document.currentScript.closest(".ad-slot");if(slot){slot.hidden=true;slot.style.display="none"}return}(window.adsbygoogle=window.adsbygoogle||[]).push({})})();</script>');
 }
 
 function proxyErrorHtml() {
@@ -211,6 +225,7 @@ export async function onRequest(context) {
   if (contentType.toLowerCase().includes('text/html')) {
     const allowed = isLifeEditorialAdPage(text, incoming.hostname.toLowerCase(), incoming.pathname, upstreamResponse.status);
     if (!allowed) text = removeLifeGoogleAds(text);
+    else text = guardLegacyLifeAds(text);
     headers.set('X-Pagero-Ad-Policy', allowed ? 'editorial-only' : 'excluded');
   }
 
