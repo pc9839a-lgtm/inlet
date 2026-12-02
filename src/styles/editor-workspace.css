@@ -1,13 +1,13 @@
-/* One-task editor shell. A single left pane shows either the block list or
-   the selected editor. The right side always hosts one real 390px preview.
+/* Page-first editor shell. One real 390px page is the primary surface.
+   An optional right pane shows either the block list or the selected editor.
    Only authenticated editor routes use these selectors. */
 html body #root .builder-shell.canvas-editor-shell {
   --editor-workspace-width: clamp(402px, 33vw, 468px);
   --editor-list-width: var(--editor-workspace-width);
   --editor-settings-width: var(--editor-workspace-width);
-  --editor-preview-grid-column: 2;
+  --editor-preview-grid-column: 1;
   display: grid;
-  grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;
   grid-template-rows: 64px minmax(0, 1fr);
   height: 100dvh !important;
   max-height: 100dvh !important;
@@ -22,7 +22,7 @@ html body #root .canvas-editor-shell > .left-workspace {
 
 html body #root .canvas-editor-shell .work-panel {
   position: relative;
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 2;
   width: 100%;
   max-width: none;
@@ -32,7 +32,7 @@ html body #root .canvas-editor-shell .work-panel {
   padding: 0 !important;
   overflow: hidden !important;
   pointer-events: auto;
-  border-right: 1px solid #e4e8ef;
+  border-left: 1px solid #e4e8ef;
   background: #fff;
 }
 
@@ -61,5 +61,20 @@ html body #root .canvas-editor-shell #workspace-panel-edit {
   #root:has(.canvas-editor-shell) {
     height: auto !important;
     overflow-y: auto !important;
+  }
+}
+
+/* No visible inspector or navigator until a user chooses a task. Keep the
+   mounted editor and portal-backed add dialog so draft actions remain intact. */
+@media (min-width: 900px) {
+  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) {
+    grid-template-columns: minmax(0, 1fr) 0px !important;
+  }
+  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .work-panel {
+    visibility: hidden; border: 0; pointer-events: none;
+  }
+  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .editor-composition-panel,
+  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .editor-properties-panel {
+    display: none !important;
   }
 }

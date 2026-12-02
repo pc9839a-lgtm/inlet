@@ -37,8 +37,8 @@ export async function checkReferenceEditor({
       + '   if (layout.dataset.compactView!=="blocks")'
       + '     [...layout.querySelectorAll(".editor-workflow-compact-switch button")]'
       + '       .find(b=>b.textContent.trim()==="블록 목록")?.click();'
-      + ' } else if (layout?.dataset.inspectorOpen==="true")'
-      + '   layout.querySelector(".editor-workbench-close-inspector")?.click();'
+      + ' } else if (!document.querySelector(".editor-composition-panel")?.getClientRects().length)'
+      + '   document.querySelector(".editor-canvas-blocks-toggle")?.click();'
       + '})()');
     await waitForBrowser(client,
       '!!document.querySelector(".editor-composition-panel .screen-order-v2-list-view")?.getClientRects().length',
@@ -50,16 +50,21 @@ export async function checkReferenceEditor({
       'desktop must have only two layout tracks: ' + JSON.stringify({ width, m }));
     assert(m.open === open && m.contentWidth === 390 && m.previewCount === 1,
       'one live 390px page and correct task state: ' + JSON.stringify({ width, m }));
-    assert(m.work?.width >= 400 && m.work.width <= 590 && m.preview?.left >= m.work.right - 2,
+    assert(m.work?.width >= 400 && m.work.width <= 590 && m.preview?.right <= m.work.left + 2,
       'readable task pane must not overlap the result: ' + JSON.stringify({ width, m }));
-    assert(m.frame?.left >= m.work.right + 6 && m.frame.right <= width + 3,
-      'phone must remain unobstructed to the right: ' + JSON.stringify({ width, m }));
+    assert(m.frame?.right <= m.work.left - 6 && m.frame.left >= -3,
+      'phone must remain unobstructed to the left: ' + JSON.stringify({ width, m }));
     assert(m.overflow <= 3, 'editor must not overflow horizontally: ' + JSON.stringify({ width, m }));
     assert(m.listShown !== open && m.inspectorShown === open,
       'list and editor must REPLACE each other, never stack: ' + JSON.stringify({ width, m }));
   };
 
   await setViewport(client, 1672, 941, false);
+  await clickPointer(client, '.editor-task-close[aria-label="편집 닫기"]');
+  await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.pageOnly === "true"', 'close task restores page-only mode');
+  const pageOnly = await read();
+  assert(!pageOnly.listShown && !pageOnly.inspectorShown && pageOnly.contentWidth === 390 && pageOnly.previewCount === 1, 'page-only mode hides both task panels');
+  await capture(client, 'beginner-page-only-1672');
   await showList();
   await waitForBrowser(client, 'document.querySelector(".phone-frame .landing-page")?.clientWidth === 390',
     'first page preview keeps its real mobile width');

@@ -152,7 +152,7 @@ assert(browserSource.includes("desktop editor and preview overlap")
   && browserSource.includes("laptop must keep one task column alongside its preview")
   && browserSource.includes("zoomed desktop must offer its real-page-first view")
   && browserSource.includes("desktop page settings entry")
-  && browserSource.includes("only ONE left task must be visible"),
+  && browserSource.includes("only ONE right task must be visible"),
   'desktop matrix must lock a single task pane, nonoverlapping 390px page and narrow desktop fallback');
 assert(browserSource.includes("publicVerifyCount") && browserSource.includes("saveCount === 0"), 'browser QA must verify that editing stays local until explicit publish and then verifies the public page');
 assert(browserSource.includes("{ name: 'mobile-360', width: 360") && browserSource.includes("{ name: 'mobile-390', width: 390") && browserSource.includes("{ name: 'mobile-430', width: 430"), 'browser QA must cover 360, 390, and 430 pixel mobile widths');

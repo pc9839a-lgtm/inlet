@@ -458,3 +458,12 @@ html body #root .canvas-editor-shell .preview-stage-width { font-size: 12px !imp
     max-width: 100% !important;
   }
 }
+
+/* A quiet, page-first entry. Contextual editing controls appear only after
+   an explicit selection; the same add gallery is reachable in every state. */
+html body #root .canvas-editor-shell .editor-canvas-blocks-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 10px; border: 1px solid #d9e0e8; background: #fff; color: #475569; border-radius: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+html body #root .canvas-editor-shell .editor-canvas-blocks-toggle:focus-visible { outline: 2px solid #2454ff; outline-offset: 2px; }
+html body #root .canvas-editor-shell:has(.edit-layout[data-editor-density='compact']) .editor-canvas-blocks-toggle { display: none; }
+html body #root .canvas-editor-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .editor-canvas-tools { display: none !important; }
+html body #root .canvas-editor-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .preview-selected-block { outline: none !important; }
+html body #root .canvas-editor-shell:not(:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true'])) .preview-sticky:has(.editor-canvas-tools) > .editor-canvas-bottom-add { display: none; }

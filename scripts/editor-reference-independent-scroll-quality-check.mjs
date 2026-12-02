@@ -11,11 +11,11 @@ const previewFocus = read('src/screens/WorkspaceEditorScreen.jsx');
 const preview = read('src/screens/workspace/WorkspacePreviewPane.css');
 const browser = read('scripts/editor-reference-browser-check.mjs');
 
-// On desktop, list and settings are TWO tasks occupying the SAME left column.
+// On desktop, list and settings are TWO tasks occupying the SAME right column.
 // Their scroll positions stay separate while only one is visually exposed.
-assert.ok(shell.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
+assert.ok(shell.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
   && shell.includes('--editor-workspace-width: clamp(402px, 33vw, 468px);')
-  && editor.includes('data-inspector-side="left"')
+  && editor.includes('data-inspector-side="right"')
   && editor.includes('const [inspectorOpen, setInspectorOpen] = React.useState(false);')
   && editor.includes('data-inspector-open={inspectorOpen')
   && layout.includes("[data-inspector-open='true'] > .editor-composition-panel")

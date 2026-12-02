@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, Settings2, Layers3, ArrowLeft } from 'lucide-react';
+import { ChevronDown, Settings2, Layers3, ArrowLeft, X } from 'lucide-react';
 import { BlockNavigatorSearch } from './editPanelParts/BlockNavigatorSearch.jsx';
 import './EditPanelLayout.css';
 import './EditorWorkflow.css';
@@ -68,6 +68,7 @@ export function EditPanelLayout({
   const [section, setSection] = React.useState('order');
   const [fixedSearchReveal, setFixedSearchReveal] = React.useState(null);
   const [navigatorOpen, setNavigatorOpen] = React.useState(false);
+  const [listOpen, setListOpen] = React.useState(false);
   // Beginner flow: show a single task on the left. A selected block replaces
   // the list instead of squeezing a second permanent settings column beside it.
   // The real 390px preview always stays visible on desktop.
@@ -165,6 +166,25 @@ export function EditPanelLayout({
     document.addEventListener('pointerdown', dismissOnOutsidePointer, true);
     return () => document.removeEventListener('pointerdown', dismissOnOutsidePointer, true);
   }, [navigatorOpen, editorDensity]);
+  // The actual page is the entry surface on desktop too. The list is optional.
+  React.useEffect(() => {
+    const showBlocks = () => {
+      setInspectorOpen(false);
+      setListOpen(true);
+      if (editorDensity === 'compact') setCompactView('blocks');
+    };
+    const toggleBlocks = () => {
+      if (editorDensity !== 'compact' && listOpen && !inspectorOpen) {
+        setListOpen(false);
+      } else showBlocks();
+    };
+    window.addEventListener('pagero:editor-toggle-blocks', toggleBlocks);
+    window.addEventListener('pagero:editor-show-blocks', showBlocks);
+    return () => {
+      window.removeEventListener('pagero:editor-toggle-blocks', toggleBlocks);
+      window.removeEventListener('pagero:editor-show-blocks', showBlocks);
+    };
+  }, [editorDensity, listOpen, inspectorOpen]);
   const selectedBlockId = fixedBlocksProps?.openId || screenOrderListProps?.selectedId;
   // Content editing is the default; page-level options require an explicit choice.
   const showPageOptions = section === 'design' || section === 'page';
@@ -317,6 +337,7 @@ export function EditPanelLayout({
   };
 
   const returnToBlocks = (event) => {
+    setListOpen(true);
     // Pointer activation should not draw a keyboard focus ring on the
     // navigator heading. Keyboard activation must retain a visible target.
     const keyboardActivation = event?.detail === 0;
@@ -339,6 +360,13 @@ export function EditPanelLayout({
     });
   };
 
+  const closeTask = () => {
+    setInspectorOpen(false);
+    setListOpen(false);
+    setNavigatorOpen(false);
+    if (editorDensity === 'compact') setCompactView('page');
+    requestAnimationFrame(() => document.querySelector('.editor-canvas-blocks-toggle')?.focus({ preventScroll: true }));
+  };
   const pageTheme = stylePanelProps?.stagedTheme || pageGlobalOptionsProps.page.theme;
   const updatePageTheme = (patch) => {
     // Page behavior belongs to the undoable page draft, not the optional
@@ -371,10 +399,10 @@ export function EditPanelLayout({
     );
   };
   return (
-    <div className="edit-layout" data-editor-layout="separate-workbench" data-editor-experience="separate-settings" data-inspector-side="left" data-inspector-kind={showPageOptions ? 'page' : fixedSelected ? 'fixed' : 'block'} data-editor-workflow="page-first" data-inspector-open={inspectorOpen ? 'true' : 'false'} data-selected-block-type={selectedEditorType} data-editor-density={editorDensity} data-compact-view={compactView}>
+    <div className="edit-layout" data-editor-layout="separate-workbench" data-editor-experience="separate-settings" data-inspector-side="right" data-page-only={!inspectorOpen && !listOpen ? "true" : "false"} data-inspector-kind={showPageOptions ? 'page' : fixedSelected ? 'fixed' : 'block'} data-editor-workflow="page-first" data-inspector-open={inspectorOpen ? 'true' : 'false'} data-selected-block-type={selectedEditorType} data-editor-density={editorDensity} data-compact-view={compactView}>
       <div className="editor-workflow-compact-switch" role="group" aria-label="편집 작업 영역 선택">
         <button type="button" aria-pressed={compactView === 'page'} onClick={() => setCompactView('page')}>실제 페이지</button>
-        <button type="button" aria-pressed={compactView === 'blocks'} onClick={() => setCompactView('blocks')}>블록 목록</button>
+        <button type="button" aria-pressed={compactView === 'blocks'} onClick={() => { setListOpen(true); setInspectorOpen(false); setCompactView('blocks'); }}>블록 목록</button>
         <button type="button" aria-pressed={compactView === 'edit'} onClick={() => { setInspectorOpen(true); setCompactView('edit'); }}>내용 수정</button>
       </div>
       <button
@@ -414,6 +442,7 @@ export function EditPanelLayout({
           <div className="editor-composition-title-row">
             <div className="editor-composition-title-copy">
               <h2 tabIndex={-1}>블록</h2>
+              <button type="button" className="editor-task-close" aria-label="블록 목록 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>
             </div>
           </div>
           <AddBlockDock {...addBlockDockProps} compact />
@@ -486,6 +515,7 @@ export function EditPanelLayout({
             onClick={returnToBlocks}>
             <ArrowLeft size={18} aria-hidden="true" /> 블록 목록
           </button>
+          <button type="button" className="editor-task-close" aria-label="편집 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>
         </header>
         <div className="editor-properties-content" role="region" aria-label="선택 항목 편집" tabIndex={0}>
           {showPageOptions && (

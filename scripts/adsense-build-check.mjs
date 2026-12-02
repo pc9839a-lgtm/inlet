@@ -3,6 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { onRequest as rootPage } from '../functions/index.js';
 import { injectPageroRootSeo } from '../functions/lib/pageroRootSeo.js';
+import { injectPublicPageMeta } from '../functions/lib/publicPageMeta.js';
 import { injectPageroStaticSeo } from '../functions/lib/pageroStaticSeo.js';
 import { isLifeEditorialAdPage, removeLifeGoogleAds } from '../functions/life/[[path]].js';
 
@@ -45,6 +46,27 @@ assert(!isLifeEditorialAdPage(article, 'pagero.kr', '/life/finance/', 200));
 assert(!isLifeEditorialAdPage(article, 'pagero.kr', '/life/car/example/', 404));
 assert(!isLifeEditorialAdPage(article.replace('index,follow','noindex,follow'), 'pagero.kr', '/life/car/example/', 200));
 assert(!removeLifeGoogleAds(article).includes(loader));
+
+// Exercise the actual response handler with read-only D1 fixtures.
+const shell = () => new Response(html, {headers:{'Content-Type':'text/html'}});
+const requestContext = (first) => ({request:{method:'GET'},env:{DB:{prepare:()=>({bind:()=>({first})})}}});
+const missingContext = requestContext(async () => null);
+const missing = await injectPublicPageMeta(missingContext, new URL('https://pagero.kr/qa-missing-page'), shell());
+assert.equal(missing.status, 404, 'Confirmed missing public page must return 404');
+assert.equal(missing.headers.get('X-Robots-Tag'), 'noindex, follow');
+assert(!(await missing.text()).includes('google-adsense-account'));
+for (const url of ['https://pagero.kr/privacy','https://pagero.kr/qa-missing-page?__pagero_preview=fixture','https://custom.example/qa-missing-page']) {
+  const response = await injectPublicPageMeta(missingContext, new URL(url), shell());
+  assert.equal(response.status, 200, 'Reserved, preview and custom routes must not be changed: '+url);
+}
+const staticResponse = await injectPublicPageMeta(missingContext, new URL('https://pagero.kr/qa-static'), new Response('<html><body><main>Static page</main></body></html>', {headers:{'Content-Type':'text/html'}}));
+assert.equal(staticResponse.status, 200, 'Static routes must not be mistaken for missing slugs');
+const dbUnavailable = await injectPublicPageMeta({request:{method:'GET'},env:{}}, new URL('https://pagero.kr/qa-missing-page'), shell());
+assert.equal(dbUnavailable.status, 200, 'Unavailable D1 must not deindex customer pages');
+const valid = await injectPublicPageMeta(requestContext(async () => ({slug:'qa-existing',title:'Existing',page_json:'{"title":"Existing"}'})), new URL('https://pagero.kr/qa-existing'), shell());
+assert.equal(valid.status, 200, 'Existing customer page must remain available');
+assert.equal(valid.headers.get('X-Robots-Tag'), null);
+assert((await valid.text()).includes('Existing'));
 
 const ads = load('ads.txt');
 const entry = `google.com, pub-${publisher}, DIRECT, f08c47fec0942fa0`;

@@ -318,6 +318,7 @@ export default function WorkspaceEditorScreen({
     canMoveDown: canvasSelectedIndex >= 0 && canvasSelectedIndex < canvasNormalBlocks.length - 1,
     canDuplicate: !!canvasSelectedBlock && canDuplicateScreenOrderBlock(canvasSelectedBlock),
     onAdd: () => editPanelProps.setAddOpen(true),
+    onToggleBlocks: () => window.dispatchEvent(new Event('pagero:editor-toggle-blocks')),
     onEdit: () => {
       if (!canvasSelectedBlock || typeof document === 'undefined') return;
       activatePreviewInspector();

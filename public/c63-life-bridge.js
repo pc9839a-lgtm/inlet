@@ -39,8 +39,10 @@
   // Read only published articles from the canonical, same-origin LIFE feed.
   // Keep the original links if the feed is unavailable or malformed.
   let latestPostsRequest;
+  let feedAttempts = 0;
   function latestPosts() {
     if (!latestPostsRequest) {
+      feedAttempts += 1;
       latestPostsRequest = (async () => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5000);
@@ -68,7 +70,11 @@
           return items.sort((a, b) => b.date - a.date).slice(0, 6);
         } catch { return []; }
         finally { clearTimeout(timer); }
-      })();
+      })().then(items => {
+        // Permit one bounded retry for transient feed failures, not endless polling.
+        if (!items.length && feedAttempts < 2) latestPostsRequest = undefined;
+        return items;
+      });
     }
     return latestPostsRequest;
   }
@@ -135,10 +141,26 @@
     listTitle.className = 'c63-life-list-title';
     listTitle.textContent = '추천 생활정보';
     renderPosts(fallbackPosts);
-    latestPosts().then((items) => {
-      if (items.length < 4) return;
-      listTitle.textContent = '최근 업데이트된 생활정보';
-      renderPosts(items);
+    const applyFeed = (items) => {
+      if (!items.length) return false;
+      // Retain six useful links even when the feed returns only a few valid items.
+      const merged = [...items];
+      const seen = new Set(items.map(item => item.href));
+      for (const post of fallbackPosts) {
+        if (!seen.has(post.href) && merged.length < 6) {
+          seen.add(post.href);
+          merged.push(post);
+        }
+      }
+      listTitle.textContent = items.length >= 6 ? '최근 업데이트된 생활정보' : '최근 업데이트 및 추천 생활정보';
+      renderPosts(merged.slice(0, 6));
+      return true;
+    };
+    latestPosts().then(items => {
+      if (applyFeed(items) || feedAttempts >= 2) return;
+      setTimeout(() => {
+        if (section.isConnected) latestPosts().then(applyFeed);
+      }, 1800);
     });
 
     inner.append(head, categories, listTitle, posts);

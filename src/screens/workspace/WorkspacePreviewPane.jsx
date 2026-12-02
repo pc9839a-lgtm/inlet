@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowUp, Copy, Pencil, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Layers3 } from 'lucide-react';
 import { META } from '../../config/blockMeta.jsx';
 import { createScreenOrderIdentities } from '../../editor/editPanelParts/screenOrderIdentityModel.js';
 import './WorkspacePreviewPane.css';
@@ -58,8 +58,9 @@ export function WorkspacePreviewPane({
         <div className="preview-stage-heading">
           <div className="preview-stage-label">
             <span className="preview-stage-signal" aria-hidden="true" />
-            <strong>실제 페이지</strong>
+            <strong>페이지</strong>
           </div>
+          {canvasActions && <button type="button" className="editor-canvas-blocks-toggle" onClick={canvasActions.onToggleBlocks}><Layers3 size={16} aria-hidden="true" />블록 목록</button>}
         </div>
         <div className="editor-preview-frame-wrap">
           {showCanvasTools && (
@@ -105,10 +106,10 @@ export function WorkspacePreviewPane({
             />
           </div>
         </div>
-        {canvasActions && !showCanvasTools && (
+        {canvasActions && (
           <button className="editor-canvas-bottom-add" type="button" onClick={canvasActions.onAdd}>
             <Plus size={17} aria-hidden="true" />
-            {showCanvasTools ? '선택한 블록 아래에 추가' : '새 블록 추가'}
+            추가
           </button>
         )}
       </div>

@@ -19,11 +19,11 @@ assert(layout.includes('data-editor-layout="separate-workbench"')
   && layout.includes('data-editor-experience="separate-settings"')
   && layout.includes('className="editor-composition-panel"')
   && layout.includes('className="editor-properties-panel"')
-  && layout.includes('data-inspector-side="left"')
+  && layout.includes('data-inspector-side="right"')
   && layout.includes('<h2 tabIndex={-1}>블록</h2>')
   && layout.includes('const returnToBlocks = (event) =>')
   && layout.includes('editor-page-options-heading'),
-  'editor must show one readable task on the left and the real page on the right');
+  'editor must show one readable task on the right and the real page on the left');
 assert(layout.includes('listOnly')
   && layout.includes('inspectorOpen && !showStartEditing && !fixedSelected')
   && layout.includes('inspectorOpen && fixedSelected')
@@ -56,7 +56,7 @@ assert(preview.includes('selectedBlockId={selectedBlockId}')
   && !preview.includes('PREVIEW_WIDTHS')
   && preview.includes("'--editor-preview-content-width': '390px'")
   && previewCss.includes('--editor-preview-frame-width')
-  && shell.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;'),
+  && shell.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;'),
   'real page preview must be a single 390px result beside the task editor');
 assert(reference.includes('verifyDesktop')
   && reference.includes('beginner-block-list-1672')

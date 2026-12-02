@@ -247,13 +247,13 @@ assert(layout.includes('<AddBlockDock {...addBlockDockProps} compact />'), 'sect
 assert(layout.includes('<PageThemeStylePanel {...stylePanelProps} />'), 'page theme controls must remain available from page options');
 assert(!layout.includes('editor-structure-pane') && !layout.includes('className="editor-inspector-pane"'), 'three-pane editor DOM must not return');
 
-assert(css.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
+assert(css.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
   && layout.includes('data-inspector-open={inspectorOpen')
   && layout.includes('const returnToBlocks = (event) =>')
   && layout.includes("setCompactView('blocks');")
   && editPanelLayoutCss.includes("[data-inspector-open='true'] > .editor-composition-panel")
   && editPanelLayoutCss.includes("[data-inspector-open='false'] > .editor-properties-panel"),
-  'beginner editor must show one left task, then swap list/edit while keeping one real preview');
+  'beginner editor must show one optional right task, then swap list/edit while keeping one real preview');
 // UX-008/018/019/032: the existing owner styles consume one editor-only
 // typography/rhythm scale, not a late stylesheet of !important overrides.
 const typographyTokens = [
@@ -406,12 +406,12 @@ assert(!headerSource.includes('panel-save-status operations-save-status')
 
 assert(leftPanel.includes("import './WorkspaceChrome.css';") && chromeCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important') && chromeCss.includes('min-height: 46px !important') && chromeCss.includes('height: 36px !important'), 'WorkspaceChrome.css must own compact four-column workspace navigation');
 assert(chromeCss.includes('background: #f1f3f6 !important') && chromeCss.includes('color: var(--product-text) !important'), 'active workspace tab must use the compact light selected state from WorkspaceChrome.css');
-assert(css.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
+assert(css.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
   && editPanelLayoutCss.includes('.editor-properties-panel')
-  && layout.includes('data-inspector-side="left"')
+  && layout.includes('data-inspector-side="right"')
   && editPanelLayoutCss.includes('.editor-properties-content')
   && css.includes('overflow: hidden !important;'),
-  'the editor must show either list or editing on left and a full mobile preview on right');
+  'the editor must show either list or editing on right and a full mobile preview on left');
 assert(layout.includes("const showPageOptions = section === 'design' || section === 'page';")
   && layout.includes('{showPageOptions && (')
   && layout.includes('<PageThemeStylePanel {...stylePanelProps} />'),
@@ -592,7 +592,7 @@ console.log(JSON.stringify({
   ok: true,
   checks: 23,
   scope: 'pagero-editor-canvas-and-inspector',
-  shell: ['left-list-or-selected-task', 'right-live-390px-preview'],
+  shell: ['left-live-390px-preview', 'optional-right-list-or-selected-task'],
   separateStyleTab: false,
   legacyStyleRouteNormalized: true,
 }, null, 2));

@@ -38,7 +38,7 @@ const C63_HOME_HTML = `<!doctype html>
   <link rel="modulepreload" crossorigin href="/c63-assets/monthRange-D959kZuv.js">
   <link rel="stylesheet" crossorigin href="/c63-assets/index-B0Q5rFVf.css?v=20260928-mobile-root-v3-static-stack">
   <link rel="stylesheet" href="/c63-life-bridge.css?v=20261130-life-discovery">
-  <script defer src="/c63-life-bridge.js?v=20261130-life-updated"></script>
+  <script defer src="/c63-life-bridge.js?v=20261202-rss-recovery"></script>
   <link rel="stylesheet" href="/c63-practical-bridge.css?v=20261101-2240-c">
   <script defer src="/c63-practical-bridge.js?v=20261101-2240-c"></script>
   <style>

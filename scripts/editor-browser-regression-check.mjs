@@ -671,8 +671,8 @@ async function showBlockList(client) {
         [...layout.querySelectorAll('.editor-workflow-compact-switch button')]
           .find(button => button.textContent.trim() === '블록 목록')?.click();
       }
-    } else if (layout.dataset.inspectorOpen === 'true') {
-      layout.querySelector('.editor-workbench-close-inspector')?.click();
+    } else if (!document.querySelector('.editor-composition-panel')?.getClientRects().length) {
+      document.querySelector('.editor-canvas-blocks-toggle')?.click();
     }
   })()`);
   await waitForBrowser(client,
@@ -962,6 +962,7 @@ async function collectDesktopMetrics(client) {
       inspector: rect(document.querySelector('.editor-properties-panel')),
       separateDesktop: document.querySelector('.edit-layout')?.dataset.editorExperience === 'separate-settings' && innerWidth >= 1280,
       inspectorOpen: document.querySelector('.edit-layout')?.dataset.inspectorOpen === 'true',
+      pageOnly: document.querySelector('.edit-layout')?.dataset.pageOnly === 'true',
       inspectorKind: document.querySelector('.edit-layout')?.dataset.inspectorKind,
       selectedEditorType: document.querySelector('.edit-layout')?.dataset.selectedBlockType,
       previewDirectChildren: preview?.children?.length || 0,
@@ -1081,18 +1082,18 @@ function assertDesktop(metrics) {
   assert(String(metrics.shellGridColumns || '').trim().split(/\s+/).length === 2,
     `desktop shell must always have one working pane and one preview: ${metrics.shellGridColumns}`);
   assertReferenceTracks(metrics, metrics.innerWidth);
-  assert(metrics.workPanel.right <= metrics.preview.left + 3
-    && metrics.frame.left >= metrics.workPanel.right + 8
-    && (!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 8),
-    `single left task → 390px right page must never overlap: ${JSON.stringify(metrics)}`);
+  assert(metrics.preview.right <= metrics.workPanel.left + 3
+    && metrics.frame.right <= metrics.workPanel.left - 8
+    && (!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8),
+    `390px page → single right task must never overlap: ${JSON.stringify(metrics)}`);
   assert(metrics.previewDirectChildren === 1 && metrics.previewFrameCount === 1,
     `preview must contain just one phone and no promotional sidecar: ${JSON.stringify({ children: metrics.previewDirectChildren, frames: metrics.previewFrameCount })}`);
   assert(metrics.frame?.width >= 390 && metrics.frame?.width <= 406 && Math.abs(metrics.frameContentWidth - 390) <= 1,
     `mobile preview content must be 390px: ${JSON.stringify({ frame: metrics.frame, content: metrics.frameContentWidth })}`);
-  assert(metrics.frame.left >= metrics.workPanel.right + 8
+  assert(metrics.frame.right <= metrics.workPanel.left - 8
     && metrics.frame.right <= metrics.preview.right + 3
-    && (!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 8),
-    `single real page must remain to the right of the independent editor: ${JSON.stringify({ frame: metrics.frame, inspector: metrics.inspector, preview: metrics.preview })}`);
+    && (!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8),
+    `single real page must remain to the left of the independent editor: ${JSON.stringify({ frame: metrics.frame, inspector: metrics.inspector, preview: metrics.preview })}`);
   assert(metrics.heroTitleVisible, 'saved hero title is not visible in desktop preview');
 }
 
@@ -1101,6 +1102,10 @@ function assertReferenceTracks(metrics, width) {
     && metrics.inspectorKind === 'block' && metrics.selectedEditorType === 'code'
     ? 580 : Math.min(468, Math.max(402, 0.33 * width));
   const taskWidth = metrics.workPanel?.width || 0;
+  if (metrics.pageOnly) {
+    assert(taskWidth <= 2 && (metrics.composition?.width || 0) <= 1 && (metrics.inspector?.width || 0) <= 1, 'page-only entry must hide both task panels');
+    return;
+  }
   assert(Math.abs(taskWidth - expected) <= 4,
     `beginner task pane must be readable at ${width}px: ${JSON.stringify({taskWidth,expected})}`);
   const listWidth = metrics.composition?.width || 0;
@@ -1108,7 +1113,7 @@ function assertReferenceTracks(metrics, width) {
   assert(metrics.inspectorOpen
       ? Math.abs(settingsWidth - taskWidth) <= 3 && listWidth < 1
       : Math.abs(listWidth - taskWidth) <= 3 && settingsWidth < 1,
-    `only ONE left task must be visible at ${width}px: ${JSON.stringify({listWidth,settingsWidth})}`);
+    `only ONE right task must be visible at ${width}px: ${JSON.stringify({listWidth,settingsWidth})}`);
 }
 
 function assertNarrowDesktop(metrics, width) {
@@ -1126,7 +1131,7 @@ function assertNarrowDesktop(metrics, width) {
   assertInsideViewport(metrics.inspector, width, 'narrow desktop properties inspector');
   assertInsideViewport(metrics.preview, width, 'narrow desktop preview workspace');
   // The laptop uses the same visible task pane as desktop, not a hidden drawer.
-  if (!stacked && !metrics.inspectorOpen) assert(metrics.minIdentityWidth >= 60, `long Korean block names need space at ${width}px: ${metrics.minIdentityWidth}`);
+  if (!stacked && !metrics.inspectorOpen && !metrics.pageOnly) assert(metrics.minIdentityWidth >= 60, `long Korean block names need space at ${width}px: ${metrics.minIdentityWidth}`);
   assert(!metrics.duplicateInspectorNavigation && metrics.inspectorGroupLabelHeights.every(height => height <= 40),
     `selected inspector headings must stay accessible: ${JSON.stringify(metrics.inspectorGroupLabelHeights)}`);
   assert(!metrics.cockpit, 'narrow desktop preview must not expose removed conversion cockpit');
@@ -1138,8 +1143,8 @@ function assertNarrowDesktop(metrics, width) {
       `zoomed desktop must offer its real-page-first view without squashing the preview: ${JSON.stringify({compactView:metrics.compactView,preview:metrics.preview})}`);
   } else {
     assertReferenceTracks(metrics, width);
-    assert(!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 8,
-      `narrow desktop selected editor must appear left of the 390px page at ${width}px`);
+    assert(!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8,
+      `narrow desktop selected editor must appear right of the 390px page at ${width}px`);
   }
   assert(Math.abs(metrics.frameContentWidth - 390) <= 1,
     `narrow desktop real page must retain 390px default: ${metrics.frameContentWidth}`);
@@ -1150,9 +1155,9 @@ function assertNarrowDesktop(metrics, width) {
       - (metrics.frame.left + metrics.frame.right) / 2) <= 6,
       `narrow desktop phone must be centered at ${width}px: ${JSON.stringify(metrics.frame)}`);
   } else {
-    assert((!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 8)
-      && Math.abs(metrics.frame.left - (metrics.workPanel.width + (width - metrics.workPanel.width - 394) / 2)) <= 7,
-      `laptop phone must stay to the right of the left settings at ${width}px: ${JSON.stringify(metrics.frame)}`);
+    assert((!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8)
+      && Math.abs(metrics.frame.left - ((width - metrics.workPanel.width - 394) / 2)) <= 7,
+      `laptop phone must stay to the left of the right settings at ${width}px: ${JSON.stringify(metrics.frame)}`);
   }
 }
 
@@ -1293,10 +1298,11 @@ async function run() {
         && !shell.querySelector('.editor-properties-heading-copy')
         && !shell.querySelector('.style-panel')
         && document.querySelector('.edit-layout')?.dataset.inspectorOpen === 'false'
-        && !!document.querySelector('.editor-composition-panel .screen-order-v2-item[data-selected="true"]')?.getClientRects().length
+        && document.querySelector('.edit-layout')?.dataset.pageOnly === 'true'
+        && !document.querySelector('.editor-composition-panel')?.getClientRects().length
         && !shell.getClientRects().length
         && document.querySelector('.phone-frame .landing-page')?.clientWidth === 390;
-    })()`, 'beginner editor opens the visible block list beside one real 390px preview').catch(async (error) => {
+    })()`, 'beginner editor opens only one real 390px page with no visible task').catch(async (error) => {
       const actual = await evaluate(client, `(() => {
         const editor = document.querySelector('.editor-properties-panel');
         return {
@@ -1818,12 +1824,12 @@ async function run() {
       const group = document.querySelector(${JSON.stringify(stageFourChoice)});
       const button = group.querySelector('[aria-pressed="true"]');
       const style = getComputedStyle(button);
-      return { border: getComputedStyle(group.querySelector('.editor-segmented-v2-options')).borderTopWidth, background: style.backgroundColor,
+      return { focused: document.activeElement === button, border: getComputedStyle(group.querySelector('.editor-segmented-v2-options')).borderTopWidth, background: style.backgroundColor,
         outline: style.outlineStyle, outlineWidth: style.outlineWidth,
         overflow: button.scrollWidth > button.clientWidth + 2 };
     })()`);
     assert(stageFourChoiceStyle.border === '1px' && stageFourChoiceStyle.background === 'rgb(238, 240, 255)'
-      && stageFourChoiceStyle.outline === 'solid' && stageFourChoiceStyle.outlineWidth === '2px'
+      && stageFourChoiceStyle.focused && stageFourChoiceStyle.outline === 'solid' && stageFourChoiceStyle.outlineWidth === '2px'
       && !stageFourChoiceStyle.overflow,
       'stage4 choices must have one rail, visible selection and keyboard focus: ' + JSON.stringify(stageFourChoiceStyle));
     await capture(client, 'desktop-shared-choices-stage4');

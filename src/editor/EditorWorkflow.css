@@ -471,3 +471,9 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell
 .edit-layout .editor-composition-panel:focus {
   outline: none;
 }
+
+/* Close only the current optional task. The page remains the primary editor. */
+html body #root .canvas-editor-shell .editor-task-close { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: auto; border: 0; border-radius: 7px; background: transparent; color: #475569; cursor: pointer; }
+html body #root .canvas-editor-shell .editor-task-close:focus-visible { outline: 2px solid #2454ff; outline-offset: -2px; }
+html body #root .canvas-editor-shell .editor-composition-title-copy { display: flex; align-items: center; width: 100%; }
+html body #root .canvas-editor-shell .editor-segmented-v2-options > button:focus { outline: 2px solid #2454ff !important; outline-offset: -2px !important; }
