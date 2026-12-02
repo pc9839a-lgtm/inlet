@@ -5,7 +5,7 @@ import { onRequest as rootPage } from '../functions/index.js';
 import { injectPageroRootSeo } from '../functions/lib/pageroRootSeo.js';
 import { injectPublicPageMeta } from '../functions/lib/publicPageMeta.js';
 import { injectPageroStaticSeo } from '../functions/lib/pageroStaticSeo.js';
-import { isLifeEditorialAdPage, removeLifeGoogleAds } from '../functions/life/[[path]].js';
+import { isLifeEditorialAdPage, removeLifeGoogleAds, guardLegacyLifeAds, buildLifeUpstreamHeaders, prepareHeaders } from '../functions/life/[[path]].js';
 
 const args = process.argv.slice(2);
 const outIndex = args.indexOf('--outDir');
@@ -46,6 +46,26 @@ assert(!isLifeEditorialAdPage(article, 'pagero.kr', '/life/finance/', 200));
 assert(!isLifeEditorialAdPage(article, 'pagero.kr', '/life/car/example/', 404));
 assert(!isLifeEditorialAdPage(article.replace('index,follow','noindex,follow'), 'pagero.kr', '/life/car/example/', 200));
 assert(!removeLifeGoogleAds(article).includes(loader));
+const privateHeaders = new Headers({
+  Accept: 'application/rss+xml', 'Accept-Language': 'ko-KR', Cookie: 'fixture=private',
+  Authorization: 'Bearer fixture', 'X-Inlet-Session': 'fixture', 'X-Inlet-Api-Token': 'fixture',
+  'Cf-Access-Jwt-Assertion': 'fixture', Referer: 'https://pagero.kr/app', 'X-Forwarded-For': '192.0.2.1',
+});
+const forwarded = buildLifeUpstreamHeaders(privateHeaders);
+assert.deepEqual([...forwarded.keys()].sort(), ['accept','accept-language','x-pagero-life-proxy-request']);
+assert.equal(forwarded.get('accept'), 'application/rss+xml');
+assert.equal(forwarded.get('accept-language'), 'ko-KR');
+const upstreamHeaders = prepareHeaders(new Headers({'Set-Cookie':'fixture=private','WWW-Authenticate':'Basic','Content-Type':'text/html','X-Robots-Tag':'noindex'}), {publicCanonicalHost:true});
+assert.equal(upstreamHeaders.get('set-cookie'), null);
+assert.equal(upstreamHeaders.get('www-authenticate'), null);
+assert.equal(upstreamHeaders.get('content-type'), 'text/html');
+assert.equal(upstreamHeaders.get('x-robots-tag'), null);
+assert.equal(upstreamHeaders.get('x-pagero-life-privacy'), 'credential-isolation-v1');
+const guarded = guardLegacyLifeAds(article + '<div class="ad-slot" data-enabled="true"><span class="ad-label">ADVERTISEMENT</span><ins class="adsbygoogle"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>');
+assert(guarded.includes('data-pagero-adsense-slot'));
+assert(!removeLifeGoogleAds(guarded).includes('ADVERTISEMENT'));
+assert(!removeLifeGoogleAds(guarded).includes(loader));
+
 
 // Exercise the actual response handler with read-only D1 fixtures.
 const shell = () => new Response(html, {headers:{'Content-Type':'text/html'}});

@@ -87,11 +87,28 @@ function isRewritableText(contentType = '') {
     || type.includes('application/json');
 }
 
-function prepareHeaders(sourceHeaders, { publicCanonicalHost = false } = {}) {
+// LIFE is a public, read-only service. Forward only explicitly needed
+// negotiation headers, never account credentials, session or tracking headers.
+export function buildLifeUpstreamHeaders(sourceHeaders) {
+  const incoming = new Headers(sourceHeaders);
+  const headers = new Headers();
+  for (const name of ['accept', 'accept-language']) {
+    const value = incoming.get(name);
+    if (value) headers.set(name, value);
+  }
+  headers.set('X-Pagero-Life-Proxy-Request', '1');
+  return headers;
+}
+
+export function prepareHeaders(sourceHeaders, { publicCanonicalHost = false } = {}) {
   const headers = new Headers(sourceHeaders);
   headers.delete('content-length');
   headers.delete('content-encoding');
   headers.delete('etag');
+  // The public upstream must not set or overwrite PageRo account cookies.
+  headers.delete('set-cookie');
+  headers.delete('set-cookie2');
+  headers.delete('www-authenticate');
   // Only pagero.kr is the public canonical LIFE host. Keep previews and
   // www.pagero.kr/life noindex, even if the upstream omits its default header.
   // The canonical host relies on each HTML page's own robots meta tag,
@@ -102,6 +119,7 @@ function prepareHeaders(sourceHeaders, { publicCanonicalHost = false } = {}) {
     headers.set('X-Robots-Tag', 'noindex, follow, noarchive');
   }
   headers.set('X-Pagero-Life-Proxy', '1');
+  headers.set('X-Pagero-Life-Privacy', 'credential-isolation-v1');
   headers.set('X-Pagero-Life-Upstream', 'life-production-alias');
   return headers;
 }
@@ -121,10 +139,25 @@ export function isLifeEditorialAdPage(html, hostname, pathname, status) {
 
 export function removeLifeGoogleAds(html) {
   return html
+    .replace(/<div\b[^>]*\bclass=["']ad-slot["'][^>]*>\s*<span\b[^>]*>ADVERTISEMENT<\/span>\s*<ins\b[^>]*\bclass=["']adsbygoogle["'][^>]*>[\s\S]*?<\/ins>\s*<script\b[^>]*\bdata-pagero-adsense-slot(?=[\s=>])[^>]*>[\s\S]*?<\/script>\s*<\/div>/gi, '')
+    .replace(/<script\b[^>]*\bdata-pagero-adsense-(?:loader|slot)(?=[\s=>])[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<div\b[^>]*\bclass=["']ad-slot["'][^>]*>\s*<span\b[^>]*>ADVERTISEMENT<\/span>\s*<ins\b[^>]*\bclass=["']adsbygoogle["'][^>]*>[\s\S]*?<\/ins>\s*<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>\s*<\/div>/gi, '')
     .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["'](?:https:)?\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/gi, '')
     .replace(/<ins\b[^>]*\bclass=["']adsbygoogle(?:\s[^"']*)?["'][^>]*>[\s\S]*?<\/ins>/gi, '')
     .replace(/<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>/gi, '');
+}
+
+// Protect canonical production traffic from automated tests even while the
+// upstream LIFE build is still serving its older unguarded HTML.
+export function guardLegacyLifeAds(html) {
+  const condition = 'location.origin==="https://pagero.kr"&&!navigator.webdriver&&/^\\/life\\/(car|support|food)\\/[a-z0-9-]+\\/?$/.test(location.pathname)';
+  return html
+    .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["']https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/gi, tag => {
+      const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+      return '<script data-pagero-adsense-loader>(function(){if(!('+condition+'))return;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src='+JSON.stringify(src)+';document.head.appendChild(s)})();</script>';
+    })
+    .replace(/<script\b[^>]*>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>/gi,
+      '<script data-pagero-adsense-slot>(function(){if(!('+condition+')){var slot=document.currentScript.closest(".ad-slot");if(slot){slot.hidden=true;slot.style.display="none"}return}(window.adsbygoogle=window.adsbygoogle||[]).push({})})();</script>');
 }
 
 function proxyErrorHtml() {
@@ -151,9 +184,7 @@ export async function onRequest(context) {
   }
 
   const upstreamUrl = upstreamUrlFor(incoming);
-  const requestHeaders = new Headers(context.request.headers);
-  requestHeaders.delete('host');
-  requestHeaders.set('X-Pagero-Life-Proxy-Request', '1');
+  const requestHeaders = buildLifeUpstreamHeaders(context.request.headers);
 
   let upstreamResponse;
   try {
@@ -211,6 +242,7 @@ export async function onRequest(context) {
   if (contentType.toLowerCase().includes('text/html')) {
     const allowed = isLifeEditorialAdPage(text, incoming.hostname.toLowerCase(), incoming.pathname, upstreamResponse.status);
     if (!allowed) text = removeLifeGoogleAds(text);
+    else text = guardLegacyLifeAds(text);
     headers.set('X-Pagero-Ad-Policy', allowed ? 'editorial-only' : 'excluded');
   }
 

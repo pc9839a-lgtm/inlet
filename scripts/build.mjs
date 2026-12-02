@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -74,6 +74,18 @@ await run(process.execPath, [viteCli, 'build', '--emptyOutDir', 'false', ...args
 await run(process.execPath, ['scripts/bundle-quality-check.mjs', '--outDir', outDir]);
 await run(process.execPath, ['scripts/root-app-entry-quality-check.mjs', '--outDir', outDir]);
 await run(process.execPath, ['scripts/adsense-build-check.mjs', '--outDir', outDir]);
+ // Publish only the source commit, not environment variables or credentials.
+let sourceCommit = '';
+try {
+  sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim();
+} catch {
+  sourceCommit = String(process.env.CF_PAGES_COMMIT_SHA || '').trim();
+}
+if (sourceCommit && !/^[0-9a-f]{40}$/i.test(sourceCommit)) throw new Error('Invalid deployment source commit');
+if (!sourceCommit && (process.env.CF_PAGES === '1' || process.env.GITHUB_ACTIONS === 'true')) throw new Error('Missing deployment source commit');
+await writeFile(path.join(outDir, 'deployment.json'), JSON.stringify({
+  repository: 'pc9839a-lgtm/inlet', commit: sourceCommit || null,
+}, null, 2) + '\n', 'utf8');
 
 if (buildsDefaultDist) {
   await run(process.execPath, ['scripts/prune-dist-assets.mjs']);

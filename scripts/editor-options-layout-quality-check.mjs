@@ -21,6 +21,7 @@ const shareCss = await readFile('src/editor/editPanelParts/ShareOptionsCard.css'
 const screenOrderCss = await readFile('src/editor/editPanelParts/ScreenOrder.css', 'utf8');
 const editorLabels = await readFile('src/editor/editPanelParts/editorLabels.js', 'utf8');
 const editLayout = await readFile('src/editor/EditPanelLayout.jsx', 'utf8');
+const previewPane = await readFile('src/screens/workspace/WorkspacePreviewPane.jsx', 'utf8');
 const editPanelLayoutCss = await readFile('src/editor/EditPanelLayout.css', 'utf8');
 const screenOrderList = await readFile('src/editor/editPanelParts/ScreenOrderList.jsx', 'utf8');
 const normalBlockSelection = await readFile('src/editor/useNormalBlockSelection.js', 'utf8');
@@ -161,7 +162,7 @@ assert(!codeEditorCss.includes('.code-editor-name {') && !codeEditorCss.includes
 assert(screenOrderIdentityModel.includes("block?.type === 'code'") && screenOrderIdentityModel.includes('previewText(s.editorLabel)') && screenOrderRowIdentity.includes('identity?.customLabel') && screenOrderRowIdentity.includes('displayLabel') && screenOrderRowIdentity.includes('<strong title={primaryLabel}>{primaryLabel}</strong>'), 'screen order must promote the stored custom label while preserving the full accessible identity');
 assert(editLayout.includes("const showPageOptions = section === 'design' || section === 'page';")
   && editLayout.includes('data-editor-section="options"')
-  && editLayout.includes('{showPageOptions && ('),
+  && editLayout.includes('{inspectorOpen && showPageOptions && ('),
   'page design is explicit; empty selection must not open a global style form');
 assert(editLayout.includes("import './EditPanelLayout.css';") && editPanelLayoutCss.includes('.editor-page-settings-button') && editPanelLayoutCss.includes('.editor-page-options-stack') && !editorWorkspaceCss.includes('edit-section-tabs') && !editorWorkspaceCss.includes('editor-page-options-stack'), 'EditPanelLayout must load and own subsection tabs/panel stack instead of editor-workspace.css');
 assert(screenOrderCss.includes('One quiet composition list')
@@ -203,15 +204,17 @@ assert(editLayout.includes('data-editor-layout="separate-workbench"')
   && editLayout.includes('data-editor-experience="separate-settings"')
   && editLayout.includes('listOnly')
   && !editLayout.includes('inlineEditing={inlineNormalEditing}')
-  && editLayout.includes('aria-controls="editor-composition-panel"')
-  && editLayout.includes('data-inspector-side="left"')
+  && previewPane.includes('aria-controls="editor-composition-panel"')
+  && editLayout.includes('data-inspector-side="right"')
   && editLayout.includes('editor-properties-panel')
   && editLayout.includes('inspectorOpen && fixedSelected')
   && editLayout.includes('inspectorOpen && !showStartEditing && !fixedSelected')
-  && editorWorkspaceCss.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
-  && editPanelLayoutCss.includes("[data-inspector-open='true'] > .editor-composition-panel")
+  && editorWorkspaceCss.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
+  && editLayout.includes("hidden={task !== 'blocks'}")
+  && editLayout.includes('hidden={!inspectorOpen}')
+  && editPanelLayoutCss.includes(':is(.editor-composition-panel,.editor-properties-panel)[hidden]')
   && editPanelLayoutCss.includes('.editor-properties-content'),
-  'beginner desktop must swap composition and one existing editor within the same left task pane');
+  'beginner desktop must swap composition and one existing editor within the same optional right task pane');
 
 console.log(JSON.stringify({
   ok: true,
