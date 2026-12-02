@@ -278,10 +278,9 @@ html body #root .canvas-editor-shell .screen-order-v2-settings-view {
 }
 html body #root .canvas-editor-shell .screen-order-v2-settings-header {
   position: static !important;
-  display: grid;
-  gap: 4px;
+  display: block;
   margin: 0 0 12px !important;
-  padding: 12px 0 10px !important;
+  padding: 4px 0 10px !important;
   border-bottom: 1px solid #edf0f3;
   background: transparent;
 }
@@ -329,10 +328,10 @@ html body #root .canvas-editor-shell .editor-block-switch-actions {
 }
 html body #root .canvas-editor-shell .editor-block-switch-actions button {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 34px; gap: 4px;
-  padding: 0 10px;
-  border: 1px solid #e2e6ee;
-  border-radius: 8px; background: #fafbfc;
+  min-height: 36px; min-width: 36px; gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px; background: transparent;
   color: #4d5870; font: inherit; font-size: 12px;
   cursor: pointer;
 }

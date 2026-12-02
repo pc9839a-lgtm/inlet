@@ -73,8 +73,8 @@ html body #root .canvas-editor-shell .editor-task-flow .inspector-disclosure > s
   font-weight: 650;
 }
 html body #root .canvas-editor-shell .screen-order-v2-settings-header {
-  margin-bottom: 18px !important;
-  padding-bottom: 15px !important;
+  margin-bottom: 12px !important;
+  padding-bottom: 10px !important;
   border-bottom: 1px solid #e6eaf0 !important;
 }
 html body #root .canvas-editor-shell .screen-order-v2-settings-view .editor-inspector-section-label {

@@ -66,6 +66,7 @@ export async function checkReferenceEditor({
   await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.task === "page"', 'close list restores page-only mode');
   const pageOnly = await read();
   assert(!pageOnly.listShown && !pageOnly.inspectorShown && pageOnly.contentWidth === 390 && pageOnly.previewCount === 1, 'page-only mode hides both task panels');
+  assert(await evaluate(client, 'document.querySelectorAll(".editor-page-tools > button.editor-canvas-bottom-add").length === 1 && !!document.querySelector(".editor-canvas-bottom-add")?.getClientRects().length && !document.querySelector(".editor-canvas-tools")?.getClientRects().length'), 'page-only first view has a single add action and no visible selected-block menu');
   await capture(client, 'beginner-page-only-1672');
   await showList();
   await waitForBrowser(client, 'document.querySelector(".phone-frame .landing-page")?.clientWidth === 390',

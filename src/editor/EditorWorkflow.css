@@ -170,25 +170,25 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-page-
   background: #e9eef8 !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-properties-heading {
-  padding: 16px 26px !important;
+  padding: 4px 18px !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-properties-heading-copy strong {
   font-size: 19px;
   font-weight: 700;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-properties-content {
-  padding: 20px 26px 48px !important;
+  padding: 12px 22px 40px !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-workbench-close-inspector {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 100px;
-  min-height: 46px;
-  padding: 10px 14px;
-  border: 1px solid #dce4ef;
-  border-radius: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: 7px;
   background: #fff;
   color: #344860;
   font: inherit;
@@ -212,8 +212,8 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-inspe
   font-size: 14px;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .screen-order-v2-settings-header {
-  margin-bottom: 20px !important;
-  padding-bottom: 18px !important;
+  margin-bottom: 12px !important;
+  padding-bottom: 10px !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-workflow-start {
   padding: 18px 0;

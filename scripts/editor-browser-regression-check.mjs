@@ -2340,12 +2340,12 @@ async function run() {
         insideModal: !!catalog.closest('[aria-modal="true"]'),
       };
     })()`);
-    assert(addCatalogScroll?.dialogWidth >= 700
+    assert(addCatalogScroll?.dialogWidth >= 440 && addCatalogScroll.dialogWidth <= 500
       && addCatalogScroll.quickCards >= 8
       && addCatalogScroll.workOverflowY === 'hidden'
       && addCatalogScroll.dialogBottom <= addCatalogScroll.viewportHeight
       && addCatalogScroll.insideModal,
-      'block gallery must use a large accessible portal without scrolling the editor: ' + JSON.stringify(addCatalogScroll));
+      'block gallery must use a compact accessible portal without scrolling the editor: ' + JSON.stringify(addCatalogScroll));
     await pressKeyboardKey(client, 'Escape');
     await waitForBrowser(client, `!document.querySelector('.editor-gallery-dialog')`,
       'close gallery before selecting a canvas block');

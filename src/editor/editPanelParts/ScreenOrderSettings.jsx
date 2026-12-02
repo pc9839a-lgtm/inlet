@@ -22,9 +22,9 @@ export function ScreenOrderSettings({ block, identity, renderBlockEditor, action
             <h2 tabIndex={-1} title={title}>{title}</h2>
           </div>
           {isExplicitlyHidden(block) && <span className="screen-order-settings-hidden">숨김</span>}
+          <InspectorBlockSwitch navigation={navigation} />
           {actions}
         </div>
-        <InspectorBlockSwitch navigation={navigation} />
       </header>
       <div
         id={`editor-block-settings-${block.id}`}

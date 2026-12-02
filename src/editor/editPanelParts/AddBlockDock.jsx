@@ -5,7 +5,7 @@ import { AddBlockDockToggle } from './AddBlockDockToggle.jsx';
 import { AddBlockPanel } from './AddBlockPanel.jsx';
 import '../../styles/editor-widget-add-dock.css';
 
-export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern, afterSelected = false, embedded = false, compact = false }) {
+export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern, afterSelected = false, embedded = false, compact = false, onAdded }) {
   const panelOpen = embedded || addOpen;
   const ref = useRef(null);
   const dialogRef = useRef(null);
@@ -55,6 +55,7 @@ export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern,
   const addFromGallery = (type) => {
     addBlock(type);
     setAddOpen(false);
+    onAdded?.();
   };
 
   const dialog = compact && addOpen && typeof document !== 'undefined'

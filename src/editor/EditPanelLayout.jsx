@@ -393,7 +393,7 @@ export function EditPanelLayout({
               <button type="button" className="editor-task-close" aria-label="블록 목록 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>
             </div>
           </div>
-          <AddBlockDock {...addBlockDockProps} compact />
+          <AddBlockDock {...addBlockDockProps} compact onAdded={() => { setSection('order'); setTask('edit'); }} />
         </header>
         {screenOrderListProps.normalBlocks.length + fixedDescriptors.length >= 8 && (
           <BlockNavigatorSearch
@@ -461,7 +461,7 @@ export function EditPanelLayout({
           <button type="button" className="editor-workbench-close-inspector"
             aria-label="블록 목록으로 돌아가기"
             onClick={returnToBlocks}>
-            <ArrowLeft size={18} aria-hidden="true" /> 블록 목록
+            <ArrowLeft size={18} aria-hidden="true" /> 목록
           </button>
           <button type="button" className="editor-task-close" aria-label="편집 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>
         </header>
@@ -471,7 +471,6 @@ export function EditPanelLayout({
               <div id="editor-selection-panel" className="edit-section-panel" data-editor-section="options">
                 <div className="editor-page-options-stack">
                   <header className="editor-page-options-heading">
-                    <span className="editor-panel-kicker">페이지 전체</span>
                     <h2 tabIndex={-1}>{section === 'design' ? '전체 디자인' : '페이지 설정'}</h2>
                   </header>
                   {section === 'design' && stylePanelProps && (
