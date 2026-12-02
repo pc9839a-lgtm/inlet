@@ -678,6 +678,8 @@ async function showBlockList(client) {
   await waitForBrowser(client,
     "!!document.querySelector('.editor-composition-panel .screen-order-v2-list-view')?.getClientRects().length",
     'beginner block list visible');
+  // Let the return-to-list focus transfer complete before the next keyboard action.
+  await evaluate(client, 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
 }
 
 async function openBlockSettings(client, blockId) {
@@ -694,7 +696,9 @@ async function revealWorkspaceNavigation(client, selector) {
 
 async function clickSelector(client, selector) {
   await revealWorkspaceNavigation(client, selector);
-  if (/^#editor-block-(?!settings-)|^\.topnav-fixed-card|^\.fixed-add-dock|^\.add-toggle|^\.editor-page-settings-button/.test(selector)) await showBlockList(client);
+  if (/^#editor-block-(?!settings-)|^\.topnav-fixed-card|^\.bottom-cta-card|^\.footer-fixed-card|^\.fixed-add-dock|^\.add-toggle|^\.editor-page-settings-button/.test(selector)) await showBlockList(client);
+  // Open the actual optional fixed region before interacting with a hidden row.
+  await evaluate(client, `(() => { const el = document.querySelector(${JSON.stringify(selector)}); const group = el?.closest('.screen-order-fixed-blocks'); const toggle = group?.querySelector('.editor-fixed-group-toggle'); if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click(); })()`);
   if (selector.includes('editor-page-settings-button')) {
     await evaluate(client, "document.querySelector('.editor-page-more:not([open]) > summary')?.click()");
   }
@@ -752,6 +756,7 @@ async function pressKeyboardKey(client, keyName, { shift = false } = {}) {
 async function focusSelector(client, selector) {
   await revealWorkspaceNavigation(client, selector);
   if (/^#editor-block-(?!settings-)/.test(selector)) await showBlockList(client);
+  await evaluate(client, `(() => { const el = document.querySelector(${JSON.stringify(selector)}); const group = el?.closest('.screen-order-fixed-blocks'); const toggle = group?.querySelector('.editor-fixed-group-toggle'); if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click(); })()`);
   const focused = await evaluate(client, `(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return false;
@@ -760,6 +765,7 @@ async function focusSelector(client, selector) {
     return document.activeElement === element;
   })()`);
   assert(focused, `Unable to focus ${selector}`);
+  await waitForBrowser(client, `document.activeElement === document.querySelector(${JSON.stringify(selector)})`, `keyboard target ${selector}`);
 }
 
 async function clickPointer(client, selector) {

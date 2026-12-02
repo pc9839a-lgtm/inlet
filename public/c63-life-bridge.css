@@ -200,3 +200,48 @@
   }
   .pagero-exact-home .c63-calltag-feature h3 { font-size: 17px; }
 }
+
+
+/* LIFE topic navigation and latest posts: scoped to the existing home section. */
+.pagero-exact-home .c63-life-categories {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 26px;
+}
+.pagero-exact-home .c63-life-categories a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px;
+  border: 1px solid #e1e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: center;
+  word-break: keep-all;
+}
+.pagero-exact-home .c63-life-categories a:hover {
+  color: #1677ff;
+  border-color: #b8cdf3;
+}
+.pagero-exact-home .c63-life-categories a:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+.pagero-exact-home .c63-life-list-title {
+  margin: 0 0 12px;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 800;
+}
+@media (max-width: 760px) {
+  .pagero-exact-home .c63-life-categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 20px;
+  }
+}

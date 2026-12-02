@@ -22,6 +22,57 @@
     },
   ];
 
+  const CATEGORIES = [
+    ['자동차', '/life/car/'],
+    ['정부지원', '/life/support/'],
+    ['먹거리', '/life/food/'],
+    ['생활금융', '/life/finance/'],
+    ['생활정보', '/life/topics/'],
+    ['오늘의 정보', '/life/today/'],
+  ];
+  const CATEGORY_NAMES = Object.fromEntries(CATEGORIES.map(([label, href]) => [href.split('/')[2], label]));
+  const fallbackPosts = [...POSTS,
+    { category: '자동차', title: '자동차 검사기간 조회 방법과 검사 종류', href: '/life/car/car-inspection-period/' },
+    { category: '정부지원', title: '2026 국민내일배움카드 대상·지원한도·신청방법', href: '/life/support/national-learning-card-2026/' },
+  ];
+
+  // Read only published articles from the canonical, same-origin LIFE feed.
+  // Keep the original links if the feed is unavailable or malformed.
+  let latestPostsRequest;
+  function latestPosts() {
+    if (!latestPostsRequest) {
+      latestPostsRequest = (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const response = await fetch('/life/rss.xml', { signal: controller.signal, credentials: 'omit' });
+          if (!response.ok) return [];
+          const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
+          if (xml.querySelector('parsererror') || !xml.querySelector('rss > channel')) return [];
+          const seen = new Set();
+          const items = [];
+          for (const item of xml.querySelectorAll('channel > item')) {
+            const title = (item.querySelector('title')?.textContent || '').trim();
+            const raw = (item.querySelector('link')?.textContent || '').trim();
+            if (!title || !raw) continue;
+            let url;
+            try { url = new URL(raw, 'https://pagero.kr'); } catch { continue; }
+            if (url.protocol !== 'https:' || url.hostname !== 'pagero.kr' || url.port || url.username || url.password) continue;
+            const match = url.pathname.match(/^\/life\/([a-z-]+)\/([a-z0-9-]+)\/$/i);
+            if (!match || !CATEGORY_NAMES[match[1]] || seen.has(url.pathname)) continue;
+            const date = Date.parse(item.querySelector('pubDate')?.textContent || '');
+            if (!Number.isFinite(date) || date > Date.now()) continue;
+            seen.add(url.pathname);
+            items.push({ category: CATEGORY_NAMES[match[1]], title, href: url.pathname, date });
+          }
+          return items.sort((a, b) => b.date - a.date).slice(0, 6);
+        } catch { return []; }
+        finally { clearTimeout(timer); }
+      })();
+    }
+    return latestPostsRequest;
+  }
+
   const ensureLink = (parent, href, label, className = '') => {
     if (!parent || parent.querySelector(`a[href="${href}"]`)) return;
     const link = document.createElement('a');
@@ -46,8 +97,10 @@
     eyebrow.textContent = 'PAGERO LIFE';
     const title = document.createElement('h2');
     title.id = 'c63-life-title';
-    title.textContent = '자동차·지원금, 필요한 정보만';
-    copy.append(eyebrow, title);
+    title.textContent = '생활비서';
+    const description = document.createElement('p');
+    description.textContent = '자동차, 정부지원, 먹거리, 금융 등 일상에 필요한 정보와 계산 도구를 확인하세요.';
+    copy.append(eyebrow, title, description);
 
     const more = document.createElement('a');
     more.className = 'c63-life-more';
@@ -57,7 +110,9 @@
 
     const posts = document.createElement('div');
     posts.className = 'c63-life-posts';
-    POSTS.forEach((post) => {
+    const renderPosts = (items) => {
+      posts.replaceChildren();
+      items.forEach((post) => {
       const link = document.createElement('a');
       link.className = 'c63-life-post';
       link.href = post.href;
@@ -70,9 +125,23 @@
       arrow.textContent = '\u2192';
       link.append(category, postTitle, arrow);
       posts.appendChild(link);
+      });
+    };
+    const categories = document.createElement('nav');
+    categories.className = 'c63-life-categories';
+    categories.setAttribute('aria-label', '생활비서 주제별 정보');
+    for (const [label, href] of CATEGORIES) ensureLink(categories, href, label);
+    const listTitle = document.createElement('h3');
+    listTitle.className = 'c63-life-list-title';
+    listTitle.textContent = '추천 생활정보';
+    renderPosts(fallbackPosts);
+    latestPosts().then((items) => {
+      if (items.length < 4) return;
+      listTitle.textContent = '최근 업데이트된 생활정보';
+      renderPosts(items);
     });
 
-    inner.append(head, posts);
+    inner.append(head, categories, listTitle, posts);
     section.appendChild(inner);
     return section;
   };
@@ -150,6 +219,8 @@
     ensureLink(home.querySelector('.header .menu'), '/life/', '\uC0DD\uD65C\uC815\uBCF4', 'c63-life-nav-link');
 
     const footerLinks = home.querySelector('.footer-links');
+    ensureLink(footerLinks, '/guide/', '사용 가이드');
+    ensureLink(footerLinks, '/terms', '이용약관');
     ensureLink(footerLinks, '/about', '\uC0AC\uC774\uD2B8 \uC18C\uAC1C');
     ensureLink(footerLinks, '/contact', '\uBB38\uC758');
     ensureLink(footerLinks, '/privacy', '\uAC1C\uC778\uC815\uBCF4\uCC98\uB9AC\uBC29\uCE68');

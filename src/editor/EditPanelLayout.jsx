@@ -329,7 +329,13 @@ export function EditPanelLayout({
         : keyboardActivation
           ? '.editor-composition-heading h2'
           : '.editor-composition-panel';
-      document.querySelector(selector)?.focus({ preventScroll: true });
+      // If the user already moved to another visible list control, do not
+      // steal that focus with a late animation-frame callback.
+      const panel = document.getElementById('editor-composition-panel');
+      const active = document.activeElement;
+      if (panel?.contains(active) && active?.getClientRects().length) return;
+      const target = document.querySelector(selector);
+      if (target?.getClientRects().length) target.focus({ preventScroll: true });
     });
   };
 
