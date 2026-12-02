@@ -414,7 +414,7 @@ assert(css.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspac
   && css.includes('overflow: hidden !important;'),
   'the editor must show either list or editing on right and a full mobile preview on left');
 assert(layout.includes("const showPageOptions = section === 'design' || section === 'page';")
-  && layout.includes('{showPageOptions && (')
+  && layout.includes('{inspectorOpen && showPageOptions && (')
   && layout.includes('<PageThemeStylePanel {...stylePanelProps} />'),
   'the content editor is the default while page design requires explicit navigation');
 assert(layout.includes('editor-composition-heading')
