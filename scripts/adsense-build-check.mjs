@@ -61,6 +61,14 @@ assert.equal(upstreamHeaders.get('www-authenticate'), null);
 assert.equal(upstreamHeaders.get('content-type'), 'text/html');
 assert.equal(upstreamHeaders.get('x-robots-tag'), null);
 assert.equal(upstreamHeaders.get('x-pagero-life-privacy'), 'credential-isolation-v1');
+for (const status of [400,401,403,404,429,500,502,503]) {
+  const errorHeaders = prepareHeaders(new Headers({'Cache-Control':'public,max-age=3600'}), {publicCanonicalHost:true,status});
+  assert.equal(errorHeaders.get('x-robots-tag'), 'noindex, nofollow', 'LIFE error must never be indexed: '+status);
+  assert.equal(errorHeaders.get('cache-control'), 'no-store, max-age=0', 'LIFE error must never be cached: '+status);
+}
+const previewHeaders = prepareHeaders(new Headers(), {publicCanonicalHost:false,status:200});
+assert.equal(previewHeaders.get('x-robots-tag'), 'noindex, follow, noarchive');
+
 const guarded = guardLegacyLifeAds(article + '<div class="ad-slot" data-enabled="true"><span class="ad-label">ADVERTISEMENT</span><ins class="adsbygoogle"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>');
 assert(guarded.includes('data-pagero-adsense-slot'));
 assert(!removeLifeGoogleAds(guarded).includes('ADVERTISEMENT'));
