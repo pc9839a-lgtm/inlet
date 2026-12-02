@@ -83,7 +83,7 @@ assert(browserSource.includes("#editor-block-editor-text .screen-order-v2-action
   'browser QA must verify visibility through the compact action-menu switch and preserve reorder actions');
 assert(browserSource.includes("Input.dispatchMouseEvent") && browserSource.includes("pointer drag moved divider to first position") && browserSource.includes(".screen-order-v2-drag"), 'browser QA must verify reorder through real Chrome mouse input, not only menu actions');
 assert(screenOrderMovementSource.includes('const moveUp = () =>') && screenOrderMovementSource.includes('const moveDown = () =>') && !screenOrderMovementSource.includes('event.stopPropagation'), 'screen-order move actions must stay event-independent because the overflow menu invokes them without an event');
-assert(browserSource.includes("clickSelector(client, '.editor-page-settings-button')") && browserSource.includes("updatedAccent") && browserSource.includes(".style-apply-btn"), 'browser QA must preview and apply a page theme change from the restored left editor before publish');
+assert(browserSource.includes("clickSelector(client, '.editor-page-settings-button')") && browserSource.includes("updatedAccent") && browserSource.includes(".style-apply-btn"), 'browser QA must preview and apply a page theme change from the optional task editor before publish');
 assert(browserSource.includes("draftTarget = tabs.find(item => item.type === 'page'")
   && browserSource.includes("clickButtonByText(client, '.panel-actions', '미리보기')")
   && browserSource.includes('real-draft-preview-new-tab-390')
@@ -228,3 +228,5 @@ console.log(JSON.stringify({
   pointerDragBrowserE2E: true,
   blockAddPicker: ['basic-block-grid-only', 'no-search', 'no-recommendations', 'no-recent-ui', 'mobile-44px'],
 }, null, 2));
+
+assert(browserSource.includes('F02 unapplied style badge survives workspace switch and list opens with pending design'), 'staged style must not make the optional navigator unreachable after workspace remount');

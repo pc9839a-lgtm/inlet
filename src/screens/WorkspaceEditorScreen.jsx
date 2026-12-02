@@ -318,7 +318,6 @@ export default function WorkspaceEditorScreen({
     canMoveDown: canvasSelectedIndex >= 0 && canvasSelectedIndex < canvasNormalBlocks.length - 1,
     canDuplicate: !!canvasSelectedBlock && canDuplicateScreenOrderBlock(canvasSelectedBlock),
     onAdd: () => editPanelProps.setAddOpen(true),
-    onToggleBlocks: () => window.dispatchEvent(new Event('pagero:editor-toggle-blocks')),
     onEdit: () => {
       if (!canvasSelectedBlock || typeof document === 'undefined') return;
       activatePreviewInspector();
@@ -415,6 +414,8 @@ export default function WorkspaceEditorScreen({
         selectedBlockId={selectedBlockId}
         selectedCanvasBlock={canvasSelectedBlock}
         canvasActions={canvasActions}
+        onToggleBlocks={canUseBuilder && editWorkspace && startMode !== 'template'
+          ? () => window.dispatchEvent(new Event('pagero:editor-toggle-blocks')) : undefined}
         onSelectPreviewBlock={selectPreviewBlockWithImage}
         onEditPreviewText={canUseBuilder && editWorkspace && startMode !== 'template' && !stylePanelProps?.hasPendingStyle ? editPreviewText : undefined}
         onReplacePreviewImage={canUseBuilder && editWorkspace && startMode !== 'template' && !stylePanelProps?.hasPendingStyle ? replacePreviewImage : undefined}

@@ -696,7 +696,7 @@ async function revealWorkspaceNavigation(client, selector) {
 
 async function clickSelector(client, selector) {
   await revealWorkspaceNavigation(client, selector);
-  if (/^#editor-block-(?!settings-)|^\.topnav-fixed-card|^\.bottom-cta-card|^\.footer-fixed-card|^\.fixed-add-dock|^\.add-toggle|^\.editor-page-settings-button/.test(selector)) await showBlockList(client);
+  if (/^#editor-block-(?!settings-)|^\.topnav-fixed-card|^\.bottom-cta-card|^\.footer-fixed-card|^\.fixed-add-dock|^\.add-toggle/.test(selector) || selector.includes('editor-page-settings-button')) await showBlockList(client);
   // Open the actual optional fixed region before interacting with a hidden row.
   await evaluate(client, `(() => { const el = document.querySelector(${JSON.stringify(selector)}); const group = el?.closest('.screen-order-fixed-blocks'); const toggle = group?.querySelector('.editor-fixed-group-toggle'); if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click(); })()`);
   if (selector.includes('editor-page-settings-button')) {
@@ -2613,9 +2613,7 @@ async function run() {
 
     // The form exposes primary fields directly; preserve the shared-control
     // keyboard and preview/publish safety checks through its disclosures.
-    if (!(await evaluate(client, `document.querySelector('#editor-block-editor-form')?.dataset.selected === 'true'`))) {
-      await clickSelector(client, '#editor-block-editor-form .screen-order-v2-head');
-    }
+    await openBlockSettings(client, 'editor-form');
     await waitForBrowser(client, `(() => {
       const panel = document.querySelector('#editor-block-settings-editor-form');
       return !!panel?.querySelector('.form-editor-flow .form-title-task .form-basic-grid') && !!panel.querySelector('.form-design-detail > summary') && !panel.querySelector('[role="tablist"]');
@@ -2629,7 +2627,7 @@ async function run() {
       return { radius: style.borderRadius, size: style.fontSize, minHeight: style.minHeight };
     })()`);
     assert(stageFourLegacyField.radius === stageFourField.radius && stageFourLegacyField.size === stageFourField.size
-      && stageFourLegacyField.minHeight === '42px',
+      && stageFourLegacyField.minHeight === '48px',
       'stage4 legacy form fields must match modern fields: ' + JSON.stringify(stageFourLegacyField));
     // The primary form fields lead to one disclosure for consent and success.
     // No nested accordion is required to reach the actual consent toggle.
@@ -2899,9 +2897,10 @@ async function run() {
     await waitForBrowser(client,
       `document.querySelector('#workspace-tab-edit')?.getAttribute('aria-selected') === 'true'`,
       'F02 back to edit tab');
+    await showBlockList(client);
     await waitForBrowser(client,
-      `document.querySelector('.editor-page-settings-button')?.getAttribute('title')?.includes('미적용')`,
-      'F02 unapplied style badge survives workspace switch');
+      `document.querySelector('.editor-settings-pending[aria-label="미적용 디자인 변경"]')?.getClientRects().length > 0`,
+      'F02 unapplied style badge survives workspace switch and list opens with pending design');
     if (!(await evaluate(client, `!!document.querySelector('.editor-page-options-stack .style-panel')`))) {
       await clickSelector(client, '.editor-page-settings-button');
     }
@@ -3260,16 +3259,17 @@ async function run() {
         phoneRight: rect(phone)?.right, phoneLeft: rect(phone)?.left, previewLeft: rect(preview)?.left,
       };
     })()`);
+    const expectedTaskWidth = Math.min(468, Math.max(402, 0.33 * desktopViewport.width));
     assert(leftGeometry && !leftGeometry.listSpills && !leftGeometry.inspectorSpills
       && leftGeometry.inspectorInner >= 260
-      && Math.abs(leftGeometry.properties - (desktopViewport.width < 1280 ? 334 : 394)) <= 3
-      && leftGeometry.phone >= 392 && leftGeometry.preview >= 500
-      && leftGeometry.editorScroll === (desktopViewport.width < 1280 ? 'visible' : 'hidden')
+      && Math.abs(leftGeometry.properties - expectedTaskWidth) <= 4
+      && leftGeometry.phone >= 392 && leftGeometry.preview >= desktopViewport.width - expectedTaskWidth - 3
+      && leftGeometry.editorScroll === 'hidden'
       && leftGeometry.inspectorScroll === 'auto' && leftGeometry.navigatorScroll === 'auto'
       && parseFloat(leftGeometry.inspectorPadding) >= 16
-      && leftGeometry.phoneLeft >= leftGeometry.propertiesRight + 8
+      && leftGeometry.phoneRight <= leftGeometry.propertiesLeft - 8
       && leftGeometry.propertiesRight <= desktopViewport.width + 3
-      && Math.abs(leftGeometry.list - (desktopViewport.width < 1280 ? 264 : 276)) <= 4,
+      && leftGeometry.list <= 1,
       'selected properties must remain readable in their own panel without covering the real mobile canvas: '
         + JSON.stringify({ width: desktopViewport.width, leftGeometry }));
 
@@ -3378,8 +3378,8 @@ async function run() {
       };
     })()`);
     assert(inlineDetailStyle?.inlineMarginTop === '0px', `inline editor top spacing drifted: ${JSON.stringify(inlineDetailStyle)}`);
-    assert(inlineDetailStyle?.labelFontSize === '13px', `inline editor labels must use readable unified 13px size: ${JSON.stringify(inlineDetailStyle)}`);
-    assert(inlineDetailStyle?.textareaFontSize === '16px', `inline editor text must remain readable: ${JSON.stringify(inlineDetailStyle)}`);
+    assert(parseFloat(inlineDetailStyle?.labelFontSize) >= 15, `inline editor labels must use readable shared sizing: ${JSON.stringify(inlineDetailStyle)}`);
+    assert(parseFloat(inlineDetailStyle?.textareaFontSize) >= 17, `inline editor text must remain readable: ${JSON.stringify(inlineDetailStyle)}`);
     assert(inlineDetailStyle?.designHeight >= 32, `text design disclosure must remain reachable: ${JSON.stringify(inlineDetailStyle)}`);
         await capture(client, 'desktop-narrow-1180-screen-order-detail');
       }

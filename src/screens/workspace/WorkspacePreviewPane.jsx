@@ -18,6 +18,7 @@ export function WorkspacePreviewPane({
   onEditPreviewBottomButton,
   selectedCanvasBlock,
   canvasActions,
+  onToggleBlocks,
 }) {
   const previewRef = useRef(null);
   const frameRef = useRef(null);
@@ -60,7 +61,7 @@ export function WorkspacePreviewPane({
             <span className="preview-stage-signal" aria-hidden="true" />
             <strong>페이지</strong>
           </div>
-          {canvasActions && <button type="button" className="editor-canvas-blocks-toggle" aria-controls="editor-composition-panel" onClick={canvasActions.onToggleBlocks}><Layers3 size={16} aria-hidden="true" />블록 목록</button>}
+          {onToggleBlocks && <button type="button" className="editor-canvas-blocks-toggle" aria-controls="editor-composition-panel" onClick={onToggleBlocks}><Layers3 size={16} aria-hidden="true" />블록 목록</button>}
         </div>
         <div className="editor-preview-frame-wrap">
           {showCanvasTools && (
