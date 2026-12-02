@@ -32,7 +32,7 @@ function pageFromRow(row = {}) {
   }
 }
 
-async function loadPublicPage(env = {}, slug = '') {
+async function loadPublicPage(env = {}, slug = '', { distinguishMissing = false } = {}) {
   const safeSlug = cleanSlug(slug);
   if (!safeSlug || !env.DB || typeof env.DB.prepare !== 'function') return null;
   try {
@@ -45,7 +45,7 @@ async function loadPublicPage(env = {}, slug = '') {
       ORDER BY pages.updated_at DESC, pages.revision DESC, pages.id DESC
       LIMIT 1
     `).bind(safeSlug).first();
-    if (!row) return null;
+    if (!row) return distinguishMissing ? { missing: true } : null;
     return { row, page: pageFromRow(row) };
   } catch (error) {
     console.warn('Public page metadata lookup failed:', safeSlug, String(error?.message || error));
@@ -193,6 +193,19 @@ export function stripPlatformAdsFromCustomerPage(html = '') {
     .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["']https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>\s*/gi, '');
 }
 
+// Do not infer a missing page from a failed or unavailable database lookup.
+const NON_CUSTOMER_ROOTS = new Set(['about', 'contact', 'privacy', 'terms', 'guide', 'tools', 'life', 'login', 'signup', 'app', 'dashboard', 'account', 'admin', 'invite', 'api', 'assets', 'embed', 'call', 'home', 'home-v4', 'home-v5', 'home-v6', 'home-v7', 'preview', 'index', 'favicon', 'robots', 'sitemap']);
+export function canReturnMissingPublicPage(url, html) {
+  const host = url.hostname.toLowerCase();
+  if (!(host === 'pagero.kr' || host === 'www.pagero.kr' || host === 'inlet-8mr.pages.dev' || host.endsWith('.inlet-8mr.pages.dev'))) return false;
+  const slug = slugFromPublicPath(url.pathname);
+  if (!slug || NON_CUSTOMER_ROOTS.has(slug.toLowerCase())) return false;
+  if (['__pagero_preview','__fresh','__runtime','__runtimefix','__hardreset'].some(key => url.searchParams.has(key))) return false;
+  // A real static or service page must never be mistaken for the Vite fallback.
+  return /<div\s+id=["']root["']\s*><\/div>/i.test(html)
+    && html.includes('PAGERO_GA4_FIRST_PARTY_ONLY');
+}
+
 export async function injectPublicPageMeta(context, url, response) {
   if (context.request.method !== 'GET') return response;
   if (!response?.ok) return response;
@@ -204,8 +217,23 @@ export async function injectPublicPageMeta(context, url, response) {
 
   const slug = slugFromPublicPath(url.pathname);
   if (!slug) return response;
-  const record = await loadPublicPage(context.env, slug);
+  const record = await loadPublicPage(context.env, slug, { distinguishMissing: true });
   if (!record) return response;
+  if (record.missing) {
+    const html = await response.clone().text();
+    if (!canReturnMissingPublicPage(url, html)) return response;
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex, follow');
+    headers.set('Cache-Control', 'no-store, max-age=0');
+    headers.set('CDN-Cache-Control', 'no-store');
+    headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+    headers.set('X-Pagero-Public-Meta', 'confirmed-missing-v1');
+    for (const name of ['Content-Length','Content-Encoding','ETag']) headers.delete(name);
+    let missingHtml = stripPlatformAdsFromCustomerPage(html);
+    missingHtml = replaceDocumentTitle(missingHtml, '페이지를 찾을 수 없습니다 | 페이지로');
+    missingHtml = injectHeadTags(missingHtml, '<meta name="robots" content="noindex,follow">');
+    return new Response(missingHtml, { status: 404, headers });
+  }
 
   const { row, page } = record;
   const meta = page.meta || {};
