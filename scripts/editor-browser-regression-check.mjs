@@ -2782,6 +2782,9 @@ async function run() {
     const accentHex = '.style-panel input[aria-label="버튼색 HEX"]';
     await typeInputValue(client, accentHex, '#abc');
     await focusSelector(client, '.style-background-group .style-segment button:first-child');
+    await evaluate(client, 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
+    assert(await evaluate(client, `document.activeElement === document.querySelector('.style-background-group .style-segment button:first-child')`),
+      'page-options heading must not steal focus from the active design control');
     await waitForBrowser(client, `document.querySelector('.style-panel input[type="color"]')?.value === '#aabbcc'`, 'shared HEX input accepts short colors');
     await typeInputValue(client, accentHex, '#oops');
     await focusSelector(client, '.style-background-group .style-segment button:first-child');

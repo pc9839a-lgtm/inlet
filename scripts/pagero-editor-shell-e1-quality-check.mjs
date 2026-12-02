@@ -592,3 +592,5 @@ console.log(JSON.stringify({
   separateStyleTab: false,
   legacyStyleRouteNormalized: true,
 }, null, 2));
+
+assert(layout.includes("if (inspector?.contains(active) || (active !== document.body && active !== origin)) return;"), 'deferred page options heading must never override a user-focused input');

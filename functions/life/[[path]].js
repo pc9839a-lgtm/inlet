@@ -63,7 +63,7 @@ export function rewriteLifeText(value = '', contentType = '') {
 export function rewriteLifeLocation(location = '') {
   const value = String(location || '').trim();
   if (!value) return value;
-  if (value.startsWith(LIFE_UPSTREAM_ORIGIN)) {
+  if (value === LIFE_UPSTREAM_ORIGIN || value.startsWith(LIFE_UPSTREAM_ORIGIN + '/') || value.startsWith(LIFE_UPSTREAM_ORIGIN + '?') || value.startsWith(LIFE_UPSTREAM_ORIGIN + '#')) {
     return `${LIFE_PUBLIC_ORIGIN}${value.slice(LIFE_UPSTREAM_ORIGIN.length)}`;
   }
   if (value.startsWith('/') && !value.startsWith('//')) {
@@ -100,7 +100,7 @@ export function buildLifeUpstreamHeaders(sourceHeaders) {
   return headers;
 }
 
-export function prepareHeaders(sourceHeaders, { publicCanonicalHost = false } = {}) {
+export function prepareHeaders(sourceHeaders, { publicCanonicalHost = false, status = 200 } = {}) {
   const headers = new Headers(sourceHeaders);
   headers.delete('content-length');
   headers.delete('content-encoding');
@@ -113,7 +113,12 @@ export function prepareHeaders(sourceHeaders, { publicCanonicalHost = false } = 
   // www.pagero.kr/life noindex, even if the upstream omits its default header.
   // The canonical host relies on each HTML page's own robots meta tag,
   // including noindex on article continuation pages.
-  if (publicCanonicalHost) {
+  if (status >= 400) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    headers.set('Cache-Control', 'no-store, max-age=0');
+    headers.set('CDN-Cache-Control', 'no-store');
+    headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+  } else if (publicCanonicalHost) {
     headers.delete('X-Robots-Tag');
   } else {
     headers.set('X-Robots-Tag', 'noindex, follow, noarchive');
@@ -208,6 +213,7 @@ export async function onRequest(context) {
 
   const headers = prepareHeaders(upstreamResponse.headers, {
     publicCanonicalHost: incoming.hostname.toLowerCase() === 'pagero.kr',
+    status: upstreamResponse.status,
   });
   const location = headers.get('location');
   if (location) headers.set('location', rewriteLifeLocation(location));

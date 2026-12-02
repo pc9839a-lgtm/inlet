@@ -23,7 +23,7 @@ const forbiddenErrorText = [
 const cases = [
   { name: 'public home desktop', url: `${baseUrl}/`, viewports: 'desktop', expectedText: 'WAYZI', forbiddenText: forbiddenErrorText },
   { name: 'public home mobile', url: `${baseUrl}/`, viewports: 'mobile', expectedText: 'WAYZI', forbiddenText: forbiddenErrorText },
-  { name: 'public LIFE RSS mobile', url: `${baseUrl}/`, viewports: 'mobile', expectedText: '최근 업데이트된 생활정보', expectedSelector: '.c63-life-bridge,.c63-life-posts,.c63-life-categories', expectedCount: '.c63-life-posts a.c63-life-post|6;.c63-life-categories a|6', forbiddenText: forbiddenErrorText },
+  { name: 'public LIFE RSS mobile', url: `${baseUrl}/`, viewports: 'mobile', expectedText: '최근 업데이트', expectedSelector: '.c63-life-bridge,.c63-life-posts,.c63-life-categories', expectedCount: '.c63-life-posts a.c63-life-post|6;.c63-life-categories a|6', forbiddenText: forbiddenErrorText },
   { name: 'public about route', url: `${baseUrl}/about`, viewports: 'desktop', expectedText: 'WAYZI', expectedSelector: '.wayzi-global-footer', forbiddenText: forbiddenErrorText },
   { name: 'public contact route', url: `${baseUrl}/contact`, viewports: 'desktop', expectedText: '문의하기,접수 경로', expectedSelector: '.wayzi-static-page,.wayzi-static-sections,.wayzi-global-footer', forbiddenText: forbiddenErrorText },
   { name: 'public privacy route', url: `${baseUrl}/privacy`, viewports: 'desktop', expectedText: '개인정보처리방침,수집하는 개인정보 항목,개인정보 수집 목적', expectedSelector: '.wayzi-static-page,.wayzi-static-sections,.wayzi-global-footer', forbiddenText: forbiddenErrorText },

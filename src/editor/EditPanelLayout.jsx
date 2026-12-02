@@ -280,10 +280,13 @@ export function EditPanelLayout({
     if (screenOrderListProps?.selectedId) screenOrderListProps.clearBlockSelection();
     else if (fixedBlocksProps?.openId) fixedBlocksProps.toggleBlockOpen(fixedBlocksProps.openId);
     setSection(destination);
-    // A laptop navigator hides after selection. Move keyboard focus into the
-    // real page inspector instead of leaving it inside the hidden drawer.
+    // Transfer focus only while the original activation still owns it.
+    // A lazy page editor can appear after the next input is already focused.
+    const origin = document.activeElement;
     const focusPageHeading = (attempts = 5) => requestAnimationFrame(() => {
       const inspector = document.querySelector('.canvas-editor-shell .editor-properties-content');
+      const active = document.activeElement;
+      if (inspector?.contains(active) || (active !== document.body && active !== origin)) return;
       const heading = inspector?.querySelector('[data-editor-section="options"] .editor-page-options-heading h2');
       if (!heading?.getClientRects().length) {
         if (attempts > 0) focusPageHeading(attempts - 1);
@@ -317,12 +320,16 @@ export function EditPanelLayout({
   };
 
   const closeTask = () => {
+    const origin = document.activeElement;
     setTask('page');
     requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active !== document.body && active !== origin && active?.getClientRects().length) return;
       const target = editorDensity === 'compact'
         ? '.editor-workflow-compact-switch button:first-child'
         : '.editor-canvas-blocks-toggle';
-      document.querySelector(target)?.focus({ preventScroll: true });
+      const button = document.querySelector(target);
+      if (button?.getClientRects().length) button.focus({ preventScroll: true });
     });
   };
   const closeListOnEscape = (event) => {
