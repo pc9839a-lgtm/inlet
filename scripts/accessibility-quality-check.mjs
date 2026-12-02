@@ -189,7 +189,7 @@ assert(files.codeCss.includes('100dvh'), 'code dialog should use dynamic viewpor
 assert(files.workspaceShellCss.includes('@media (max-width: 1180px)'), 'workspace must reflow before narrow/zoomed desktop becomes two-column overflow');
 assert(files.mobileWorkspaceMode.includes("const COARSE_POINTER_QUERY = '(pointer: coarse)'"), 'mobile operations mode must distinguish coarse-pointer mobile from desktop browser zoom');
 assert(files.mobileWorkspaceMode.includes('widthMedia.matches && pointerMedia.matches'), 'mobile workspace must require both narrow width and coarse pointer');
-assert(files.editorWorkspaceCss.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
+assert(files.editorWorkspaceCss.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
   && files.editorWorkspaceCss.includes('max-width: 899px')
   && files.editorWorkspaceCss.includes('--editor-workspace-width: clamp(402px, 33vw, 468px);'),
   'zoomed desktop must preserve the full preview with one readable task pane and compact fallback');

@@ -423,11 +423,7 @@ html body #root .canvas-editor-shell :is(.editor-page-settings-button, .screen-o
   html body #root .canvas-editor-shell .editor-fixed-group-toggle > svg { transition: none; }
 }
 
-/* Beginner workspace: the list and inspector occupy ONE shared left slot.
-   They never compete for width or ask beginners to parse three columns. */
-html body #root .builder-shell.canvas-editor-shell .editor-navigator-drawer-trigger {
-  display: none !important;
-}
+/* Both tasks share the right slot. The task state owns visibility. */
 @media (min-width: 900px) {
   html body #root .builder-shell.canvas-editor-shell .edit-layout:not([data-editor-density='compact']) > .editor-composition-panel,
   html body #root .builder-shell.canvas-editor-shell .edit-layout:not([data-editor-density='compact']) > .editor-properties-panel {
@@ -447,12 +443,10 @@ html body #root .builder-shell.canvas-editor-shell .editor-navigator-drawer-trig
     visibility: visible;
     pointer-events: auto;
   }
-  html body #root .builder-shell.canvas-editor-shell .edit-layout:not([data-editor-density='compact'])[data-inspector-open='true'] > .editor-composition-panel {
-    display: none !important;
-  }
-  html body #root .builder-shell.canvas-editor-shell .edit-layout:not([data-editor-density='compact'])[data-inspector-open='false'] > .editor-properties-panel {
-    display: none !important;
-  }
+}
+/* Hidden tasks must not receive pointer or keyboard interaction, on any width. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout > :is(.editor-composition-panel,.editor-properties-panel)[hidden] {
+  display: none !important;
 }
 html body #root .canvas-editor-shell .editor-properties-heading {
   display: flex;

@@ -64,17 +64,11 @@ html body #root .canvas-editor-shell #workspace-panel-edit {
   }
 }
 
-/* No visible inspector or navigator until a user chooses a task. Keep the
-   mounted editor and portal-backed add dialog so draft actions remain intact. */
 @media (min-width: 900px) {
-  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) {
-    grid-template-columns: minmax(0, 1fr) 0px !important;
+  html body #root .builder-shell.canvas-editor-shell:has(.edit-layout[data-page-only='true']:not([data-editor-density='compact'])) {
+    --editor-workspace-width: 0px;
   }
-  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .work-panel {
-    visibility: hidden; border: 0; pointer-events: none;
-  }
-  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .editor-composition-panel,
-  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])[data-page-only='true']) .editor-properties-panel {
-    display: none !important;
+  html body #root .canvas-editor-shell:has(.edit-layout[data-page-only='true']:not([data-editor-density='compact'])) .work-panel {
+    visibility: hidden; border: 0;
   }
 }

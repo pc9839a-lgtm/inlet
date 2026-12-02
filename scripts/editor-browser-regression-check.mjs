@@ -773,7 +773,7 @@ async function clickPointer(client, selector) {
   if (/^#editor-block-(?!settings-)|^\.fixed-add-dock|^\.add-toggle/.test(selector)) await showBlockList(client);
   const point = await evaluate(client, `(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
-    if (!element) return null;
+    if (!element?.getClientRects().length) return null;
     element.scrollIntoView({ block: 'center', inline: 'center' });
     const rect = element.getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -998,10 +998,9 @@ async function collectNarrowDesktopMetrics(client) {
       workPanel: rect(document.querySelector('.work-panel')),
       editLayout: rect(document.querySelector('.edit-layout')),
       composition: rect(document.querySelector('.editor-composition-panel')),
-      drawerTrigger: rect(document.querySelector('.editor-navigator-drawer-trigger')),
-      drawerOpen: document.querySelector('.editor-navigator-drawer-trigger')?.getAttribute('aria-expanded') === 'true',
       inspector: rect(document.querySelector('.editor-properties-panel')),
       inspectorOpen: document.querySelector('.edit-layout')?.dataset.inspectorOpen === 'true',
+      pageOnly: document.querySelector('.edit-layout')?.dataset.pageOnly === 'true',
       frameContentWidth: document.querySelector('.preview-workspace .phone-frame .landing-page')?.clientWidth || 0,
       compactView: document.querySelector('.edit-layout')?.dataset.compactView,
       minIdentityWidth: Math.min(...[...document.querySelectorAll('.editor-composition-panel .screen-order-v2-identity-copy')].map(el => el.getBoundingClientRect().width)),

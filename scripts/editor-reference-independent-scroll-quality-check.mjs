@@ -16,10 +16,12 @@ const browser = read('scripts/editor-reference-browser-check.mjs');
 assert.ok(shell.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
   && shell.includes('--editor-workspace-width: clamp(402px, 33vw, 468px);')
   && editor.includes('data-inspector-side="right"')
-  && editor.includes('const [inspectorOpen, setInspectorOpen] = React.useState(false);')
+  && editor.includes("const [task, setTask] = React.useState('page');")
+  && editor.includes("const inspectorOpen = task === 'edit';")
   && editor.includes('data-inspector-open={inspectorOpen')
-  && layout.includes("[data-inspector-open='true'] > .editor-composition-panel")
-  && layout.includes("[data-inspector-open='false'] > .editor-properties-panel"),
+  && editor.includes("hidden={task !== 'blocks'}")
+  && editor.includes('hidden={!inspectorOpen}')
+  && layout.includes(':is(.editor-composition-panel,.editor-properties-panel)[hidden]'),
   'beginner list and selected settings must replace each other inside one readable task column');
 assert.ok(layout.includes('.editor-composition-content')
   && layout.includes('overflow-y: auto !important;')

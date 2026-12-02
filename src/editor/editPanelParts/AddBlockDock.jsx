@@ -46,7 +46,9 @@ export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern,
       document.removeEventListener('keydown', onKeyDown, true);
       composingRef.current = false;
       const previous = previousFocusRef.current;
-      if (previous?.isConnected) requestAnimationFrame(() => previous.focus({ preventScroll: true }));
+      if (previous?.isConnected) requestAnimationFrame(() => {
+        if (previous.getClientRects().length) previous.focus({ preventScroll: true });
+      });
     };
   }, [compact, addOpen, setAddOpen]);
 

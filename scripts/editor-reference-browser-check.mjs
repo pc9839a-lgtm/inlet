@@ -60,8 +60,10 @@ export async function checkReferenceEditor({
   };
 
   await setViewport(client, 1672, 941, false);
-  await clickPointer(client, '.editor-task-close[aria-label="편집 닫기"]');
-  await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.pageOnly === "true"', 'close task restores page-only mode');
+  // Establish the task state before testing a real close button.
+  await showList();
+  await clickPointer(client, '.editor-composition-panel .editor-task-close');
+  await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.task === "page"', 'close list restores page-only mode');
   const pageOnly = await read();
   assert(!pageOnly.listShown && !pageOnly.inspectorShown && pageOnly.contentWidth === 390 && pageOnly.previewCount === 1, 'page-only mode hides both task panels');
   await capture(client, 'beginner-page-only-1672');
@@ -88,6 +90,11 @@ export async function checkReferenceEditor({
     'document.querySelectorAll("#editor-block-settings-editor-hero").length === 1'),
     'selected block may only mount one existing editor');
   await capture(client, 'beginner-hero-content-1672');
+  await clickPointer(client, '.editor-properties-panel .editor-task-close');
+  await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.task === "page"', 'close editor restores page-only mode');
+  await showList();
+  await clickPointer(client, '#editor-block-editor-hero .screen-order-v2-head');
+  await waitForBrowser(client, '!!document.querySelector("#editor-block-settings-editor-hero")', 'selected content reopens without losing its draft');
 
   await clickPointer(client, '.editor-workbench-close-inspector');
   await waitForBrowser(client,

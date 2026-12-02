@@ -250,9 +250,10 @@ assert(!layout.includes('editor-structure-pane') && !layout.includes('className=
 assert(css.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
   && layout.includes('data-inspector-open={inspectorOpen')
   && layout.includes('const returnToBlocks = (event) =>')
-  && layout.includes("setCompactView('blocks');")
-  && editPanelLayoutCss.includes("[data-inspector-open='true'] > .editor-composition-panel")
-  && editPanelLayoutCss.includes("[data-inspector-open='false'] > .editor-properties-panel"),
+  && layout.includes("const [task, setTask] = React.useState('page');")
+  && layout.includes("hidden={task !== 'blocks'}")
+  && layout.includes("hidden={!inspectorOpen}")
+  && editPanelLayoutCss.includes(":is(.editor-composition-panel,.editor-properties-panel)[hidden]"),
   'beginner editor must show one optional right task, then swap list/edit while keeping one real preview');
 // UX-008/018/019/032: the existing owner styles consume one editor-only
 // typography/rhythm scale, not a late stylesheet of !important overrides.
@@ -510,24 +511,19 @@ assert(layout.includes('const restoreSwitchFocus = (attempts = 5)')
   && layout.includes("settings?.getAttribute('data-block-settings-id') !== id")
   && layout.includes("(primary && !primary.disabled ? primary : fallback)?.focus({ preventScroll: true })"),
   'previous/next navigation must focus the new inspector control without racing the remounted block title');
-assert(layout.includes('aria-controls="editor-composition-panel"')
-  && layout.includes('aria-expanded={navigatorOpen}')
-  && layout.includes("if (event.key === 'Escape' && navigatorOpen)")
-  && layout.includes('setNavigatorOpen(false)'),
-  'laptop block drawer must announce expansion and close via Escape even when the trigger retains focus');
-assert(layout.includes("if (editorDensity !== 'laptop') return;")
-  && layout.includes("new ResizeObserver(measure)")
+assert(previewSelectionPane.includes('aria-controls="editor-composition-panel"')
+  && layout.includes("setTask(current => current === 'blocks' ? 'page' : 'blocks')")
+  && layout.includes("onKeyDown={closeListOnEscape}")
+  && layout.includes("if (event.key !== 'Escape' || event.defaultPrevented) return;")
+  && layout.includes("if (!event.currentTarget.contains(event.target)) return;")
+  && layout.includes("closeTask();"),
+  'optional navigator must close via an explicit toggle or Escape without consuming portal or IME events');
+assert(layout.includes("new ResizeObserver(measure)")
   && layout.includes("window.visualViewport?.width || Infinity")
-  && layout.includes("document.addEventListener('pointerdown', dismissOnOutsidePointer, true)")
-  && layout.includes("document.removeEventListener('pointerdown', dismissOnOutsidePointer, true)")
-  && layout.includes('panel?.contains(event.target) || trigger?.contains(event.target)')
-  && layout.includes('panel?.contains(document.activeElement)'),
-  'laptop block drawer must dismiss on outside pointers without swallowing real canvas actions or trapping hidden focus');
-assert(layout.includes("event.target?.closest?.('[data-composition-action-menu=\"true\"]')")
-  && compactRowActions.includes("data-composition-action-menu={instance ? undefined : 'true'}"),
-  'body-portaled block-list action menus must count as inside the laptop navigator, unlike inspector menus');
-assert(layout.includes("event.target?.closest?.('.editor-gallery-backdrop')"),
-  'laptop add-block gallery must count as navigator-owned so its close restores focus to a visible add button');
+  && !layout.includes('navigatorOpen'),
+  'measured compact layout must use the same task state without a separate laptop drawer');
+assert(compactRowActions.includes("data-composition-action-menu={instance ? undefined : 'true'}"),
+  'body-portaled block-list action menus retain their owner identity');
 assert(layout.includes("document.querySelector('.canvas-editor-shell .editor-properties-content')")
   && layout.includes('}, [selectedBlockId, editorDensity]);'),
   'selected widgets reset only the separate settings scroll while leaving block navigation undisturbed');

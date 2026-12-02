@@ -60,7 +60,7 @@ export function WorkspacePreviewPane({
             <span className="preview-stage-signal" aria-hidden="true" />
             <strong>페이지</strong>
           </div>
-          {canvasActions && <button type="button" className="editor-canvas-blocks-toggle" onClick={canvasActions.onToggleBlocks}><Layers3 size={16} aria-hidden="true" />블록 목록</button>}
+          {canvasActions && <button type="button" className="editor-canvas-blocks-toggle" aria-controls="editor-composition-panel" onClick={canvasActions.onToggleBlocks}><Layers3 size={16} aria-hidden="true" />블록 목록</button>}
         </div>
         <div className="editor-preview-frame-wrap">
           {showCanvasTools && (
