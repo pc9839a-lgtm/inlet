@@ -156,6 +156,11 @@ const routeChecks = [];
 const htmlRoutes = [];
 const root = await checkHtmlRoute(baseUrl, '/', 'Deployment root');
 htmlRoutes.push(root);
+assert(root.html.includes('google-adsense-account'), 'Production root lost publisher ownership verification');
+assert(!root.html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'), 'Production root must not load Auto ads');
+for (const token of ['/life/food/', '/life/finance/', '/guide/', 'pagero-ssr-life-title']) {
+  assert(root.html.includes(token), 'Production root missing discovery link: '+token);
+}
 routeChecks.push({ label: root.label, path: root.path, status: root.status, type: root.type, cache: root.cache, finalUrl: root.finalUrl });
 
 for (const [pathname, label] of [
@@ -170,6 +175,12 @@ for (const [pathname, label] of [
   const result = await checkHtmlRoute(baseUrl, pathname, label);
   if (['/login', '/signup', '/app'].includes(pathname)) assertPrivateRouteNoindex(result);
   htmlRoutes.push(result);
+  assert(!result.html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'), label+' unexpectedly loads Google ads');
+  if (pathname === '/privacy') {
+    for (const token of ['Google AdSense','쿠키','https://adssettings.google.com/']) {
+      assert(result.html.includes(token), 'Production privacy notice missing: '+token);
+    }
+  }
   routeChecks.push({ label: result.label, path: result.path, status: result.status, type: result.type, cache: result.cache, robots: result.robots, finalUrl: result.finalUrl });
 }
 
@@ -203,6 +214,17 @@ routeChecks.push(await checkJsonRoute(
   [404],
   { public: 1, fresh: Date.now() },
 ));
+
+// Check the actual missing landing HTML, not only its JSON API.
+const missingUrl = smokeUrl(baseUrl, '/'+missingPublicSlug);
+const missingHtmlResponse = await fetchWithRetry(missingUrl, { acceptStatuses: [404] });
+assert(missingHtmlResponse.status === 404, 'Missing landing HTML must return HTTP 404');
+assertPrivateRouteNoindex({label:'Missing landing page',robots:missingHtmlResponse.headers.get('x-robots-tag')});
+assert(!(await missingHtmlResponse.text()).includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'), 'Missing page unexpectedly loads Google ads');
+routeChecks.push({label:'Missing landing HTML',path:missingUrl.pathname,status:missingHtmlResponse.status});
+routeChecks.push(await checkCrawlerFile(baseUrl, '/ads.txt', 'Publisher ads.txt', 'text/plain', ['google.com, pub-1906196934401001, DIRECT, f08c47fec0942fa0']));
+routeChecks.push(await checkCrawlerFile(baseUrl, '/life/sitemap.xml', 'LIFE sitemap', 'xml', ['<urlset','https://pagero.kr/life/']));
+routeChecks.push(await checkCrawlerFile(baseUrl, '/life/rss.xml', 'LIFE published RSS', 'xml', ['<rss','<item>','https://pagero.kr/life/']));
 
 const assetSeed = htmlRoutes.find((route) => /(?:src|href)=["'][^"']*\/assets\/[^"']+\.(?:js|css)(?:[?#][^"']*)?["']/i.test(route.html));
 assert(
