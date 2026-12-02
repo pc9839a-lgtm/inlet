@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 const baseInput = String(process.argv[2] || process.env.INLET_DEPLOY_URL || '').trim();
 
 function assert(condition, message) {
@@ -154,6 +156,16 @@ function assertPrivateRouteNoindex(route) {
 const baseUrl = normalizeBaseUrl(baseInput);
 const routeChecks = [];
 const htmlRoutes = [];
+const manifestResponse = await fetchWithRetry(smokeUrl(baseUrl, '/deployment.json'));
+assert((manifestResponse.headers.get('content-type') || '').includes('application/json'), 'Deployment provenance must be JSON');
+const manifest = await manifestResponse.json();
+assert(manifest.repository === 'pc9839a-lgtm/inlet' && /^[0-9a-f]{40}$/i.test(manifest.commit || ''), 'Deployment provenance missing or invalid');
+const expectedCommit = String(process.env.INLET_EXPECTED_DEPLOY_SHA || '').trim();
+if (expectedCommit || process.env.GITHUB_WORKFLOW === 'Deploy Cloudflare Pages') {
+  const checkoutCommit = expectedCommit || execFileSync('git', ['rev-parse','HEAD'], {encoding:'utf8'}).trim();
+  assert(manifest.commit === checkoutCommit, 'Wrong deployed commit: '+manifest.commit+' expected '+checkoutCommit);
+}
+routeChecks.push({label:'Deployment source commit',path:'/deployment.json',status:manifestResponse.status,commit:manifest.commit});
 const root = await checkHtmlRoute(baseUrl, '/', 'Deployment root');
 htmlRoutes.push(root);
 assert(root.html.includes('google-adsense-account'), 'Production root lost publisher ownership verification');
@@ -225,6 +237,11 @@ routeChecks.push({label:'Missing landing HTML',path:missingUrl.pathname,status:m
 routeChecks.push(await checkCrawlerFile(baseUrl, '/ads.txt', 'Publisher ads.txt', 'text/plain', ['google.com, pub-1906196934401001, DIRECT, f08c47fec0942fa0']));
 routeChecks.push(await checkCrawlerFile(baseUrl, '/life/sitemap.xml', 'LIFE sitemap', 'xml', ['<urlset','https://pagero.kr/life/']));
 routeChecks.push(await checkCrawlerFile(baseUrl, '/life/rss.xml', 'LIFE published RSS', 'xml', ['<rss','<item>','https://pagero.kr/life/']));
+const lifePrivacyResponse = await fetchWithRetry(smokeUrl(baseUrl, '/life/'));
+assert(lifePrivacyResponse.headers.get('x-pagero-life-privacy') === 'credential-isolation-v1', 'LIFE credential isolation proxy is not active');
+assert(!lifePrivacyResponse.headers.has('set-cookie'), 'LIFE proxy unexpectedly forwards cookies');
+assert(!(await lifePrivacyResponse.text()).includes('data-pagero-adsense-loader'), 'LIFE home must not execute Google ads');
+routeChecks.push({label:'LIFE privacy isolation',path:'/life/',status:lifePrivacyResponse.status});
 
 const assetSeed = htmlRoutes.find((route) => /(?:src|href)=["'][^"']*\/assets\/[^"']+\.(?:js|css)(?:[?#][^"']*)?["']/i.test(route.html));
 assert(
