@@ -131,3 +131,16 @@ for (const entry of [
   execFileSync(process.execPath, ['--check', entry], { stdio: 'pipe' });
 }
 console.log('Content-first selected inspector design contract passed');
+
+const sharedFlow = read('src/editor/ui/WidgetEditorFlow.jsx');
+assert(sharedFlow.includes('sections.filter(section => section.primary)')
+  && sharedFlow.includes('sections.filter(section => !section.primary)')
+  && sharedFlow.includes('<InspectorDisclosure')
+  && !sharedFlow.includes('role="tablist"'),
+  'shared widget task must show primary controls and native optional disclosures');
+for (const [name, primaryIds] of [["Cards",["content","items"]],["Faq",["content","items"]],["Download",["items"]],["Map",["content"]],["Schedule",["content"]],["Reservation",["content","schedule"]],["Footer",["business"]],["Activity",["content"]],["Timer",["basic"]],["Search",["content"]],["YouTube",["video"]]]) {
+  const source = read('src/editor/blockEditors/' + name + 'Editor.jsx');
+  assert(source.includes('<WidgetEditorFlow') && !source.includes('<EditorTabs')
+    && primaryIds.every(id => source.includes("id: '" + id + "', primary: true,")),
+    name + ' must expose its essential fields without changing tabs');
+}

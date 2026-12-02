@@ -1,17 +1,18 @@
-import { EditorTabs } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import ActivityBasicSection from './ActivityBasicSection.jsx';
 import ActivityDisplaySection from './ActivityDisplaySection.jsx';
 import { ActivityStylePanel } from './WidgetStylePanels.jsx';
 
-export default function ActivityEditor({ s, set }) {
+export default function ActivityEditor({ s, set, page, blockId }) {
   const dataSource = s.dataSource || 'sample';
   const mode = s.mode || 'feed';
 
   return (
-    <EditorTabs
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'content',
+          id: 'content', primary: true,
           label: '데이터',
           content: <ActivityBasicSection s={s} set={set} dataSource={dataSource} />,
         },

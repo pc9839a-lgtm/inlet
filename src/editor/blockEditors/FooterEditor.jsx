@@ -1,15 +1,16 @@
-import { EditorTabs } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import FooterBusinessSection from './FooterBusinessSection.jsx';
 import FooterContactSection from './FooterContactSection.jsx';
 import FooterLegalSection from './FooterLegalSection.jsx';
 import { FooterStylePanel } from './WidgetStylePanels.jsx';
 
-export default function FooterEditor({ s, set }) {
+export default function FooterEditor({ s, set, page, blockId }) {
   return (
-    <EditorTabs
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'business',
+          id: 'business', primary: true,
           label: '사업자',
           content: <FooterBusinessSection s={s} set={set} />,
         },

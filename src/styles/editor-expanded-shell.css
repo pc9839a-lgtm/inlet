@@ -275,3 +275,27 @@ body .builder-shell .edit-layout .editor-section-v2-body {
   padding: 16px 0 24px;
 }
 
+
+/* One continuous content task; secondary controls use native disclosures. */
+.block-editor-v2 .widget-editor-main, .block-editor-v2 .widget-editor-primary {
+  display: grid; align-content: start; gap: 16px; min-width: 0;
+}
+.block-editor-v2 .widget-editor-primary > h3 {
+  margin: 4px 0 0; color: var(--editor-v2-text); font-size: 16px; font-weight: 650;
+}
+.block-editor-v2 .widget-editor-options {
+  display: grid; min-width: 0; margin-top: 18px;
+  border-top: 1px solid var(--editor-v2-line);
+}
+.block-editor-v2 .widget-editor-options > .inspector-disclosure {
+  margin: 0; border-bottom: 1px solid var(--editor-v2-line);
+}
+.block-editor-v2 .widget-editor-options > .inspector-disclosure > summary {
+  min-height: 48px; font-size: 15px;
+}
+.block-editor-v2 .widget-editor-options > .inspector-disclosure > .inspector-disclosure-body {
+  display: grid; gap: 14px; min-width: 0; padding: 10px 0 18px;
+}
+.block-editor-v2 .widget-editor-options > .inspector-disclosure:not([open]) > .inspector-disclosure-body {
+  display: none !important;
+}
