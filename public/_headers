@@ -153,3 +153,10 @@
   CDN-Cache-Control: no-store
   Cloudflare-CDN-Cache-Control: no-store
   X-Content-Type-Options: nosniff
+
+/deployment.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: no-store, max-age=0
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  X-Robots-Tag: noindex
