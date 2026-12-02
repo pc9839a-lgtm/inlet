@@ -63,7 +63,14 @@ export function WorkspacePreviewPane({
             {canvasActions && <button type="button" className="editor-canvas-bottom-add" onClick={canvasActions.onAdd}
               aria-label={showCanvasTools ? '선택한 블록 아래에 추가' : '블록 추가'}><Plus size={18} aria-hidden="true" />추가</button>}
             {showCanvasTools && (
-              <details className="editor-canvas-tools" data-canvas-block-id={selectedCanvasBlock.id}>
+              <details key={selectedCanvasBlock.id} className="editor-canvas-tools" data-canvas-block-id={selectedCanvasBlock.id}
+                onClick={(event) => { if (event.target.closest('button')) event.currentTarget.open = false; }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Escape') return;
+                  event.preventDefault();
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector('summary')?.focus();
+                }}>
                 <summary aria-label="선택한 블록 빠른 작업" title={selectedTitle}><MoreHorizontal size={20} aria-hidden="true" /></summary>
                 <div className="editor-canvas-tools-secondary" role="group" aria-label={selectedTitle}>
                   <button type="button" onClick={canvasActions.onEdit} aria-label="선택한 블록 내용 편집"><Pencil size={16} aria-hidden="true" />내용 수정</button>

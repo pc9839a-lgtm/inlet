@@ -44,7 +44,7 @@ assert(toggle.includes('<strong>블록 추가</strong>')
   && toggle.includes('aria-expanded={open}')
   && dockCss.includes('background: #1759ee !important;')
   && dockCss.includes('height: 52px !important;')
-  && layout.includes('<AddBlockDock {...addBlockDockProps} compact />'),
+  && layout.includes('<AddBlockDock {...addBlockDockProps} compact onAdded=') && layout.includes("setSection('order'); setTask('edit');"),
   'accessible block creation must be a full-width action in the navigator');
 assert(dock.includes('role="dialog" aria-modal="true"')
   && dock.includes('createPortal(')

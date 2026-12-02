@@ -243,7 +243,7 @@ assert(layout.includes('<ScreenOrderList') && layout.includes('listOnly')
   && !layout.includes('compositionOpen')
   && fixedItems.includes('renderInlineEditor?.(cardProps.block)'),
   'normal and fixed block selections must keep the ordered stack visible');
-assert(layout.includes('<AddBlockDock {...addBlockDockProps} compact />'), 'section add dock must remain in the left editor');
+assert(layout.includes('<AddBlockDock {...addBlockDockProps} compact onAdded=') && layout.includes("setSection('order'); setTask('edit');"), 'section add dock must remain in the left editor');
 assert(layout.includes('<PageThemeStylePanel {...stylePanelProps} />'), 'page theme controls must remain available from page options');
 assert(!layout.includes('editor-structure-pane') && !layout.includes('className="editor-inspector-pane"'), 'three-pane editor DOM must not return');
 
@@ -594,3 +594,5 @@ console.log(JSON.stringify({
 }, null, 2));
 
 assert(layout.includes("if (inspector?.contains(active) || (active !== document.body && active !== origin)) return;"), 'deferred page options heading must never override a user-focused input');
+
+assert(!layout.includes('previousDensity') && layout.includes("const [task, setTask] = React.useState('page');"), 'initial page-first state must not reset an active edit on viewport resize');

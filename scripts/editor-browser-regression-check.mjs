@@ -3433,6 +3433,9 @@ async function run() {
       await setViewport(client, zoomViewport.width, zoomViewport.height, false);
       await waitForBrowser(client, `!!document.querySelector('.builder-shell.edit-mode-shell:not(.mobile-operations-shell)') && !!document.querySelector('.preview-workspace')`, `${zoomViewport.name} editor reflow`);
 
+      await waitForBrowser(client, `document.querySelector('.edit-layout')?.dataset.editorDensity === 'compact'`, 'zoom keeps the current editing task available');
+      await evaluate(client, "document.querySelector('.editor-workflow-compact-switch button:first-child')?.click()");
+      await waitForBrowser(client, `document.querySelector('.edit-layout')?.dataset.task === 'page' && !!document.querySelector('.phone-frame')?.getClientRects().length`, 'explicit page selection at zoom');
       const zoomMetrics = await collectNarrowDesktopMetrics(client);
       assertNarrowDesktop(zoomMetrics, zoomViewport.width);
 
