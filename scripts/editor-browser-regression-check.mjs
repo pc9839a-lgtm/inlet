@@ -1816,6 +1816,7 @@ async function run() {
     await clickSelector(client, '#editor-block-settings-editor-hero .hero-editor-design > summary');
     const stageFourChoice = '#editor-block-settings-editor-hero .editor-segmented-v2[aria-label="정렬"]';
     await waitForBrowser(client, `!!document.querySelector(${JSON.stringify(stageFourChoice)})`, 'stage4 named alignment control');
+    assert(await evaluate(client, `document.querySelector(${JSON.stringify(stageFourChoice + ' button:nth-child(2)')})?.getAttribute('aria-pressed') === 'false'`), 'stage4 must select a previously unselected alignment');
     await focusSelector(client, `${stageFourChoice} button:nth-child(2)`);
     await pressKeyboardKey(client, 'Space');
     await waitForBrowser(client, `document.querySelector(${JSON.stringify(stageFourChoice + ' button:nth-child(2)')})?.getAttribute('aria-pressed') === 'true'`, 'stage4 choice keyboard selection');
@@ -1823,7 +1824,7 @@ async function run() {
       const group = document.querySelector(${JSON.stringify(stageFourChoice)});
       const button = group.querySelector('[aria-pressed="true"]');
       const style = getComputedStyle(button);
-      return { focused: document.activeElement === button, border: getComputedStyle(group.querySelector('.editor-segmented-v2-options')).borderTopWidth, background: style.backgroundColor,
+      return { focused: document.activeElement === button, active: { tag: document.activeElement?.tagName, className: document.activeElement?.className, label: document.activeElement?.getAttribute('aria-label') }, border: getComputedStyle(group.querySelector('.editor-segmented-v2-options')).borderTopWidth, background: style.backgroundColor,
         outline: style.outlineStyle, outlineWidth: style.outlineWidth,
         overflow: button.scrollWidth > button.clientWidth + 2 };
     })()`);

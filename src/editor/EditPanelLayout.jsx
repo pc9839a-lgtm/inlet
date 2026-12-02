@@ -174,12 +174,17 @@ export function EditPanelLayout({
     : '';
   // Focus belongs to an explicit user selection, never the automatic
   // first-content selection on workspace entry or a tab switch.
-  const focusInspectorHeading = (id, attempts = 4) => {
+  const focusInspectorHeading = (id, attempts = 4, origin = document.activeElement) => {
     requestAnimationFrame(() => {
       const settings = document.getElementById(`editor-block-settings-${id}`);
+      const panel = settings?.closest('.editor-properties-panel');
       const heading = settings?.closest('.screen-order-v2-settings-view')?.querySelector('.screen-order-v2-settings-title h2');
+      // A deferred heading focus must never steal an input or a segmented
+      // button that the user has already focused in the newly opened task.
+      const active = document.activeElement;
+      if (panel?.contains(active) || (active !== document.body && active !== origin)) return;
       if (heading?.getClientRects().length) heading.focus({ preventScroll: true });
-      else if (attempts > 0) focusInspectorHeading(id, attempts - 1);
+      else if (attempts > 0) focusInspectorHeading(id, attempts - 1, origin);
     });
   };
   const chooseBlock = (id, { focusHeading = true } = {}) => {
