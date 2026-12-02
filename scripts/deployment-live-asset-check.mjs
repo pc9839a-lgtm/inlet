@@ -243,6 +243,36 @@ assert(!lifePrivacyResponse.headers.has('set-cookie'), 'LIFE proxy unexpectedly 
 assert(!(await lifePrivacyResponse.text()).includes('data-pagero-adsense-loader'), 'LIFE home must not execute Google ads');
 routeChecks.push({label:'LIFE privacy isolation',path:'/life/',status:lifePrivacyResponse.status});
 
+// Check the actual public content links, not merely the sitemap/RSS tokens.
+// Limit the sample to the six homepage categories and three recent feed entries.
+const lifePaths = ['/life/car/','/life/support/','/life/food/','/life/finance/','/life/topics/','/life/today/'];
+const feedResponse = await fetchWithRetry(smokeUrl(baseUrl,'/life/rss.xml'));
+const feedXml = await feedResponse.text();
+const recentLinks = [...new Set([...feedXml.matchAll(/<link>\s*(https:\/\/pagero\.kr\/life\/(?:car|support|food)\/[a-z0-9-]+\/)\s*<\/link>/gi)].map(m=>new URL(m[1]).pathname))].slice(0,3);
+assert(recentLinks.length === 3, 'LIFE RSS has fewer than three valid editorial article links');
+for (const pathname of [...lifePaths,...recentLinks]) {
+  const response = await fetchWithRetry(smokeUrl(baseUrl, pathname));
+  assert(response.status === 200, 'LIFE content is unavailable: '+pathname);
+  assert(new URL(response.url).origin === baseUrl.origin, 'LIFE content redirected away from the tested deployment: '+pathname);
+  assert((response.headers.get('content-type') || '').includes('text/html'), 'LIFE content must return HTML: '+pathname);
+  assert(response.headers.get('x-pagero-life-privacy') === 'credential-isolation-v1', 'LIFE privacy guard missing: '+pathname);
+  const content = await response.text();
+  assert(!/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*\bnoindex\b/i.test(content), 'Public LIFE page unexpectedly noindexed: '+pathname);
+  assert(content.includes('https://pagero.kr'+pathname), 'Canonical LIFE URL missing: '+pathname);
+  assert(!/<script\b[^>]*src=["'][^"']*\/adsbygoogle\.js/i.test(content), 'Unguarded Google ad loader: '+pathname);
+  if (lifePaths.includes(pathname) || baseUrl.hostname !== 'pagero.kr') {
+    assert(!/data-pagero-adsense-loader|adsbygoogle\.js/.test(content), 'Ads must not execute on LIFE hubs or preview hosts: '+pathname);
+  }
+  routeChecks.push({label:'LIFE content link',path:pathname,status:response.status});
+}
+const missingLifePath = '/life/car/deploy-smoke-missing-'+Date.now()+'/';
+const missingLifeResponse = await fetchWithRetry(smokeUrl(baseUrl, missingLifePath), {acceptStatuses:[404]});
+assert(missingLifeResponse.status === 404, 'Missing LIFE content must return 404');
+assertPrivateRouteNoindex({label:'Missing LIFE content',robots:missingLifeResponse.headers.get('x-robots-tag')});
+assert(!(await missingLifeResponse.text()).includes('adsbygoogle.js'), 'Missing LIFE content must not load ads');
+routeChecks.push({label:'Missing LIFE content',path:missingLifePath,status:404});
+
+
 const assetSeed = htmlRoutes.find((route) => /(?:src|href)=["'][^"']*\/assets\/[^"']+\.(?:js|css)(?:[?#][^"']*)?["']/i.test(route.html));
 assert(
   assetSeed,
