@@ -44,7 +44,7 @@ assert.ok(actions.includes('insertBlocksAfterSelection(p.blocks, blocks, openId)
 assert.ok(dock.includes('선택한 블록 아래에 추가'), 'catalog must explain insertion position');
 const dockProps = readFileSync('src/editor/editPanelSectionProps/addBlockDockProps.js', 'utf8');
 assert.ok(dockProps.includes('afterSelected: normalBlocks.some'), 'only normal selection claims below');
-assert.ok(layout.includes('<AddBlockDock {...addBlockDockProps} compact />'), 'keep existing composition add dock API');
+assert.ok(layout.includes('<AddBlockDock {...addBlockDockProps} compact onAdded=') && layout.includes("setSection('order'); setTask('edit');"), 'keep insertion callbacks and open the added block in the editor');
 assert.ok(renderer.includes("section.classList.contains('image-sec')"), 'only image block click requests upload focus');
 assert.ok(renderer.includes('!event.target.closest?.'), 'image gallery control clicks must be left alone');
 assert.ok(screen.includes("document.getElementById(\`editor-block-settings-\${id}\`)"), 'preview must focus matching inspector block');
