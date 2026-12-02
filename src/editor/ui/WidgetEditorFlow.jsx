@@ -3,11 +3,14 @@ import { InspectorDisclosure } from './InspectorDisclosure.jsx';
 // One content surface per widget. Primary fields and list actions never
 // compete with style tabs. Optional controls keep native summary semantics
 // and their original draft-bound components, with no second settings model.
-export function WidgetEditorFlow({ sections = [], scope = '' }) {
+export function WidgetEditorFlow({ sections, scope = '', className = '', children, ...surfaceProps }) {
+  const classes = [...new Set(['widget-editor-flow', 'editor-task-flow', ...className.split(/\s+/).filter(Boolean)])].join(' ');
+  // Existing direct editors use the very same root and spacing owner.
+  if (!sections) return <div {...surfaceProps} className={classes} data-widget-editor="content-first">{children}</div>;
   const primary = sections.filter(section => section.primary);
   const optional = sections.filter(section => !section.primary);
   return (
-    <div className="widget-editor-flow editor-task-flow" data-widget-editor="content-first">
+    <div {...surfaceProps} className={classes} data-widget-editor="content-first">
       <div className="widget-editor-main">
         {primary.map(section => (
           <section className="widget-editor-primary" key={section.id} aria-label={section.label}>

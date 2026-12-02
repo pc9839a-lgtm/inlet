@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 import HeroBasicSection from './HeroBasicSection.jsx';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
@@ -8,12 +9,11 @@ import './HeroImageSection.css';
 export default function HeroEditor({ s, set, Range, RichField, page, blockId }) {
   const stateKey = blockId ? `${page?.id || 'draft'}:${blockId}` : '';
   return (
-    <div className="hero-editor-flow editor-task-flow" data-editor-task="hero">
+    <WidgetEditorFlow className="hero-editor-flow editor-task-flow" data-editor-task="hero">
 
       <HeroBasicSection s={s} set={set} RichField={RichField} />
 
       <section className="editor-task-section" aria-label="대표 화면 이미지">
-        <div className="editor-task-heading"><h3>대표 이미지</h3></div>
         <HeroImageSection s={s} set={set} Range={Range} stateKey={stateKey} />
       </section>
 
@@ -34,6 +34,6 @@ export default function HeroEditor({ s, set, Range, RichField, page, blockId }) 
 
         <HeroStylePanel s={s} set={set} theme={page?.theme} />
       </InspectorDisclosure>
-    </div>
+    </WidgetEditorFlow>
   );
 }

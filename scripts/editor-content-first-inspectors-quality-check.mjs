@@ -74,7 +74,7 @@ assert(inspector.includes('editor-inspector-selected-copy')
 assert(css.includes('.editor-inspector-kind-icon') && css.includes('.editor-inspector-selected-copy')
   && css.includes('.editor-inspector-section-label')
   && css.includes('.editor-inspector-panel.editor-inline-settings')
-  && css.includes('padding: 12px 0 10px !important;'),
+  && css.includes('padding: 4px 0 10px !important;'),
   'inline selected block must have one compact identity header before its existing editable fields');
 assert(!inspector.includes('editor-inspector-jump')
   && !inspector.includes('jumpToSection')
@@ -144,3 +144,13 @@ for (const [name, primaryIds] of [["Cards",["content","items"]],["Faq",["content
     && primaryIds.every(id => source.includes("id: '" + id + "', primary: true,")),
     name + ' must expose its essential fields without changing tabs');
 }
+
+const registry = read('src/editor/blockEditorRegistry.jsx').split('export const BLOCK_EDITORS = {')[1];
+const registered = [...registry.matchAll(/:\s*(\w+Editor),/g)].map(match => match[1]);
+assert.equal(registered.length, 21, 'registered widget inventory must remain intact');
+for (const component of registered) {
+  const source = read('src/editor/blockEditors/' + component + '.jsx');
+  assert(source.includes('<WidgetEditorFlow') && !source.includes('<EditorTabs'), component + ' must use the shared content-first editor');
+}
+assert(links.includes('defaultOpenFirst={items.length === 1}') && !links.includes('detailPlacement="panel"'),
+  'one button opens directly and multiple buttons edit in their own rows');

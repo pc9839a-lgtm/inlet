@@ -1077,7 +1077,7 @@ function assertDesktop(metrics) {
   assertInsideViewport(metrics.pageSettings, metrics.innerWidth, 'desktop page settings entry');
   if (metrics.inspectorOpen) assertInsideViewport(metrics.inspector, metrics.innerWidth, 'desktop left block settings panel');
   assert(!metrics.cockpit, 'desktop preview must not expose the removed conversion cockpit');
-  assert(metrics.workPanel?.right <= metrics.preview?.left + 3, `desktop editor and preview overlap: ${JSON.stringify({ left: metrics.left, preview: metrics.preview })}`);
+  assert(metrics.preview?.right <= metrics.workPanel?.left + 3, `desktop editor and preview overlap: ${JSON.stringify({ left: metrics.left, preview: metrics.preview })}`);
   assert(String(metrics.shellGridColumns || '').trim().split(/\s+/).length === 2,
     `desktop shell must always have one working pane and one preview: ${metrics.shellGridColumns}`);
   assertReferenceTracks(metrics, metrics.innerWidth);

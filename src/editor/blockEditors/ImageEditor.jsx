@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 import { ToggleRow } from '../ui/index.js';
 import ImageBasicSection from './ImageBasicSection.jsx';
@@ -14,7 +15,7 @@ export default function ImageEditor({ s, set, block, page, blockId }) {
   const gridGallery = s.mode === 'gallery' && s.galleryLayout === 'grid';
 
   return (
-    <div className="image-editor-flow editor-task-flow" data-editor-task="image">
+    <WidgetEditorFlow className="image-editor-flow editor-task-flow" data-editor-task="image">
       <section className="editor-task-section image-primary-task" aria-label="사진과 설명">
 
       <ImageBasicSection
@@ -54,6 +55,6 @@ export default function ImageEditor({ s, set, block, page, blockId }) {
         <WidgetSpacingControls s={s} set={set} padding={false} defaultMargin={12} />
       </InspectorDisclosure>
       </section>
-    </div>
+    </WidgetEditorFlow>
   );
 }

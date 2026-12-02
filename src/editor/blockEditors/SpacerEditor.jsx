@@ -1,10 +1,11 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { NumberControl } from '../ui/NumberControl.jsx';
 
 export default function SpacerEditor({ s, set }) {
   const height = Number(s.height ?? 40);
 
   return (
-    <div className="editor-v2-control-list layout-editor-direct-flow" aria-label="여백 설정">
+    <WidgetEditorFlow className="editor-v2-control-list layout-editor-direct-flow" aria-label="여백 설정">
       <NumberControl
         label="여백 높이"
         value={height}
@@ -15,6 +16,6 @@ export default function SpacerEditor({ s, set }) {
         slider={false}
         onChange={(height) => set({ height })}
       />
-    </div>
+    </WidgetEditorFlow>
   );
 }

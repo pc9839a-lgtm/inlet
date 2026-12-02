@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import RichField from '../RichField.jsx';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
 import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
@@ -7,7 +8,7 @@ import './TextEditor.css';
 
 export default function TextEditor({ s, set, page, blockId }) {
   return (
-    <div className="text-editor-flow editor-task-flow" data-editor-task="text">
+    <WidgetEditorFlow className="text-editor-flow editor-task-flow" data-editor-task="text">
 
       <RichField
         variant="v2"
@@ -34,6 +35,6 @@ export default function TextEditor({ s, set, page, blockId }) {
         <TextStylePanel s={s} set={set} theme={page?.theme} />
         <WidgetSpacingControls s={s} set={set} />
       </InspectorDisclosure>
-    </div>
+    </WidgetEditorFlow>
   );
 }

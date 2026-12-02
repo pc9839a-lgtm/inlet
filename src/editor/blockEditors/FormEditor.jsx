@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { useState } from 'react';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
 import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
@@ -23,7 +24,7 @@ export default function FormEditor({ s, set, page, blockId, generateStandaloneFo
   });
 
   return (
-    <div className="form-editor-flow editor-task-flow" data-editor-task="form">
+    <WidgetEditorFlow className="form-editor-flow editor-task-flow" data-editor-task="form">
 
       <section className="editor-task-section form-title-task" aria-label="폼 제목과 설명">
         <FormBasicSection s={s} set={set} />
@@ -48,7 +49,6 @@ export default function FormEditor({ s, set, page, blockId, generateStandaloneFo
       />
       </section>
       <section className="editor-task-section form-submit-task" aria-label="제출 버튼 문구">
-        <div className="editor-task-heading"><h3>제출 버튼</h3></div>
         <Field label="버튼 문구" value={s.submit} onChange={(value) => set({ submit: value })} />
       </section>
 
@@ -87,6 +87,6 @@ export default function FormEditor({ s, set, page, blockId, generateStandaloneFo
         />
       </InspectorDisclosure>
       </section>
-    </div>
+    </WidgetEditorFlow>
   );
 }

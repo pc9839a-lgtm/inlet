@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { Color } from '../controls.jsx';
 import { SegmentedControl, NumberControl } from '../ui/index.js';
 
@@ -7,7 +8,7 @@ export default function DividerEditor({ s, set }) {
   const marginY = Number(s.marginY ?? 24);
 
   return (
-    <div className="editor-v2-control-list layout-editor-direct-flow" aria-label="구분선 설정">
+    <WidgetEditorFlow className="editor-v2-control-list layout-editor-direct-flow" aria-label="구분선 설정">
       <SegmentedControl
         label="선 모양"
         value={s.style || 'solid'}
@@ -26,6 +27,6 @@ export default function DividerEditor({ s, set }) {
       )}
       <NumberControl label="두께" value={thickness} min={1} max={8} unit="px" slider={false} onChange={(thickness) => set({ thickness })} />
       <NumberControl label="위아래 간격" value={marginY} min={0} max={80} step={4} unit="px" slider={false} onChange={(marginY) => set({ marginY })} />
-    </div>
+    </WidgetEditorFlow>
   );
 }

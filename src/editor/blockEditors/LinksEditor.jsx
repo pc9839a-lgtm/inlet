@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { EditorField, EditorList } from '../ui/index.js';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
 import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
@@ -12,7 +13,7 @@ import './LinksEditor.css';
 export default function LinksEditor({ s, set, page, TargetControl }) {
   const { items, updateItem, removeItem, addItem } = useLinksItems({ s, set });
   return (
-    <div className="links-editor-v3 editor-task-flow" data-editor-task="links">
+    <WidgetEditorFlow className="links-editor-v3 editor-task-flow" data-editor-task="links">
 
       <section className="editor-task-section" aria-label="링크 블록 제목">
         <EditorField label="제목">
@@ -20,9 +21,10 @@ export default function LinksEditor({ s, set, page, TargetControl }) {
         </EditorField>
       </section>
       <section className="editor-task-section links-items-task" aria-label="링크 추가와 수정">
-        <div className="editor-task-heading"><h3>버튼과 연결</h3><span>{items.length}개</span></div>
+        <div className="editor-task-heading"><h3>버튼</h3></div>
         <EditorList
           items={items}
+          defaultOpenFirst={items.length === 1}
           getTitle={(item, index) => item.label || `링크 ${index + 1}`}
           getIcon={(item) => getLinkIcon(item)}
           getBadge={(item) => getLinkBadge(item)}
@@ -31,7 +33,6 @@ export default function LinksEditor({ s, set, page, TargetControl }) {
           onAdd={addItem}
           addLabel="링크 추가"
           emptyText="링크가 없습니다."
-          detailPlacement="panel"
         />
       </section>
 
@@ -47,6 +48,6 @@ export default function LinksEditor({ s, set, page, TargetControl }) {
           <LinksStylePanel s={s} set={set} />
         </InspectorDisclosure>
       </section>
-    </div>
+    </WidgetEditorFlow>
   );
 }
