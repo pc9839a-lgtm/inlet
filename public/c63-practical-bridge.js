@@ -12,6 +12,8 @@
     ['/guide/analytics/', '전환 통계'],
     ['/tools/lead-calculator/', '광고비 계산'],
     ['/guide/landing-page-prelaunch/', '발행 전 점검'],
+    ['/guide/lead-funnel-metrics/', '전환수와 실제 문의가 다른 이유'],
+    ['/guide/form-submission-debug/', '문의폼 누락·중복 점검'],
   ];
   const element = (tag, className, label) => {
     const node = document.createElement(tag);
@@ -52,7 +54,9 @@
       a.href = href;
       resourceLinks.appendChild(a);
     }
-    inner.append(head, grid, resourceLinks);
+    const useCase = element('p', '', '상담·예약 페이지를 만든 뒤 실제 공개 주소에서 테스트 접수를 하고, 접수함과 전환 통계를 비교하세요. 광고비 계산기와 발행 전 점검표로 비용과 접수 오류를 미리 확인할 수 있습니다.');
+    useCase.style.cssText = 'margin:12px 0;color:inherit;font-size:14px;line-height:1.6';
+    inner.append(head, grid, useCase, resourceLinks);
     section.appendChild(inner);
     return section;
   }
