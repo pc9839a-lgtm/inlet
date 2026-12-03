@@ -1,5 +1,4 @@
 import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
-import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 import HeroBasicSection from './HeroBasicSection.jsx';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
 import HeroImageSection from './HeroImageSection.jsx';
@@ -9,16 +8,18 @@ import './HeroImageSection.css';
 export default function HeroEditor({ s, set, Range, RichField, page, blockId }) {
   const stateKey = blockId ? `${page?.id || 'draft'}:${blockId}` : '';
   return (
-    <WidgetEditorFlow className="hero-editor-flow editor-task-flow" data-editor-task="hero">
-
-      <HeroBasicSection s={s} set={set} RichField={RichField} />
+    <WidgetEditorFlow className="hero-editor-flow editor-task-flow" data-editor-task="hero"
+      tabScope={stateKey ? `${stateKey}:hero-tabs` : ''}
+      tabs={[
+        { id: 'content', label: '내용', content: <>
+<HeroBasicSection s={s} set={set} RichField={RichField} />
 
       <section className="editor-task-section" aria-label="대표 화면 이미지">
         <HeroImageSection s={s} set={set} Range={Range} stateKey={stateKey} />
       </section>
-
-      <InspectorDisclosure label="디자인" className="hero-editor-design" bodyClassName="hero-editor-design-controls"
-        persistKey={stateKey ? `${stateKey}:hero-design` : ''}>
+        </> },
+        { id: 'design', label: '디자인', content:
+          <section className="hero-editor-design-controls" aria-label="디자인 설정">
         <QuickDesignChoices
           kind="hero"
           selected={s.imageMode === 'background' ? 'photo' : (s.align === 'center' ? 'center' : 'top')}
@@ -33,7 +34,8 @@ export default function HeroEditor({ s, set, Range, RichField, page, blockId }) 
       />
 
         <HeroStylePanel s={s} set={set} theme={page?.theme} />
-      </InspectorDisclosure>
-    </WidgetEditorFlow>
+                </section> },
+      ]}
+    />
   );
 }
