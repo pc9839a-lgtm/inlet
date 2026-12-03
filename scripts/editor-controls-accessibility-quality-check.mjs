@@ -32,7 +32,7 @@ contains('row', 'selected={open}');
 assert.equal(sources.field.match(/value=\{value \?\? ''\}/g)?.length, 2);
 assert.ok(!sources.field.includes("value={value || ''}"));
 contains('selection', 'fixedBlockIds: [topNavBlock?.id, bottomBlock?.id, footerBlock?.id]');
-contains('layout', "if (selectedBlockId) setSection('order')");
+assert.match(sources.layout, /if \(selectedBlockId\)\s*\{\s*setSection\('order'\);\s*if \(editorDensity === 'wide'\) revealInspectorSelection\(selectedBlockId\);/);
 contains('card', 'id={`editor-block-${block.id}`}');
 
 function loadHook(key, symbol, context) {
