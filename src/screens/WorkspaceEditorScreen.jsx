@@ -95,18 +95,23 @@ export default function WorkspaceEditorScreen({
       if (finished) return;
       const settings = document.getElementById(`editor-block-settings-${id}`);
       if (!settings) return;
+      const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+      if (contentTab?.getAttribute('aria-selected') === 'false') {
+        contentTab.click();
+        return;
+      }
       const selector = field === 'title'
         ? '.form-basic-grid .field-title input'
         : field === 'submit'
           ? '.form-submit-task .field-title input'
           : '.form-basic-grid .editor-field-v2 textarea';
       const input = settings.querySelector(selector);
-      if (!input || input.disabled) return;
+      if (!input?.getClientRects().length || input.disabled) return;
       cleanup();
       input.scrollIntoView({ block: 'nearest' });
       input.focus({ preventScroll: true });
     }
-    observer.observe(inspector, { childList: true, subtree: true });
+    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
     timeoutId = window.setTimeout(cleanup, 5000);
     requestAnimationFrame(tryFocus);
     pendingFormFocusRef.current = cleanup;
@@ -242,6 +247,11 @@ export default function WorkspaceEditorScreen({
       if (finished) return;
       const settings = document.getElementById(`editor-block-settings-${id}`);
       if (!settings) return;
+      const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+      if (contentTab?.getAttribute('aria-selected') === 'false') {
+        contentTab.click();
+        return;
+      }
       const row = settings.querySelectorAll('.links-editor-v3 .editor-list-v2-items > .editor-list-item-v2')[index];
       const trigger = row?.querySelector('.editor-list-item-v2-trigger');
       if (!trigger) return;
@@ -250,12 +260,12 @@ export default function WorkspaceEditorScreen({
         return;
       }
       const input = settings.querySelector(`input[data-link-item-label-index="${index}"]`);
-      if (!input) return;
+      if (!input?.getClientRects().length) return;
       cleanup();
       input.scrollIntoView({ block: 'nearest' });
       input.focus({ preventScroll: true });
     };
-    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
+    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'aria-selected', 'hidden'] });
     timeoutId = window.setTimeout(cleanup, 5000);
     requestAnimationFrame(focusLink);
     pendingLinkFocusRef.current = cleanup;
