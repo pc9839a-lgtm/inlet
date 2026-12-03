@@ -518,9 +518,9 @@ assert(previewSelectionPane.includes('aria-controls="editor-composition-panel"')
   && layout.includes("setTask(current => current === 'blocks' ? 'page' : 'blocks')")
   && layout.includes("onKeyDown={closeListOnEscape}")
   && layout.includes("if (event.key !== 'Escape' || event.defaultPrevented) return;")
-  && layout.includes("if (!event.currentTarget.contains(event.target)) return;")
+  && layout.includes("if (!event.currentTarget.contains(event.target) || persistentNavigator) return;")
   && layout.includes("closeTask();"),
-  'optional navigator must close via an explicit toggle or Escape without consuming portal or IME events');
+  'laptop navigator closes via explicit toggle or Escape, wide navigator remains visible and portal/IME events stay isolated');
 assert(layout.includes("new ResizeObserver(measure)")
   && layout.includes("window.visualViewport?.width || Infinity")
   && !layout.includes('navigatorOpen'),
