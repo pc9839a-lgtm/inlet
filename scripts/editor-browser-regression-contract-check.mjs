@@ -56,7 +56,11 @@ assert(browserSource.includes("pathname === '/api/auth/login'") && browserSource
 assert(browserSource.includes("pathname === '/api/projects'") && browserSource.includes(".service-landing-card"), 'browser QA must load and select a dashboard page');
 assert(!workspacePreviewSource.includes('PREVIEW_WIDTHS')
   && workspacePreviewSource.includes('className="phone-frame"')
-  && workspacePreviewSource.includes('role="toolbar"')
+  && workspacePreviewSource.includes('role="group" aria-label="페이지 편집 도구"')
+  && workspacePreviewSource.includes('data-canvas-block-id={selectedCanvasBlock.id}')
+  && workspacePreviewSource.includes('editorPreview')
+  && workspacePreviewSource.includes('className="editor-canvas-blocks-toggle"')
+  && workspacePreviewSource.includes('key={selectedCanvasBlock.id}')
   && workspacePreviewSource.includes('canvasActions.onAdd')
   && workspacePreviewSource.includes('canvasActions.onMoveDown')
   && !workspacePreviewSource.includes('preview-stage-toolbar')
@@ -162,6 +166,7 @@ assert(browserSource.includes("mobile-operations-shell") && browserSource.includ
 assert(browserSource.includes("unexpectedApis.length === 0") && browserSource.includes("browserErrors.length === 0"), 'browser QA must fail on unexpected API calls or browser exceptions');
 assert(!browserSource.includes('pagero.kr/api/auth/login') && !browserSource.includes('productionPassword'), 'browser QA must not use production credentials or production auth endpoints');
 
+assert([imageLibraryBrowserSource, videoLibraryBrowserSource].every(source => source.includes('async function openMediaBlock(client)') && source.includes('.editor-canvas-blocks-toggle') && source.includes('getClientRects().length') && source.includes("Input.dispatchMouseEvent") && source.includes('await openMediaBlock(client)')), 'media browser QA must open the visible navigator before selecting a media block with real pointer input');
 assert(imageLibraryBrowserSource.includes("id: 'editor-image', type: 'image'") && imageLibraryBrowserSource.includes("#editor-block-editor-image"), 'image-library browser QA must use the real image block editor instead of assuming hero image controls');
 assert(imageLibraryBrowserSource.includes("pathname === '/api/files/list'") && imageLibraryBrowserSource.includes("kind: 'image'"), 'image-library browser QA must load project images through the real list route contract');
 assert(imageLibraryBrowserSource.includes("projectId === 'editor-project'") && imageLibraryBrowserSource.includes("ownerId === 'editor-owner'") && imageLibraryBrowserSource.includes("slug === 'editor-e2e'"), 'image-library browser QA must verify project, owner, and page scope');
