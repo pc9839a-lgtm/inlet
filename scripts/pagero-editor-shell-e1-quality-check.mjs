@@ -350,7 +350,7 @@ assert(!css.includes('grid-template-columns: 280px minmax(520px, 1fr) 360px !imp
 assert(!css.includes('editor-inspector-pane')
   && css.includes('--editor-workspace-width: clamp(402px, 33vw, 468px);')
   && css.includes('--editor-settings-width: var(--editor-workspace-width);')
-  && css.includes('grid-template-columns: var(--editor-list-width) minmax(0, 1fr);')
+  && editPanelLayoutCss.includes('grid-template-columns: var(--editor-list-width) minmax(0, 1fr);')
   && layout.includes("const persistentNavigator = editorDensity === 'wide';"),
   'editor workspace must retain the laptop task column and wide independent navigator');
 assert(!css.includes('screen-order-v2-settings'), 'workspace geometry must not own inline block editor presentation');
