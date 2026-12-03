@@ -1,7 +1,6 @@
 import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { EditorField, EditorList } from '../ui/index.js';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
-import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 import { getLinkBadge, getLinkIcon } from './LinkItemDisplay.jsx';
 import LinkItemFields from './LinkItemFields.jsx';
 import useLinksItems from './useLinksItems.js';
@@ -10,12 +9,14 @@ import './LinksEditor.css';
 
 // Names, targets and ordering are one task; a hidden second "links" tab
 // made the most frequent action needlessly difficult to discover.
-export default function LinksEditor({ s, set, page, TargetControl }) {
+export default function LinksEditor({ s, set, page, blockId, TargetControl }) {
   const { items, updateItem, removeItem, addItem } = useLinksItems({ s, set });
   return (
-    <WidgetEditorFlow className="links-editor-v3 editor-task-flow" data-editor-task="links">
-
-      <section className="editor-task-section" aria-label="링크 블록 제목">
+    <WidgetEditorFlow className="links-editor-v3 editor-task-flow" data-editor-task="links"
+      tabScope={blockId ? `${page?.id || 'draft'}:${blockId}:links-tabs` : ''}
+      tabs={[
+        { id: 'content', label: '내용', content: <>
+<section className="editor-task-section" aria-label="링크 블록 제목">
         <EditorField label="제목">
           <input value={s.title || ''} onChange={(event) => set({ title: event.target.value })} />
         </EditorField>
@@ -35,10 +36,9 @@ export default function LinksEditor({ s, set, page, TargetControl }) {
           emptyText="링크가 없습니다."
         />
       </section>
-
-
-      <section className="editor-task-section editor-task-secondary" aria-label="링크 디자인">
-        <InspectorDisclosure label="디자인" className="links-editor-design">
+        </> },
+        { id: 'design', label: '디자인', content:
+          <section className="links-editor-design" aria-label="디자인 설정">
 <QuickDesignChoices
         kind="links"
         selected={s.layout || 'list'}
@@ -46,8 +46,8 @@ export default function LinksEditor({ s, set, page, TargetControl }) {
         onSelect={(layout) => set({ layout })}
       />
           <LinksStylePanel s={s} set={set} />
-        </InspectorDisclosure>
-      </section>
-    </WidgetEditorFlow>
+                  </section> },
+      ]}
+    />
   );
 }
