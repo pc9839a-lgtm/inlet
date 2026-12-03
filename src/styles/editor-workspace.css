@@ -1,13 +1,12 @@
-/* Page-first editor shell. One real 390px page is the primary surface.
-   An optional right pane shows either the block list or the selected editor.
-   Only authenticated editor routes use these selectors. */
+/* Authenticated editor: left navigator and settings, right real 390px page.
+   Wide displays show both left panels; laptop/compact retain task switching. */
 html body #root .builder-shell.canvas-editor-shell {
   --editor-workspace-width: clamp(402px, 33vw, 468px);
   --editor-list-width: var(--editor-workspace-width);
   --editor-settings-width: var(--editor-workspace-width);
-  --editor-preview-grid-column: 1;
+  --editor-preview-grid-column: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;
+  grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;
   grid-template-rows: 64px minmax(0, 1fr);
   height: 100dvh !important;
   max-height: 100dvh !important;
@@ -22,7 +21,7 @@ html body #root .canvas-editor-shell > .left-workspace {
 
 html body #root .canvas-editor-shell .work-panel {
   position: relative;
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 2;
   width: 100%;
   max-width: none;
@@ -32,7 +31,7 @@ html body #root .canvas-editor-shell .work-panel {
   padding: 0 !important;
   overflow: hidden !important;
   pointer-events: auto;
-  border-left: 1px solid #e4e8ef;
+  border-right: 1px solid #e4e8ef;
   background: #fff;
 }
 
@@ -71,4 +70,30 @@ html body #root .canvas-editor-shell #workspace-panel-edit {
   html body #root .canvas-editor-shell:has(.edit-layout[data-page-only='true']:not([data-editor-density='compact'])) .work-panel {
     visibility: hidden; border: 0;
   }
+}
+
+/* The list occupies its own column even while the selected editor is open.
+   Use measured density, not just the viewport breakpoint (zoom/embedding). */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout[data-persistent-navigator='true']) {
+  --editor-list-width: clamp(264px, 23vw, 344px);
+  --editor-settings-width: clamp(352px, 28vw, 448px);
+  --editor-workspace-width: var(--editor-list-width);
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout[data-persistent-navigator='true'][data-inspector-open='true']) {
+  --editor-workspace-width: calc(var(--editor-list-width) + var(--editor-settings-width));
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] {
+  display: grid !important;
+  grid-template-columns: var(--editor-list-width) minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-composition-panel {
+  grid-column: 1;
+  border-right: 1px solid #e4e9e7;
+  min-width: 0;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-properties-panel {
+  grid-column: 2;
+  min-width: 0;
 }
