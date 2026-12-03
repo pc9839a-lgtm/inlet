@@ -480,9 +480,9 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
   height: 52px !important;
   min-height: 52px !important;
   padding: 0 18px !important;
-  border: 1px solid #1759ee !important;
+  border: 1px solid #117a66 !important;
   border-radius: 8px !important;
-  background: #1759ee !important;
+  background: #117a66 !important;
   color: #fff !important;
   box-shadow: none !important;
 }
@@ -494,8 +494,8 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
 }
 html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .editor-composition-heading .add-dock-compact .add-toggle:is(:hover,:focus-visible),
 html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .editor-composition-heading .add-dock-compact .add-toggle[aria-expanded='true'] {
-  background: #0c4cd1 !important;
-  border-color: #0c4cd1 !important;
+  background: #0b6554 !important;
+  border-color: #0b6554 !important;
   color: #fff !important;
 }
 
