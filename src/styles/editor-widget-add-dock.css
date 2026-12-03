@@ -537,7 +537,7 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
   background: transparent; color: #818994; cursor: pointer;
 }
 .editor-gallery-close:hover { background: #f2f3f6; color: #353d4b; }
-.editor-gallery-dialog :is(button,input):focus-visible { outline: 2px solid #435cdb; outline-offset: 2px; }
+.editor-gallery-dialog :is(button,input):focus-visible { outline: 2px solid #117a66; outline-offset: 2px; }
 .editor-gallery-dialog-scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto;
   overscroll-behavior: contain;
@@ -556,8 +556,8 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
   background: #fafbfc; color: #929ba9;
 }
 .editor-gallery-search:focus-within {
-  border-color: #8b9dd4; background: #fff;
-  box-shadow: 0 0 0 3px rgba(77, 101, 175, .08);
+  border-color: #117a66; background: #fff;
+  box-shadow: 0 0 0 3px rgba(17, 122, 102, .10);
 }
 .editor-gallery-search input {
   flex: 1; min-width: 0; width: 100%; height: 100%;
@@ -576,16 +576,18 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
   margin: 0; font-size: 14px; font-weight: 700; color: #303744;
 }
 .editor-gallery-section-title > span { color: #9199a5; font-size: 12px; }
-.editor-gallery-quick-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.editor-gallery-quick-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .editor-gallery-quick {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
-  min-width: 0; min-height: 92px; padding: 12px 4px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+  min-width: 0; min-height: 74px; padding: 10px; text-align: left;
   border: 1px solid #e6e9ed; border-radius: 9px; background: #fff;
   color: #252c3a; font: inherit; cursor: pointer;
 }
-.editor-gallery-quick:hover { border-color: #1759ee; background: #f5f8ff; }
-.editor-gallery-quick-icon { display: grid; place-items: center; width: 36px; height: 36px; color: #344054; }
-.editor-gallery-quick-title { font-size: 14px; font-weight: 650; line-height: 1.4; text-align: center; }
+.editor-gallery-quick:hover { border-color: #117a66; background: #f2f8f5; }
+.editor-gallery-quick-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; color: #117a66; background: #e8f4ef; border-radius: 8px; }
+.editor-gallery-quick-title { font-size: 14px; font-weight: 650; line-height: 1.4; text-align: left; }
+.editor-gallery-quick-copy { display: grid; min-width: 0; gap: 3px; }
+.editor-gallery-quick-description { font-size: 12px; line-height: 1.4; color: #576b66; overflow-wrap: anywhere; }
 .editor-gallery-show-all {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   width: 100%; min-height: 40px; margin: 15px 0 0;
@@ -613,7 +615,7 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
 }
 .editor-gallery-categories button:hover { background: #f1f3f6; }
 .editor-gallery-categories button.is-active {
-  background: #eef1f6; color: #2c374b; border-color: #e1e6ef;
+  background: #e8f4ef; color: #0b6554; border-color: #b8d9cc;
 }
 .editor-block-gallery .widget-group-grid {
   display: grid; grid-template-columns: minmax(0,1fr); gap: 18px;
@@ -630,10 +632,10 @@ html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .ed
 }
 .editor-block-gallery .widget-group button {
   display: flex; align-items: center; justify-content: flex-start; gap: 9px;
-  min-width: 0; min-height: 43px; padding: 7px 10px;
+  min-width: 0; min-height: 44px; padding: 7px 10px;
   border: 1px solid #ebeef2; border-radius: 8px;
   background: #fff; color: #343e50;
-  font: inherit; font-size: 12px; font-weight: 600;
+  font: inherit; font-size: 14px; font-weight: 600;
   box-shadow: none; text-align: left; cursor: pointer;
 }
 .editor-block-gallery .widget-group button:hover { border-color: #cbd2dc; background: #f8f9fa; }
