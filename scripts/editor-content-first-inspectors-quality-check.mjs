@@ -34,11 +34,11 @@ assert(quickDesign.includes('모양 ${index + 1}')
   && links.indexOf('<QuickDesignChoices') > links.indexOf('label="제목"'),
   'content editing must lead and the one design disclosure stays collapsed and its choices remain keyboard accessible');
 assert(text.indexOf('label="제목"') < text.indexOf('label="본문"')
-  && text.indexOf('label="본문"') < text.indexOf('label="디자인"'),
+  && text.indexOf('label="본문"') < text.indexOf("id: 'design', label: '디자인'"),
   'title and body precede design');
 assert(text.includes('<WidgetSpacingControls s={s} set={set} />')
-  && text.indexOf('<WidgetSpacingControls') < text.indexOf('</InspectorDisclosure>'),
-  'text spacing lives in one optional design disclosure');
+  && text.indexOf('<WidgetSpacingControls') > text.indexOf("id: 'design', label: '디자인'"),
+  'text spacing lives in the design tab');
 assert(!text.includes('defaultOpen'), 'text visual design must not monopolize first view');
 assert(image.indexOf('<ImageBasicSection') < image.indexOf("id: 'design', label: '디자인'")
   && image.indexOf('<ImageCaptionSection') < image.indexOf("id: 'design', label: '디자인'")
@@ -47,14 +47,14 @@ assert(image.indexOf('<ImageBasicSection') < image.indexOf("id: 'design', label:
 assert(image.indexOf('<ImageDisplayControls') > image.indexOf("id: 'design', label: '디자인'")
   && image.indexOf('<WidgetSpacingControls') > image.indexOf('<ImageDisplayControls'),
   'image crop, fit and spacing remain available in the design tab');
-assert(form.indexOf('<FormFieldsSection') < form.indexOf('label="디자인"')
-  && form.indexOf('<Field label="버튼 문구"') < form.indexOf('label="디자인"'),
+assert(form.indexOf('<FormFieldsSection') < form.indexOf("id: 'design', label: '디자인'")
+  && form.indexOf('<Field label="버튼 문구"') < form.indexOf("id: 'design', label: '디자인'"),
   'form title, questions and submit text are primary');
 const outcomeStart = form.indexOf('label="제출 안내와 개인정보"');
-const designStart = form.indexOf('label="디자인"');
+const designStart = form.indexOf("id: 'design', label: '디자인'");
 const advancedStart = form.indexOf('label="중복 접수와 외부 연동"');
 assert(outcomeStart > form.indexOf('<Field label="버튼 문구"')
-  && outcomeStart < designStart && designStart < advancedStart
+  && outcomeStart < advancedStart && advancedStart < designStart
   && form.indexOf('<FormSuccessSettings s={s} set={set} direct />', outcomeStart) < designStart
   && form.indexOf('<FormPrivacySettings s={s} set={set} direct />', outcomeStart) < designStart
   && form.indexOf('<FormSubmissionSection s={s} set={set} direct />', advancedStart) > advancedStart,
@@ -82,14 +82,14 @@ assert(!inspector.includes('editor-inspector-jump')
   && inspector.includes('{renderBlockEditor(block)}')
   && form.includes('className="editor-task-section form-questions-task"')
   && form.includes('className="editor-task-section form-submit-task"')
-  && browser.includes('text and body must appear before one collapsed design section'),
+  && browser.includes('text and body must appear on the selected content tab'),
   'content-first workbench uses genuine panels rather than fake scroll-to-section tabs');
 assert(disclosure.includes('expandedByBlock = new Map()')
   && disclosure.includes('expandedByBlock.has(persistKey)')
   && disclosure.includes('rememberExpanded(persistKey, next)')
   && disclosure.includes('event.preventDefault()')
   && disclosure.includes('<summary onClick={onActivate}>')
-  && text.includes('persistKey={blockId ?')
+  && text.includes('tabScope={blockId ?')
   && image.includes('tabScope={blockId || block?.id ?')
   && form.includes('form-behavior'),
   'native disclosure must preserve only per-page/per-block UI expansion across lazy editor remounts');
@@ -164,3 +164,7 @@ assert(editorTabs.includes('role="tablist"') && editorTabs.includes('role="tabpa
   && editorTabs.includes("'ArrowLeft', 'ArrowRight', 'Home', 'End'")
   && imageBrowser.includes('[data-editor-tab-id=design]') && imageBrowser.includes('[data-editor-tab-id=content]'),
   'image editor must switch real accessible panels while retaining mounted upload and design controls');
+
+for (const [name,source] of [['hero',hero],['text',text],['image',image],['links',links],['form',form]]) {
+  assert(source.includes("id: 'content', label: '내용'") && source.includes("id: 'design', label: '디자인'") && source.includes('tabScope='), name + ' must share the real two-tab surface and keep its identity');
+}
