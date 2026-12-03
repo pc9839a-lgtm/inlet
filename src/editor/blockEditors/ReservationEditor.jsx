@@ -1,20 +1,21 @@
-import { EditorTabs } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import ReservationBasicSection from './ReservationBasicSection.jsx';
 import ReservationFieldsStep from './ReservationFieldsStep.jsx';
 import ReservationTimeSection from './ReservationTimeSection.jsx';
 import FormDesignSection from './FormDesignSection.jsx';
 
-export default function ReservationEditor({ s, set }) {
+export default function ReservationEditor({ s, set, page, blockId }) {
   return (
-    <EditorTabs
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'content',
+          id: 'content', primary: true,
           label: '내용',
           content: <ReservationBasicSection s={s} set={set} />,
         },
         {
-          id: 'schedule',
+          id: 'schedule', primary: true, heading: true,
           label: '예약 시간',
           content: <ReservationTimeSection s={s} set={set} />,
         },

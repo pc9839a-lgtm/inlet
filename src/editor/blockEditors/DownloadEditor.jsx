@@ -1,21 +1,24 @@
-import { EditorList, EditorTabs } from '../ui/index.js';
+import { EditorList } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import DownloadFileUploadRow from './DownloadFileUploadRow.jsx';
 import DownloadItemFields from './DownloadItemFields.jsx';
 import { useDownloadItems } from './useDownloadItems.js';
 import { DownloadStylePanel } from './WidgetStylePanels.jsx';
 
-export default function DownloadEditor({ s, set, page, authUser }) {
+export default function DownloadEditor({ s, set, page, authUser, blockId }) {
   const { items, updateItem, removeItem, addItem } = useDownloadItems(s, set);
 
   return (
-    <EditorTabs
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'items',
+          id: 'items', primary: true,
           label: '파일',
           content: (
             <EditorList
               items={items}
+              defaultOpenFirst={items.length === 1}
               getTitle={(item, index) => item.title || item.fileName || `파일 ${index + 1}`}
               getIcon={(_, index) => index + 1}
               renderItem={(item) => (

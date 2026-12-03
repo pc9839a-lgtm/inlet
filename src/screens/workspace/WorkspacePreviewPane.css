@@ -19,25 +19,6 @@ html body #root .canvas-editor-shell .preview-stage-label {
   gap: 8px;
   min-width: 0;
 }
-html body #root .canvas-editor-shell .preview-stage-label strong {
-  font-size: 13px;
-  font-weight: 720;
-  line-height: 1.3;
-}
-html body #root .canvas-editor-shell .preview-stage-signal {
-  flex: 0 0 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3168da;
-}
-html body #root .canvas-editor-shell .preview-stage-width {
-  flex: 0 0 auto;
-  color: #677791;
-  font-size: 12px;
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-}
 .preview-workspace .phone-frame { --landing-runtime-width: 390px; box-sizing: border-box; width: 394px; max-width: none; height: calc(100dvh - 216px); min-height: 420px; max-height: 820px; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 10px 30px rgba(39, 54, 81, .12); }
 .preview-workspace [data-preview-selected='true'] { scroll-margin-block: 120px; }
 /* Hover is a light dashed affordance; selected is the solid blue boundary. */
@@ -229,233 +210,56 @@ body .builder-shell.preview-workspace-shell:not(.edit-mode-shell) .phone-frame .
 .editor-preview .image-wrap > .editor-preview-image-replace { top: 10px; right: 10px; }
 
 
-/* Preview is the result, not another action dashboard. The phone keeps
-   its real 390px layout while contextual controls stay deliberately quiet. */
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell > .preview-workspace {
-  padding-top: 18px !important;
-  background: #f3f4f6 !important; background-image: none !important;
-}
-html body #root .builder-shell.canvas-editor-shell .preview-stage-heading {
-  min-height: 28px; margin: 0 0 10px; padding: 0;
-}
-html body #root .builder-shell.canvas-editor-shell .preview-stage-label strong {
-  color: #444c59; font-size: 13px; font-weight: 670; letter-spacing: -.015em;
-}
-html body #root .builder-shell.canvas-editor-shell .preview-stage-signal { background: #8795a7; }
-html body #root .builder-shell.canvas-editor-shell .preview-stage-width {
-  color: #939aa7; font-size: 11px; font-weight: 550;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-preview-frame-wrap {
-  position: relative; display: flex; flex-direction: column;
-  align-items: stretch; gap: 7px;
-  flex: 0 0 auto; width: 394px; max-width: 100%;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .preview-workspace .phone-frame {
-  border-color: #d9e0eb !important; border-radius: 12px !important;
-  box-shadow: 0 5px 22px rgba(32, 41, 58, .07) !important;
-  height: calc(100dvh - 200px) !important;
-  min-height: 0 !important; max-height: 820px !important;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools {
-  position: static !important; display: grid;
-  grid-template-columns: minmax(0,1fr) auto auto;
-  align-items: center; gap: 6px; width: 100%;
-  min-height: 43px; padding: 3px 0;
-  border: 0; border-radius: 0; background: transparent;
-  color: #434d5d; box-shadow: none;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools::before { display: none; }
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-heading {
-  display: grid; gap: 1px; min-width: 0; padding: 0 !important; border: 0 !important;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-heading span { display: none; }
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-heading strong {
-  min-width: 0; max-width: 114px; overflow: hidden;
-  white-space: nowrap; text-overflow: ellipsis;
-  color: #485262; font-size: 12px; font-weight: 670;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-heading small {
-  color: #9ba3ae; font-size: 10px;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-primary {
-  display: flex; align-items: center; gap: 4px; padding: 0 !important;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools button {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 5px; min-height: 31px; padding: 5px 8px;
-  border: 1px solid #e0e4eb; border-radius: 7px;
-  background: #fff; color: #526073;
-  font: inherit; font-size: 11px; font-weight: 610; cursor: pointer;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools button:hover:not(:disabled) {
-  border-color: #c8d0da; background: #f9fafb; color: #2d3747;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools button:focus-visible {
-  outline: 2px solid #4c64cd; outline-offset: 2px;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools button:disabled {
-  opacity: .35; cursor: default;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools .editor-canvas-add-after {
-  border-color: #d7dde5; background: #fff; color: #475364;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools .editor-canvas-add-after:hover:not(:disabled) {
-  background: #edf0f4; color: #303b4b;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-secondary {
-  display: flex; align-items: center; gap: 2px; padding: 0;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools-secondary button {
-  min-width: 26px; min-height: 30px; padding: 4px; border-color: transparent; background: transparent;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-bottom-add {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  width: 100%; min-height: 40px; margin: 8px 0 0; padding: 7px;
-  border: 1px dashed #ced4dd; border-radius: 8px;
-  background: transparent; color: #758093;
-  font: inherit; font-size: 12px; font-weight: 610; cursor: pointer;
-}
-html body #root .builder-shell.canvas-editor-shell .editor-canvas-bottom-add:focus-visible {
-  outline: 2px solid #4c64cd; outline-offset: 2px;
-}
-html body #root .builder-shell.canvas-editor-shell .preview-workspace .preview-selected-block {
-  outline: 2px solid #2454ff !important; outline-offset: -2px !important;
-  box-shadow: none !important;
-}
-@media (min-width: 900px) and (max-width: 950px) {
-  html body #root .builder-shell.canvas-editor-shell .editor-preview-frame-wrap { width: 392px; }
-  html body #root .builder-shell.canvas-editor-shell .editor-canvas-tools { gap: 3px; padding-inline: 0; }
-}
-
-/* Mobile content width controls change the real preview viewport, not its scale. */
-html body #root .canvas-editor-shell .preview-device-widths {
-  display: flex;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid #dce3ed;
-  border-radius: 9px;
-  background: #fff;
-}
-html body #root .canvas-editor-shell .preview-device-widths button {
-  min-width: 42px;
-  min-height: 29px;
-  padding: 3px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #69778b;
-  font: inherit;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-html body #root .canvas-editor-shell .preview-device-widths button[aria-pressed='true'] {
-  background: #e7efff;
-  color: #0c55d9;
-  font-weight: 700;
-}
-html body #root .canvas-editor-shell .preview-device-widths button:focus-visible {
-  outline: 2px solid #1558ec;
-  outline-offset: 2px;
+/* A single canvas toolbar. Existing public rendering remains unscaled. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])) > .preview-workspace {
+  grid-column: var(--editor-preview-grid-column, 1) !important;
+  grid-row: 2 !important;
+  padding: 20px 12px 28px !important;
+  background: #f2f3f5 !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .preview-workspace .preview-sticky {
   width: min(var(--editor-preview-frame-width, 394px), 100%) !important;
+  margin: 0 auto !important;
 }
-html body #root .builder-shell.canvas-editor-shell .editor-preview-frame-wrap {
-  width: var(--editor-preview-frame-width, 394px) !important;
+html body #root .canvas-editor-shell .editor-preview-frame-wrap {
+  position: relative; width: var(--editor-preview-frame-width, 394px); max-width: 100%;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .preview-workspace .phone-frame {
   --landing-runtime-width: var(--editor-preview-content-width, 390px);
   width: var(--editor-preview-frame-width, 394px) !important;
+  height: calc(100dvh - 156px) !important;
+  border-color: #dce0e5 !important; border-radius: 4px !important;
+  box-shadow: 0 3px 16px #18223012 !important;
 }
-
-/* Phase 1: the page is above the controls, not hidden beneath a toolbar. */
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .phone-frame { order: 1; }
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .editor-canvas-tools {
-  order: 2;
-  display: flex !important;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px !important;
-  padding: 12px 0 5px !important;
+html body #root .canvas-editor-shell .preview-stage-heading {
+  min-height: 44px; margin: 0 0 10px; padding: 0; gap: 8px;
 }
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .editor-canvas-tools-heading { flex: 1 1 100%; }
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .editor-canvas-tools-heading strong {
-  max-width: 100% !important;
-  font-size: 12px !important;
+html body #root .canvas-editor-shell .preview-stage-label {
+  font-size: 14px; font-weight: 650; color: #303844; white-space: nowrap;
 }
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .editor-canvas-tools-primary { flex: 1 1 auto; }
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .editor-canvas-tools-primary button { min-height: 37px; }
-html body #root .canvas-editor-shell .editor-preview-frame-wrap .editor-canvas-tools-secondary { flex: 0 0 auto; }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell > .preview-workspace {
-  background: #eef2f7 !important;
-  padding-top: 20px !important;
+html body #root .canvas-editor-shell .editor-page-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+html body #root .canvas-editor-shell .editor-page-tools :is(button,summary) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; min-width: 40px; padding: 8px 11px;
+  border: 1px solid #dce0e5; border-radius: 7px; background: #fff;
+  color: #344054; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
 }
-html body #root .canvas-editor-shell .preview-stage-label strong { font-size: 14px !important; color: #304564 !important; }
-html body #root .canvas-editor-shell .preview-stage-width { font-size: 12px !important; color: #62738d !important; }
-@media (max-width: 899px) {
-  html body #root .canvas-editor-shell:has(.edit-layout[data-compact-view='page']) .work-panel,
-  html body #root .canvas-editor-shell .edit-layout[data-compact-view='page'] {
-    min-height: 0 !important;
-    height: auto !important;
-  }
+html body #root .canvas-editor-shell .editor-page-tools .editor-canvas-bottom-add { border-color: #1759ee; background: #1759ee; color: #fff; }
+html body #root .canvas-editor-shell .editor-page-tools :is(button,summary):focus-visible { outline: 2px solid #2454ff; outline-offset: 2px; }
+html body #root .canvas-editor-shell .editor-canvas-tools { position: relative; flex: 0 0 auto; }
+html body #root .canvas-editor-shell .editor-canvas-tools > summary { list-style: none; padding: 8px; }
+html body #root .canvas-editor-shell .editor-canvas-tools > summary::-webkit-details-marker { display: none; }
+html body #root .canvas-editor-shell .editor-canvas-tools:not([open]) > .editor-canvas-tools-secondary { display: none; }
+html body #root .canvas-editor-shell .editor-canvas-tools-secondary {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 10; display: grid; width: 164px;
+  padding: 5px; gap: 2px; background: #fff; border: 1px solid #e0e4eb; border-radius: 8px; box-shadow: 0 8px 24px #17203918;
 }
-
-/* The 390px live page lives on the RIGHT. Keep its horizontal position
-   when a block opens on the left; the code editor may use extra width. */
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='wide']
-) > .preview-workspace {
-  grid-column: 3 !important;
-  grid-row: 2 !important;
-  justify-content: flex-start !important;
-  padding: 29px 0 32px !important;
-  background: #e9eef6 !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='wide'][data-inspector-open='false']
-) > .preview-workspace {
-  grid-column: 2 !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='wide']
-) .preview-workspace .preview-sticky {
-  margin-left: max(12px, calc((100vw - var(--editor-list-width, 276px) - var(--editor-settings-width, 394px) - var(--editor-preview-frame-width, 394px)) / 2)) !important;
-  margin-right: 0 !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='wide'][data-inspector-open='false']
-) .preview-workspace .preview-sticky {
-  margin-left: max(12px, calc(var(--editor-settings-width, 394px) + (100vw - var(--editor-list-width, 276px) - var(--editor-settings-width, 394px) - var(--editor-preview-frame-width, 394px)) / 2)) !important;
-}
-/* Laptop: left block drawer and left settings; preview remains to the right. */
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='laptop']
-) > .preview-workspace {
-  grid-column: 2 !important;
-  grid-row: 2 !important;
-  justify-content: flex-start !important;
-  padding: 20px 0 32px !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='laptop'][data-inspector-open='false']
-) > .preview-workspace {
-  grid-column: 1 !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='laptop']
-) .preview-workspace .preview-sticky {
-  margin-left: max(12px, calc((100vw - var(--editor-settings-width, 334px) - var(--editor-preview-frame-width, 394px)) / 2)) !important;
-  margin-right: 0 !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='laptop'][data-inspector-open='false']
-) .preview-workspace .preview-sticky {
-  margin-left: max(12px, calc(var(--editor-settings-width, 334px) + (100vw - var(--editor-settings-width, 334px) - var(--editor-preview-frame-width, 394px)) / 2)) !important;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-  .edit-layout[data-editor-workflow='page-first'][data-editor-density='wide']
-) .preview-workspace .phone-frame {
-  border: 2px solid #cbd5e5 !important;
-  box-shadow: 0 12px 42px rgba(24, 45, 80, .12) !important;
+html body #root .canvas-editor-shell .editor-canvas-tools-secondary button { justify-content: flex-start; border: 0; background: transparent; min-height: 40px; }
+html body #root .canvas-editor-shell .editor-canvas-tools-secondary button:hover:not(:disabled) { background: #f2f4f7; }
+html body #root .canvas-editor-shell .editor-canvas-tools-secondary button:disabled { opacity: .4; cursor: default; }
+html body #root .canvas-editor-shell:has(.edit-layout[data-page-only='true']) .editor-canvas-tools { display: none !important; }
+html body #root .canvas-editor-shell:has(.edit-layout[data-page-only='true']) .preview-selected-block { outline: none !important; }
+html body #root .canvas-editor-shell:has(.edit-layout[data-editor-density='compact']) .editor-canvas-blocks-toggle { display: none; }
+@media (min-width: 900px) and (max-width: 1100px) {
+  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout:not([data-editor-density='compact'])) > .preview-workspace { padding-inline: 4px !important; }
 }

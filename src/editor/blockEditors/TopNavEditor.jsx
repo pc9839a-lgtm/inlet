@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 import TopNavBasicSection from './TopNavBasicSection.jsx';
 import TopNavMenuListSection from './TopNavMenuListSection.jsx';
@@ -9,7 +10,7 @@ export default function TopNavEditor({ s, set, page, TargetControl }) {
   const isImageLogo = s.logoType === 'image';
 
   return (
-    <div className="topnav-editor-flow">
+    <WidgetEditorFlow className="topnav-editor-flow">
       <section className="topnav-editor-logo" aria-label="로고 편집">
         <TopNavBasicSection s={s} set={set} isImageLogo={isImageLogo} />
       </section>
@@ -20,6 +21,6 @@ export default function TopNavEditor({ s, set, page, TargetControl }) {
       <InspectorDisclosure label="디자인" className="topnav-editor-design" bodyClassName="topnav-editor-design-controls">
         <TopNavStylePanel s={s} set={set} theme={page?.theme} />
       </InspectorDisclosure>
-    </div>
+    </WidgetEditorFlow>
   );
 }

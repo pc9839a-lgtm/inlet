@@ -1,5 +1,6 @@
 import { EditorField } from '../ui/index.js';
 import { LinkIconPicker } from './LinkIconPicker.jsx';
+import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 
 export default function LinkItemFields({ item, index, page, TargetControl, onUpdate }) {
   return (
@@ -19,10 +20,9 @@ export default function LinkItemFields({ item, index, page, TargetControl, onUpd
         onChange={onUpdate}
       />
 
-      <div className="link-visual-control-v3 link-secondary-appearance">
-        <span className="link-control-label-v3">표시</span>
+      <InspectorDisclosure label="아이콘" className="link-secondary-appearance">
         <LinkIconPicker item={item} onChange={onUpdate} />
-      </div>
+      </InspectorDisclosure>
     </div>
   );
 }

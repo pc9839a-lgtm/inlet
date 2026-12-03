@@ -20,34 +20,37 @@ const inlineEdit = read('src/preview/EditorInlineTextField.jsx');
 const hero = read('src/editor/blockEditors/HeroEditor.jsx');
 const links = read('src/editor/blockEditors/LinksEditor.jsx');
 
-// 2026-11-20 owner acceptance gate: design 1/2/3 is the first task
-// for each visual block, with the real content editor directly underneath.
-assert(quickDesign.includes('디자인 {index + 1}')
+// 2026-11-23 explicit owner rejection supersedes design-first gate:
+// beginners must edit familiar text/photo/form fields FIRST, with design
+// alternatives folded and accessible below the task.
+assert(quickDesign.includes('모양 ${index + 1}')
   && quickDesign.includes('aria-pressed={selected === choice.value}')
-  && text.indexOf('<QuickDesignChoices') < text.indexOf('label="제목"')
-  && hero.indexOf('<QuickDesignChoices') < hero.indexOf('<HeroBasicSection')
-  && image.indexOf('<QuickDesignChoices') < image.indexOf('<ImageBasicSection')
-  && form.indexOf('<QuickDesignChoices') < form.indexOf('<FormBasicSection')
-  && links.indexOf('<QuickDesignChoices') < links.indexOf('label="제목"'),
-  'all representative blocks must present numbered design choices before editing content');
+  && quickDesign.includes('<div className="editor-quick-design" role="group" aria-label={title}>')
+  && !quickDesign.includes('<details')
+  && text.indexOf('<QuickDesignChoices') > text.indexOf('label="본문"')
+  && hero.indexOf('<QuickDesignChoices') > hero.indexOf('<HeroBasicSection')
+  && image.indexOf('<QuickDesignChoices') > image.indexOf('<ImageBasicSection')
+  && form.indexOf('<QuickDesignChoices') > form.indexOf('<FormBasicSection')
+  && links.indexOf('<QuickDesignChoices') > links.indexOf('label="제목"'),
+  'content editing must lead and the one design disclosure stays collapsed and its choices remain keyboard accessible');
 assert(text.indexOf('label="제목"') < text.indexOf('label="본문"')
-  && text.indexOf('label="본문"') < text.indexOf('label="세부 디자인"'),
+  && text.indexOf('label="본문"') < text.indexOf('label="디자인"'),
   'title and body precede design');
 assert(text.includes('<WidgetSpacingControls s={s} set={set} />')
   && text.indexOf('<WidgetSpacingControls') < text.indexOf('</InspectorDisclosure>'),
   'text spacing lives in one optional design disclosure');
 assert(!text.includes('defaultOpen'), 'text visual design must not monopolize first view');
-assert(image.indexOf('<ImageBasicSection') < image.indexOf('label="사진 맞춤과 디자인"')
-  && image.indexOf('<ImageCaptionSection') < image.indexOf('label="사진 맞춤과 디자인"'),
+assert(image.indexOf('<ImageBasicSection') < image.indexOf('label="사진 꾸미기"')
+  && image.indexOf('<ImageCaptionSection') < image.indexOf('label="사진 꾸미기"'),
   'image replacement and caption precede appearance');
-assert(image.indexOf('<ImageDisplayControls') > image.indexOf('label="사진 맞춤과 디자인"')
+assert(image.indexOf('<ImageDisplayControls') > image.indexOf('label="사진 꾸미기"')
   && image.indexOf('<WidgetSpacingControls') < image.indexOf('</InspectorDisclosure>'),
   'image crop, fit and spacing remain functional but initially collapsed');
-assert(form.indexOf('<FormFieldsSection') < form.indexOf('label="세부 디자인"')
-  && form.indexOf('<Field label="버튼 문구"') < form.indexOf('label="세부 디자인"'),
+assert(form.indexOf('<FormFieldsSection') < form.indexOf('label="디자인"')
+  && form.indexOf('<Field label="버튼 문구"') < form.indexOf('label="디자인"'),
   'form title, questions and submit text are primary');
 const outcomeStart = form.indexOf('label="제출 안내와 개인정보"');
-const designStart = form.indexOf('label="세부 디자인"');
+const designStart = form.indexOf('label="디자인"');
 const advancedStart = form.indexOf('label="중복 접수와 외부 연동"');
 assert(outcomeStart > form.indexOf('<Field label="버튼 문구"')
   && outcomeStart < designStart && designStart < advancedStart
@@ -71,14 +74,14 @@ assert(inspector.includes('editor-inspector-selected-copy')
 assert(css.includes('.editor-inspector-kind-icon') && css.includes('.editor-inspector-selected-copy')
   && css.includes('.editor-inspector-section-label')
   && css.includes('.editor-inspector-panel.editor-inline-settings')
-  && css.includes('padding: 12px 0 10px !important;'),
+  && css.includes('padding: 4px 0 10px !important;'),
   'inline selected block must have one compact identity header before its existing editable fields');
 assert(!inspector.includes('editor-inspector-jump')
   && !inspector.includes('jumpToSection')
   && inspector.includes('{renderBlockEditor(block)}')
   && form.includes('className="editor-task-section form-questions-task"')
   && form.includes('className="editor-task-section form-submit-task"')
-  && browser.includes('design is reachable directly without a duplicate shortcut rail'),
+  && browser.includes('text and body must appear before one collapsed design section'),
   'content-first workbench must not include fake content/design tabs that merely scroll to another accordion');
 assert(disclosure.includes('expandedByBlock = new Map()')
   && disclosure.includes('expandedByBlock.has(persistKey)')
@@ -89,9 +92,11 @@ assert(disclosure.includes('expandedByBlock = new Map()')
   && image.includes('persistKey={(blockId || block?.id) ?')
   && form.includes('form-behavior'),
   'native disclosure must preserve only per-page/per-block UI expansion across lazy editor remounts');
-assert(browser.includes('inspector-content-first-') && browser.includes('firstView.secondaryClosed')
-  && browser.includes('optionalText.spacingVisible') && browser.includes('optionalText.colorVisible'),
-  'real Chrome verifies first-view design and hidden style controls reopening');
+assert(browser.includes('beginner-text-content-before-design-1672')
+  && browser.includes('textTask.folded')
+  && browser.includes('contentBeforeDesign')
+  && browser.includes('beginner-compact-edit-673'),
+  'Chrome verifies text first, optional design folded and compact edit task reachable');
 assert(pagePresets.includes('function matchesLook')
   && pagePresets.includes("onPick({")
   && pagePresets.includes("bgMode: 'solid'")
@@ -106,8 +111,10 @@ assert(quickDesign.includes('aria-pressed={selected === choice.value}')
   && text.includes('<QuickDesignChoices') && image.includes('<QuickDesignChoices')
   && form.includes('<QuickDesignChoices') && hero.includes('<QuickDesignChoices')
   && links.includes('<QuickDesignChoices')
-  && !quickDesign.includes('updatePage('),
-  'all representative widget designs must expose one-click real model choices before expert settings');
+  && !quickDesign.includes('updatePage(')
+  && !quickDesign.includes('editor-quick-design-sample')
+  && !quickDesign.includes('editor-quick-design-index'),
+  'representative widget design selections must keep the same real model callbacks behind optional disclosure');
 assert(inlineEdit.includes('onClick={enabled ? begin : undefined}')
   && inlineEdit.includes('onCompositionEnd')
   && inlineEdit.includes('htmlValue !== originalRef.current')
@@ -124,3 +131,26 @@ for (const entry of [
   execFileSync(process.execPath, ['--check', entry], { stdio: 'pipe' });
 }
 console.log('Content-first selected inspector design contract passed');
+
+const sharedFlow = read('src/editor/ui/WidgetEditorFlow.jsx');
+assert(sharedFlow.includes('sections.filter(section => section.primary)')
+  && sharedFlow.includes('sections.filter(section => !section.primary)')
+  && sharedFlow.includes('<InspectorDisclosure')
+  && !sharedFlow.includes('role="tablist"'),
+  'shared widget task must show primary controls and native optional disclosures');
+for (const [name, primaryIds] of [["Cards",["content","items"]],["Faq",["content","items"]],["Download",["items"]],["Map",["content"]],["Schedule",["content"]],["Reservation",["content","schedule"]],["Footer",["business"]],["Activity",["content"]],["Timer",["basic"]],["Search",["content"]],["YouTube",["video"]]]) {
+  const source = read('src/editor/blockEditors/' + name + 'Editor.jsx');
+  assert(source.includes('<WidgetEditorFlow') && !source.includes('<EditorTabs')
+    && primaryIds.every(id => source.includes("id: '" + id + "', primary: true,")),
+    name + ' must expose its essential fields without changing tabs');
+}
+
+const registry = read('src/editor/blockEditorRegistry.jsx').split('export const BLOCK_EDITORS = {')[1];
+const registered = [...registry.matchAll(/:\s*(\w+Editor),/g)].map(match => match[1]);
+assert.equal(registered.length, 21, 'registered widget inventory must remain intact');
+for (const component of registered) {
+  const source = read('src/editor/blockEditors/' + component + '.jsx');
+  assert(source.includes('<WidgetEditorFlow') && !source.includes('<EditorTabs'), component + ' must use the shared content-first editor');
+}
+assert(links.includes('defaultOpenFirst={items.length === 1}') && !links.includes('detailPlacement="panel"'),
+  'one button opens directly and multiple buttons edit in their own rows');

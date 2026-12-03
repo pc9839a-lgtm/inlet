@@ -104,7 +104,8 @@ assert(!signalBlocks.includes('setInterval(() => setNow(Date.now()), 1000)'), 'C
 console.log(JSON.stringify({
   ok: true,
   check: 'timer-settings-workflow',
-  tabs: 3,
+  primarySections: 1,
+  optionalSections: 2,
   styles: variantValues.length,
   effects: effectValues.length,
   bottomTimerIntegrated: true,
@@ -114,3 +115,4 @@ console.log(JSON.stringify({
   countdownIntervalsPerRuntime: 1,
   stopsWithoutSubscribers: true,
 }, null, 2));
+assert(timerEditor.includes('<WidgetEditorFlow') && timerEditor.includes("id: 'basic', primary: true,") && !timerEditor.includes('<EditorTabs'), 'timer primary deadline must be visible without changing tabs');

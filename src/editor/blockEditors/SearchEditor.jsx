@@ -1,14 +1,15 @@
-import { EditorTabs } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import SearchBasicSection from './SearchBasicSection.jsx';
 import SearchDisplaySection from './SearchDisplaySection.jsx';
 import { SearchStylePanel } from './WidgetStylePanels.jsx';
 
-export default function SearchEditor({ s, set }) {
+export default function SearchEditor({ s, set, page, blockId }) {
   return (
-    <EditorTabs
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'content',
+          id: 'content', primary: true,
           label: '내용',
           content: <SearchBasicSection s={s} set={set} />,
         },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { EditorTabs } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { uploadMediaFile } from '../../lib/fileRepository.js';
 import { createVideoCodeSettings, getVideoSource } from '../../lib/youtubeEmbed.js';
 import { useEditorMediaLibrary } from '../EditorMediaLibraryContext.jsx';
@@ -27,7 +27,7 @@ function ensureVideoFileName(name = '', type = '') {
   return /\.(mp4|webm|ogg|ogv)$/i.test(clean) ? clean : `${clean}.${videoExtension(type)}`;
 }
 
-export default function YouTubeEditor({ s, set, page, authUser }) {
+export default function YouTubeEditor({ s, set, page, authUser, blockId }) {
   const mediaContext = useEditorMediaLibrary();
   const libraryPage = mediaContext?.page || page;
   const libraryAuthUser = mediaContext?.authUser || authUser;
@@ -127,9 +127,10 @@ export default function YouTubeEditor({ s, set, page, authUser }) {
 
   return (
     <>
-      <EditorTabs
-        tabs={[{
-          id: 'video',
+      <WidgetEditorFlow
+        scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[{
+          id: 'video', primary: true,
           label: '영상',
           content: (
             <>

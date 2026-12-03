@@ -1,4 +1,5 @@
-import { EditorTabs, ToggleRow } from '../ui/index.js';
+import { ToggleRow } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import { TimerContentSection, TimerDesignSection, safeTimerEffect, safeTimerVariant } from './TimerBasicSection.jsx';
 import './TimerEditor.css';
 import './TimerVariantOptions.css';
@@ -58,13 +59,13 @@ function TimerBottomSection({ s, page, updateBlock }) {
   );
 }
 
-export default function TimerEditor({ s, set, page, updateBlock }) {
+export default function TimerEditor({ s, set, page, updateBlock, blockId }) {
   return (
-    <EditorTabs
-      defaultTab="basic"
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'basic',
+          id: 'basic', primary: true,
           label: '내용',
           content: <TimerContentSection s={s} set={set} />,
         },

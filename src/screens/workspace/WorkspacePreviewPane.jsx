@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowUp, Copy, Pencil, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Layers3, MoreHorizontal } from 'lucide-react';
 import { META } from '../../config/blockMeta.jsx';
 import { createScreenOrderIdentities } from '../../editor/editPanelParts/screenOrderIdentityModel.js';
 import './WorkspacePreviewPane.css';
@@ -18,6 +18,7 @@ export function WorkspacePreviewPane({
   onEditPreviewBottomButton,
   selectedCanvasBlock,
   canvasActions,
+  onToggleBlocks,
 }) {
   const previewRef = useRef(null);
   const frameRef = useRef(null);
@@ -55,41 +56,33 @@ export function WorkspacePreviewPane({
       style={{ '--editor-preview-content-width': '390px', '--editor-preview-frame-width': '394px' }}
     >
       <div className="preview-sticky">
-        <div className="preview-stage-heading">
-          <div className="preview-stage-label">
-            <span className="preview-stage-signal" aria-hidden="true" />
-            <strong>실제 페이지</strong>
+        <div className="preview-stage-heading" role="group" aria-label="페이지 편집 도구">
+          <strong className="preview-stage-label">페이지</strong>
+          <div className="editor-page-tools">
+            {onToggleBlocks && <button type="button" className="editor-canvas-blocks-toggle" aria-controls="editor-composition-panel" onClick={onToggleBlocks}><Layers3 size={17} aria-hidden="true" />목록</button>}
+            {canvasActions && <button type="button" className="editor-canvas-bottom-add" onClick={canvasActions.onAdd}
+              aria-label={showCanvasTools ? '선택한 블록 아래에 추가' : '블록 추가'}><Plus size={18} aria-hidden="true" />추가</button>}
+            {showCanvasTools && (
+              <details key={selectedCanvasBlock.id} className="editor-canvas-tools" data-canvas-block-id={selectedCanvasBlock.id}
+                onClick={(event) => { if (event.target.closest('button')) event.currentTarget.open = false; }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Escape') return;
+                  event.preventDefault();
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector('summary')?.focus();
+                }}>
+                <summary aria-label="선택한 블록 빠른 작업" title={selectedTitle}><MoreHorizontal size={20} aria-hidden="true" /></summary>
+                <div className="editor-canvas-tools-secondary" role="group" aria-label={selectedTitle}>
+                  <button type="button" onClick={canvasActions.onEdit} aria-label="선택한 블록 내용 편집"><Pencil size={16} aria-hidden="true" />내용 수정</button>
+                  <button type="button" disabled={!canvasActions.canMoveUp} aria-label="선택한 블록 위로 이동" onClick={canvasActions.onMoveUp}><ArrowUp size={16} aria-hidden="true" />위로 이동</button>
+                  <button type="button" disabled={!canvasActions.canMoveDown} aria-label="선택한 블록 아래로 이동" onClick={canvasActions.onMoveDown}><ArrowDown size={16} aria-hidden="true" />아래로 이동</button>
+                  <button type="button" disabled={!canvasActions.canDuplicate} aria-label="선택한 블록 복제" onClick={canvasActions.onDuplicate}><Copy size={16} aria-hidden="true" />복제</button>
+                </div>
+              </details>
+            )}
           </div>
-          <span className="preview-stage-width">모바일 390px</span>
         </div>
         <div className="editor-preview-frame-wrap">
-          {showCanvasTools && (
-            <aside className="editor-canvas-tools" role="toolbar" aria-label="선택한 블록 빠른 작업"
-              data-canvas-block-id={selectedCanvasBlock.id}>
-              <div className="editor-canvas-tools-heading">
-                <span>선택한 블록</span>
-                <strong title={selectedTitle}>{selectedTitle}</strong>
-                <small>{selectedType}</small>
-              </div>
-              <div className="editor-canvas-tools-primary">
-                <button type="button" onClick={canvasActions.onEdit} aria-label="선택한 블록 내용 편집">
-                  <Pencil size={16} aria-hidden="true" />내용 편집
-                </button>
-                <button type="button" className="editor-canvas-add-after" onClick={canvasActions.onAdd}
-                  aria-label="선택한 블록 아래에 추가">
-                  <Plus size={16} aria-hidden="true" />아래에 추가
-                </button>
-              </div>
-              <div className="editor-canvas-tools-secondary">
-                <button type="button" disabled={!canvasActions.canMoveUp} title="블록 위로 이동"
-                  aria-label="선택한 블록 위로 이동" onClick={canvasActions.onMoveUp}><ArrowUp size={16} aria-hidden="true" /></button>
-                <button type="button" disabled={!canvasActions.canMoveDown} title="블록 아래로 이동"
-                  aria-label="선택한 블록 아래로 이동" onClick={canvasActions.onMoveDown}><ArrowDown size={16} aria-hidden="true" /></button>
-                <button type="button" disabled={!canvasActions.canDuplicate} title="블록 복제"
-                  aria-label="선택한 블록 복제" onClick={canvasActions.onDuplicate}><Copy size={16} aria-hidden="true" /></button>
-              </div>
-            </aside>
-          )}
           <div className="phone-frame" ref={frameRef}>
             <PreviewRenderer
               page={previewPage}
@@ -104,12 +97,6 @@ export function WorkspacePreviewPane({
             />
           </div>
         </div>
-        {canvasActions && !showCanvasTools && (
-          <button className="editor-canvas-bottom-add" type="button" onClick={canvasActions.onAdd}>
-            <Plus size={17} aria-hidden="true" />
-            {showCanvasTools ? '선택한 블록 아래에 추가' : '새 블록 추가'}
-          </button>
-        )}
       </div>
     </main>
   );

@@ -56,7 +56,11 @@ assert(browserSource.includes("pathname === '/api/auth/login'") && browserSource
 assert(browserSource.includes("pathname === '/api/projects'") && browserSource.includes(".service-landing-card"), 'browser QA must load and select a dashboard page');
 assert(!workspacePreviewSource.includes('PREVIEW_WIDTHS')
   && workspacePreviewSource.includes('className="phone-frame"')
-  && workspacePreviewSource.includes('role="toolbar"')
+  && workspacePreviewSource.includes('role="group" aria-label="페이지 편집 도구"')
+  && workspacePreviewSource.includes('data-canvas-block-id={selectedCanvasBlock.id}')
+  && workspacePreviewSource.includes('editorPreview')
+  && workspacePreviewSource.includes('className="editor-canvas-blocks-toggle"')
+  && workspacePreviewSource.includes('key={selectedCanvasBlock.id}')
   && workspacePreviewSource.includes('canvasActions.onAdd')
   && workspacePreviewSource.includes('canvasActions.onMoveDown')
   && !workspacePreviewSource.includes('preview-stage-toolbar')
@@ -83,7 +87,7 @@ assert(browserSource.includes("#editor-block-editor-text .screen-order-v2-action
   'browser QA must verify visibility through the compact action-menu switch and preserve reorder actions');
 assert(browserSource.includes("Input.dispatchMouseEvent") && browserSource.includes("pointer drag moved divider to first position") && browserSource.includes(".screen-order-v2-drag"), 'browser QA must verify reorder through real Chrome mouse input, not only menu actions');
 assert(screenOrderMovementSource.includes('const moveUp = () =>') && screenOrderMovementSource.includes('const moveDown = () =>') && !screenOrderMovementSource.includes('event.stopPropagation'), 'screen-order move actions must stay event-independent because the overflow menu invokes them without an event');
-assert(browserSource.includes("clickSelector(client, '.editor-page-settings-button')") && browserSource.includes("updatedAccent") && browserSource.includes(".style-apply-btn"), 'browser QA must preview and apply a page theme change from the restored left editor before publish');
+assert(browserSource.includes("clickSelector(client, '.editor-page-settings-button')") && browserSource.includes("updatedAccent") && browserSource.includes(".style-apply-btn"), 'browser QA must preview and apply a page theme change from the optional task editor before publish');
 assert(browserSource.includes("draftTarget = tabs.find(item => item.type === 'page'")
   && browserSource.includes("clickButtonByText(client, '.panel-actions', '미리보기')")
   && browserSource.includes('real-draft-preview-new-tab-390')
@@ -111,9 +115,11 @@ assert(previewPaneSource.includes("frameRef.current?.querySelector('.landing-pag
   && !previewPaneSource.includes('target?.scrollIntoView'),
   'D05 preview selection must scroll only inside the phone content, never the window');
 assert(formEditorSource.includes('className="form-editor-flow editor-task-flow"') && !formEditorSource.includes('<EditorTabs')
-  && timerEditorSource.includes("id: 'basic',\n          label: '내용'")
-  && timerEditorSource.includes("id: 'design',\n          label: '스타일'"),
-  'Form uses a direct flow while timer retains its content/style tab IDs');
+  && timerEditorSource.includes('<WidgetEditorFlow')
+  && /id:\s*'basic',\s*primary:\s*true,\s*label:\s*'내용',\s*content:\s*<TimerContentSection/.test(timerEditorSource)
+  && /id:\s*'design',\s*label:\s*'스타일',\s*content:\s*<><TimerDesignSection/.test(timerEditorSource)
+  && /id:\s*'bottom',\s*label:\s*'하단 고정',\s*content:\s*<TimerBottomSection/.test(timerEditorSource),
+  'Form uses a direct flow while timer preserves primary content, optional design and bottom controls');
 assert(!editPanelLayoutSource.includes('edit-workflow-hint'),
   'focused editing must not repeat the draft/apply/publish explanation above every block');
 assert(stylePanelSource.includes('스타일 미적용')
@@ -138,7 +144,7 @@ assert(browserSource.includes('selected settings heading must remain visible')
   && browserSource.includes('beforeD05'),
   'selected settings must keep their heading and focus reachable on narrow desktop');
 assert(browserSource.includes('stageTwoSettings')
-  && browserSource.includes('list and selected settings must stay visible together')
+  && browserSource.includes('list replaces selected settings without losing block order')
   && browserSource.includes('unapplied code draft survives list navigation')
   && browserSource.includes('preview reselects the previous block after page options'),
   'stage 2 browser QA must preserve settings navigation, keyboard focus, staged code and preview selection');
@@ -147,7 +153,13 @@ assert(browserSource.includes('stageThreePageSettings')
   && browserSource.includes('applying the staged design must retain page animation edits')
   && browserSource.includes('share position must persist through design apply and publish'),
   'stage 3 browser QA must preserve page settings disclosure, unified theme apply/reset and share persistence');
-assert(browserSource.includes("desktop editor and preview overlap") && browserSource.includes("desktop shell must expose settings only when requested") && browserSource.includes("laptop editor must reserve a left settings track only when open") && browserSource.includes("zoomed desktop must offer its real-page-first view") && browserSource.includes("desktop page settings entry"), 'desktop matrix must lock non-overlap, separate inspector, laptop drawer and page-settings entry bounds');
+assert(browserSource.includes("desktop editor and preview overlap")
+  && browserSource.includes("desktop shell must always have one working pane and one preview")
+  && browserSource.includes("laptop must keep one task column alongside its preview")
+  && browserSource.includes("zoomed desktop must offer its real-page-first view")
+  && browserSource.includes("desktop page settings entry")
+  && browserSource.includes("only ONE right task must be visible"),
+  'desktop matrix must lock a single task pane, nonoverlapping 390px page and narrow desktop fallback');
 assert(browserSource.includes("publicVerifyCount") && browserSource.includes("saveCount === 0"), 'browser QA must verify that editing stays local until explicit publish and then verifies the public page');
 assert(browserSource.includes("{ name: 'mobile-360', width: 360") && browserSource.includes("{ name: 'mobile-390', width: 390") && browserSource.includes("{ name: 'mobile-430', width: 430"), 'browser QA must cover 360, 390, and 430 pixel mobile widths');
 assert(browserSource.includes("const tabs = document.querySelector('.top-tabs')") && !browserSource.includes("const tabs = document.querySelector('.workspace-tabs')"), 'mobile editor metrics must use the current top-tabs DOM owner');
@@ -156,6 +168,7 @@ assert(browserSource.includes("mobile-operations-shell") && browserSource.includ
 assert(browserSource.includes("unexpectedApis.length === 0") && browserSource.includes("browserErrors.length === 0"), 'browser QA must fail on unexpected API calls or browser exceptions');
 assert(!browserSource.includes('pagero.kr/api/auth/login') && !browserSource.includes('productionPassword'), 'browser QA must not use production credentials or production auth endpoints');
 
+assert(imageLibraryBrowserSource.includes('async function openMediaBlock(client)') && imageLibraryBrowserSource.includes('.editor-canvas-blocks-toggle') && imageLibraryBrowserSource.includes('getClientRects().length') && imageLibraryBrowserSource.includes("Input.dispatchMouseEvent") && imageLibraryBrowserSource.includes('await openMediaBlock(client)'), 'image browser QA must open the visible navigator before selecting the image block with real pointer input');
 assert(imageLibraryBrowserSource.includes("id: 'editor-image', type: 'image'") && imageLibraryBrowserSource.includes("#editor-block-editor-image"), 'image-library browser QA must use the real image block editor instead of assuming hero image controls');
 assert(imageLibraryBrowserSource.includes("pathname === '/api/files/list'") && imageLibraryBrowserSource.includes("kind: 'image'"), 'image-library browser QA must load project images through the real list route contract');
 assert(imageLibraryBrowserSource.includes("projectId === 'editor-project'") && imageLibraryBrowserSource.includes("ownerId === 'editor-owner'") && imageLibraryBrowserSource.includes("slug === 'editor-e2e'"), 'image-library browser QA must verify project, owner, and page scope');
@@ -222,3 +235,5 @@ console.log(JSON.stringify({
   pointerDragBrowserE2E: true,
   blockAddPicker: ['basic-block-grid-only', 'no-search', 'no-recommendations', 'no-recent-ui', 'mobile-44px'],
 }, null, 2));
+
+assert(browserSource.includes('F02 unapplied style badge survives workspace switch and list opens with pending design'), 'staged style must not make the optional navigator unreachable after workspace remount');

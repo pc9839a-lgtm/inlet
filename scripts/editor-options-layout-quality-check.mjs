@@ -21,6 +21,7 @@ const shareCss = await readFile('src/editor/editPanelParts/ShareOptionsCard.css'
 const screenOrderCss = await readFile('src/editor/editPanelParts/ScreenOrder.css', 'utf8');
 const editorLabels = await readFile('src/editor/editPanelParts/editorLabels.js', 'utf8');
 const editLayout = await readFile('src/editor/EditPanelLayout.jsx', 'utf8');
+const previewPane = await readFile('src/screens/workspace/WorkspacePreviewPane.jsx', 'utf8');
 const editPanelLayoutCss = await readFile('src/editor/EditPanelLayout.css', 'utf8');
 const screenOrderList = await readFile('src/editor/editPanelParts/ScreenOrderList.jsx', 'utf8');
 const normalBlockSelection = await readFile('src/editor/useNormalBlockSelection.js', 'utf8');
@@ -106,9 +107,10 @@ assert(normalBlockSelection.includes('setOpenId(blockId);')
   'selecting the same block must retain its settings; page settings must clear selection explicitly');
 assert(editLayout.includes('editor-page-settings-button')
   && !editLayout.includes('edit-section-tabs')
-  && editLayout.includes('블록 편집')
+  && editLayout.includes('<h2 tabIndex={-1}>블록</h2>')
   && editLayout.includes('listOnly')
-  && editLayout.includes('selectBlock={chooseBlock}'),
+  && editLayout.includes('selectBlock={chooseBlock}')
+  && editLayout.includes('editor-page-more'),
   'ordered stack must retain accessible selection and one add entry');
 assert(editLayout.includes('페이지 설정')
   && editLayout.includes('<PageGlobalOptions')
@@ -116,10 +118,10 @@ assert(editLayout.includes('페이지 설정')
   && editLayout.includes('<PageThemeStylePanel {...stylePanelProps} />'),
   'the page design inspector must reuse the existing theme and page settings models');
 assert(!pageOptions.includes('PageGlobalOptionsHeader') && pageOptions.includes('aria-label="페이지 동작"'), 'page behavior must have an accessible group label without repeating a visible settings heading');
-assert(editLayout.includes('<h2 tabIndex={-1}>블록 편집 <span className="editor-composition-total">')
-  && editLayout.includes('editor-composition-total')
+assert(editLayout.includes('<h2 tabIndex={-1}>블록</h2>')
+  && !editLayout.includes('editor-composition-total')
   && !screenOrderList.includes('ScreenOrderListHeader'),
-  'block stack must have one identifiable title and count');
+  'block stack must keep one simple visible heading without redundant count');
 assert(mobileScreenOrderCss.includes('grid-template-columns: 44px minmax(0,1fr) 44px 44px'), 'mobile screen order must reserve full touch columns without horizontal overflow');
 assert(/\.screen-order-v2-drag\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/s.test(mobileScreenOrderCss), 'mobile drag handle must expose a 44px touch target');
 assert(/\.screen-order-v2-visibility-button,[\s\S]*?\.screen-order-v2-action\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/s.test(mobileScreenOrderCss), 'mobile visibility and action controls must expose 44px touch targets');
@@ -160,7 +162,7 @@ assert(!codeEditorCss.includes('.code-editor-name {') && !codeEditorCss.includes
 assert(screenOrderIdentityModel.includes("block?.type === 'code'") && screenOrderIdentityModel.includes('previewText(s.editorLabel)') && screenOrderRowIdentity.includes('identity?.customLabel') && screenOrderRowIdentity.includes('displayLabel') && screenOrderRowIdentity.includes('<strong title={primaryLabel}>{primaryLabel}</strong>'), 'screen order must promote the stored custom label while preserving the full accessible identity');
 assert(editLayout.includes("const showPageOptions = section === 'design' || section === 'page';")
   && editLayout.includes('data-editor-section="options"')
-  && editLayout.includes('{showPageOptions && ('),
+  && editLayout.includes('{inspectorOpen && showPageOptions && ('),
   'page design is explicit; empty selection must not open a global style form');
 assert(editLayout.includes("import './EditPanelLayout.css';") && editPanelLayoutCss.includes('.editor-page-settings-button') && editPanelLayoutCss.includes('.editor-page-options-stack') && !editorWorkspaceCss.includes('edit-section-tabs') && !editorWorkspaceCss.includes('editor-page-options-stack'), 'EditPanelLayout must load and own subsection tabs/panel stack instead of editor-workspace.css');
 assert(screenOrderCss.includes('One quiet composition list')
@@ -202,14 +204,17 @@ assert(editLayout.includes('data-editor-layout="separate-workbench"')
   && editLayout.includes('data-editor-experience="separate-settings"')
   && editLayout.includes('listOnly')
   && !editLayout.includes('inlineEditing={inlineNormalEditing}')
-  && editLayout.includes('aria-controls="editor-composition-panel"')
-  && editLayout.includes('data-inspector-side="left"')
+  && previewPane.includes('aria-controls="editor-composition-panel"')
+  && editLayout.includes('data-inspector-side="right"')
   && editLayout.includes('editor-properties-panel')
   && editLayout.includes('inspectorOpen && fixedSelected')
   && editLayout.includes('inspectorOpen && !showStartEditing && !fixedSelected')
-  && editorWorkspaceCss.includes("grid-template-columns:var(--editor-list-width) var(--editor-settings-width) minmax(0,1fr)")
+  && editorWorkspaceCss.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
+  && editLayout.includes("hidden={task !== 'blocks'}")
+  && editLayout.includes('hidden={!inspectorOpen}')
+  && editPanelLayoutCss.includes(':is(.editor-composition-panel,.editor-properties-panel)[hidden]')
   && editPanelLayoutCss.includes('.editor-properties-content'),
-  'wide desktop must separate the composition list from one actual selected widget settings form');
+  'beginner desktop must swap composition and one existing editor within the same optional right task pane');
 
 console.log(JSON.stringify({
   ok: true,

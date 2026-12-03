@@ -1,16 +1,18 @@
-import { EditorField, EditorList, EditorTabs } from '../ui/index.js';
+import { EditorField, EditorList } from '../ui/index.js';
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import FaqItemFields from './FaqItemFields.jsx';
 import useFaqItems from './useFaqItems.js';
 import { FaqStylePanel } from './WidgetStylePanels.jsx';
 
-export default function FaqEditor({ s, set }) {
+export default function FaqEditor({ s, set, page, blockId }) {
   const { items, updateItem, removeItem, addItem } = useFaqItems({ s, set });
 
   return (
-    <EditorTabs
-      tabs={[
+    <WidgetEditorFlow
+      scope={blockId ? `${page?.id || 'draft'}:${blockId}` : ''}
+      sections={[
         {
-          id: 'content',
+          id: 'content', primary: true,
           label: '내용',
           content: (
             <EditorField label="제목">
@@ -19,11 +21,12 @@ export default function FaqEditor({ s, set }) {
           ),
         },
         {
-          id: 'items',
+          id: 'items', primary: true,
           label: '질문 목록',
           content: (
             <EditorList
               items={items}
+              defaultOpenFirst={items.length === 1}
               getTitle={(item, index) => item.q || `질문 ${index + 1}`}
               getIcon={(_, index) => index + 1}
               renderItem={(item) => <FaqItemFields item={item} onChange={(patch) => updateItem(item.id, patch)} />}

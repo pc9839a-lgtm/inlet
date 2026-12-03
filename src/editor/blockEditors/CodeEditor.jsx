@@ -1,3 +1,4 @@
+import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
 import './CodeEditor.css';
 import { ChevronDown } from 'lucide-react';
 import { EditorField } from '../ui/index.js';
@@ -42,7 +43,7 @@ export default function CodeEditor({ s, set, blockId, codeDraftForBlock, onCodeD
   };
 
   return (
-    <>
+    <WidgetEditorFlow>
       <h3 className="editor-task-inline-title code-task-title">HTML 코드</h3>
       <CodeEditorBox draft={draft} onDraftChange={setDraft} onOpenModal={() => setModalOpen(true)} onApply={apply} codePending={codePending} codeDraftHint={codeDraftHint} />
       <EditorField label="목록 구분 이름">
@@ -62,6 +63,6 @@ export default function CodeEditor({ s, set, blockId, codeDraftForBlock, onCodeD
         </div>
       </details>
       {modalOpen && <CodeEditorModal draft={draft} onDraftChange={setDraft} onClose={closeModal} onApply={apply} codePending={codePending} codeDraftHint={codeDraftHint} />}
-    </>
+    </WidgetEditorFlow>
   );
 }

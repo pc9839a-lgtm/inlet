@@ -5,7 +5,7 @@ import { AddBlockDockToggle } from './AddBlockDockToggle.jsx';
 import { AddBlockPanel } from './AddBlockPanel.jsx';
 import '../../styles/editor-widget-add-dock.css';
 
-export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern, afterSelected = false, embedded = false, compact = false }) {
+export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern, afterSelected = false, embedded = false, compact = false, onAdded }) {
   const panelOpen = embedded || addOpen;
   const ref = useRef(null);
   const dialogRef = useRef(null);
@@ -46,13 +46,16 @@ export function AddBlockDock({ addOpen, setAddOpen, addBlock, addSectionPattern,
       document.removeEventListener('keydown', onKeyDown, true);
       composingRef.current = false;
       const previous = previousFocusRef.current;
-      if (previous?.isConnected) requestAnimationFrame(() => previous.focus({ preventScroll: true }));
+      if (previous?.isConnected) requestAnimationFrame(() => {
+        if (previous.getClientRects().length) previous.focus({ preventScroll: true });
+      });
     };
   }, [compact, addOpen, setAddOpen]);
 
   const addFromGallery = (type) => {
     addBlock(type);
     setAddOpen(false);
+    onAdded?.();
   };
 
   const dialog = compact && addOpen && typeof document !== 'undefined'

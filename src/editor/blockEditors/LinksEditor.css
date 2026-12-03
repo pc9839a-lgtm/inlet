@@ -1,4 +1,4 @@
-/* Links editor owner — compact CallTag-style list + separate detail panel. */
+/* Links editor owner — edit the selected button immediately under its row. */
 .links-editor-v3,
 .links-editor-v3 * { box-sizing: border-box; }
 
@@ -54,16 +54,9 @@
   min-height: 50px;
 }
 
-.links-editor-v3 .editor-list-v2-detail-panel {
-  width: 100%;
-  min-width: 0;
-  margin: 2px 0 0;
-  padding: 14px;
-  overflow: visible;
-  border: 1px solid var(--product-line-strong);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: none;
+.links-editor-v3 .editor-list-item-v2-body {
+  display: grid; gap: 12px; padding: 14px 12px; min-width: 0;
+  border-top: 1px solid var(--product-line); background: #fff;
 }
 
 .links-editor-v3 .editor-list-v2-add {
@@ -250,7 +243,7 @@ html body #root .canvas-editor-shell .links-editor-v3 .editor-list-item-v2.is-op
   border-color: #9db8ff;
   box-shadow: inset 3px 0 0 #2454ff;
 }
-html body #root .canvas-editor-shell .links-editor-v3 .editor-list-v2-detail-panel {
+html body #root .canvas-editor-shell .links-editor-v3 .editor-list-item-v2-body {
   padding: 16px 13px;
   border-color: #dce5f2;
   border-radius: 8px;

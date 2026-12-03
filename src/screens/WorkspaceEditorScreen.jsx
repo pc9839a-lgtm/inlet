@@ -414,6 +414,8 @@ export default function WorkspaceEditorScreen({
         selectedBlockId={selectedBlockId}
         selectedCanvasBlock={canvasSelectedBlock}
         canvasActions={canvasActions}
+        onToggleBlocks={canUseBuilder && editWorkspace && startMode !== 'template'
+          ? () => window.dispatchEvent(new Event('pagero:editor-toggle-blocks')) : undefined}
         onSelectPreviewBlock={selectPreviewBlockWithImage}
         onEditPreviewText={canUseBuilder && editWorkspace && startMode !== 'template' && !stylePanelProps?.hasPendingStyle ? editPreviewText : undefined}
         onReplacePreviewImage={canUseBuilder && editWorkspace && startMode !== 'template' && !stylePanelProps?.hasPendingStyle ? replacePreviewImage : undefined}
