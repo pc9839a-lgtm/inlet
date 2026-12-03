@@ -206,16 +206,20 @@ assert(editLayout.includes('data-editor-layout="separate-workbench"')
   && editLayout.includes('listOnly')
   && !editLayout.includes('inlineEditing={inlineNormalEditing}')
   && previewPane.includes('aria-controls="editor-composition-panel"')
-  && editLayout.includes('data-inspector-side="right"')
+  && editLayout.includes('data-inspector-side="left"')
   && editLayout.includes('editor-properties-panel')
   && editLayout.includes('inspectorOpen && fixedSelected')
   && editLayout.includes('inspectorOpen && !showStartEditing && !fixedSelected')
-  && editorWorkspaceCss.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
-  && editLayout.includes("hidden={task !== 'blocks'}")
+  && editorWorkspaceCss.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
+  && editLayout.includes("hidden={!persistentNavigator && task !== 'blocks'}")
+  && editLayout.includes("const persistentNavigator = editorDensity === 'wide';")
+  && editPanelLayoutCss.includes('grid-template-columns: var(--editor-list-width) minmax(0, 1fr);')
+  && editorWorkspaceCss.includes('calc(var(--editor-list-width) + var(--editor-settings-width))')
+  && editorWorkspaceCss.includes('--editor-preview-grid-column: 2;')
   && editLayout.includes('hidden={!inspectorOpen}')
   && editPanelLayoutCss.includes(':is(.editor-composition-panel,.editor-properties-panel)[hidden]')
   && editPanelLayoutCss.includes('.editor-properties-content'),
-  'beginner desktop must swap composition and one existing editor within the same optional right task pane');
+  'wide desktop retains the left navigator beside one existing editor; laptop swaps tasks beside the right preview');
 
 console.log(JSON.stringify({
   ok: true,
