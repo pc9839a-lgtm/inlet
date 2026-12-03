@@ -250,7 +250,18 @@ const feedResponse = await fetchWithRetry(smokeUrl(baseUrl,'/life/rss.xml'));
 const feedXml = await feedResponse.text();
 const recentLinks = [...new Set([...feedXml.matchAll(/<link>\s*(https:\/\/pagero\.kr\/life\/(?:car|support|food)\/[a-z0-9-]+\/)\s*<\/link>/gi)].map(m=>new URL(m[1]).pathname))].slice(0,3);
 assert(recentLinks.length === 3, 'LIFE RSS has fewer than three valid editorial article links');
-for (const pathname of [...lifePaths,...recentLinks]) {
+// Search Console report (2026-11-27): these six public pages had previously
+// been excluded by noindex. Test each on every deployment, not a random sample.
+const reportedNoindexPaths = [
+  '/life/support/childcare-service-government-support-2026/',
+  '/life/car/car-inspection-period/',
+  '/life/support/child-allowance-2026/',
+  '/life/car/car-joint-ownership-change/',
+  '/life/about/',
+  '/life/support/small-business-management-voucher-2026/',
+];
+const publicLifePaths = [...new Set([...lifePaths,...recentLinks,...reportedNoindexPaths])];
+for (const pathname of publicLifePaths) {
   const response = await fetchWithRetry(smokeUrl(baseUrl, pathname));
   assert(response.status === 200, 'LIFE content is unavailable: '+pathname);
   assert(new URL(response.url).origin === baseUrl.origin, 'LIFE content redirected away from the tested deployment: '+pathname);
@@ -258,12 +269,26 @@ for (const pathname of [...lifePaths,...recentLinks]) {
   assert(response.headers.get('x-pagero-life-privacy') === 'credential-isolation-v1', 'LIFE privacy guard missing: '+pathname);
   const content = await response.text();
   assert(!/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*\bnoindex\b/i.test(content), 'Public LIFE page unexpectedly noindexed: '+pathname);
-  assert(content.includes('https://pagero.kr'+pathname), 'Canonical LIFE URL missing: '+pathname);
+  const canonicalTags = [...content.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)];
+  assert(canonicalTags.length === 1 && canonicalTags[0][0].includes('href="https://pagero.kr'+pathname+'"'), 'Wrong or duplicate canonical LIFE URL: '+pathname);
+  if (baseUrl.hostname === 'pagero.kr') {
+    assert(!/\bnoindex\b/i.test(response.headers.get('x-robots-tag') || ''), 'Public LIFE response header blocks indexing: '+pathname);
+  } else {
+    assert(/\bnoindex\b/i.test(response.headers.get('x-robots-tag') || ''), 'LIFE preview must remain noindex: '+pathname);
+  }
   assert(!/<script\b[^>]*src=["'][^"']*\/adsbygoogle\.js/i.test(content), 'Unguarded Google ad loader: '+pathname);
   if (lifePaths.includes(pathname) || baseUrl.hostname !== 'pagero.kr') {
     assert(!/data-pagero-adsense-loader|adsbygoogle\.js/.test(content), 'Ads must not execute on LIFE hubs or preview hosts: '+pathname);
   }
   routeChecks.push({label:'LIFE content link',path:pathname,status:response.status});
+}
+// Preserve intentional exclusions. Do not turn legacy subpages into duplicate indexed guides.
+for (const pathname of ['/life/car/car-inspection-period/2/','/life/support/ev-subsidy-search/3/']) {
+  const response = await fetchWithRetry(smokeUrl(baseUrl, pathname));
+  const content = await response.text();
+  assert(response.status === 200 && /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*\bnoindex\b/i.test(content), 'Legacy continuation must remain noindex: '+pathname);
+  assert(!/data-pagero-adsense-loader|adsbygoogle\.js/.test(content), 'Legacy continuation must not load ads: '+pathname);
+  routeChecks.push({label:'Intentional LIFE noindex',path:pathname,status:response.status});
 }
 const missingLifePath = '/life/car/deploy-smoke-missing-'+Date.now()+'/';
 const missingLifeResponse = await fetchWithRetry(smokeUrl(baseUrl, missingLifePath), {acceptStatuses:[404]});
