@@ -439,7 +439,7 @@ export function EditPanelLayout({
             <summary>
               <Settings2 size={18} aria-hidden="true" />
               페이지 전체 설정
-              {stylePanelProps?.hasPendingStyle && <span className="editor-settings-pending" aria-label="미적용 디자인 변경" />}
+              {!persistentNavigator && stylePanelProps?.hasPendingStyle && <span className="editor-settings-pending" aria-label="미적용 디자인 변경" />}
               <ChevronDown size={17} aria-hidden="true" />
             </summary>
             <div className="editor-page-more-actions">
@@ -447,6 +447,7 @@ export function EditPanelLayout({
                 aria-pressed={section === 'design'}
                 onClick={() => openPageOptions('design')}>
                 <Layers3 size={18} aria-hidden="true" /> 전체 디자인
+                {persistentNavigator && stylePanelProps?.hasPendingStyle && <span className="editor-settings-pending" aria-label="미적용 디자인 변경" />}
               </button>
               <button className="editor-page-settings-button" type="button"
                 aria-pressed={section === 'page'}
