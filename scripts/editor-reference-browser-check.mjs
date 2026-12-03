@@ -133,6 +133,11 @@ export async function checkReferenceEditor({
   await waitForBrowser(client,
     '!!document.querySelector(".phone-frame #block-editor-form .editor-preview-submit-edit")',
     'selected form exposes one preview-side submit-copy shortcut');
+  await clickPointer(client, '#editor-block-settings-editor-form [data-editor-tab-id=design]');
+  await waitForBrowser(client,
+    '!!document.querySelector("#editor-block-settings-editor-form .form-design-detail")?.getClientRects().length && !document.querySelector("#editor-block-settings-editor-form .form-questions-task")?.getClientRects().length',
+    'form design panel is visible while the original questions remain mounted but hidden');
+  await capture(client, 'form-design-tab-1672');
   await clickPointer(client, '.phone-frame #block-editor-form .editor-preview-submit-edit');
   await waitForBrowser(client,
     'document.activeElement === document.querySelector("#editor-block-settings-editor-form .form-submit-task .field-title input")',
