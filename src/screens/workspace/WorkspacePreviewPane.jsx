@@ -57,7 +57,7 @@ export function WorkspacePreviewPane({
     >
       <div className="preview-sticky">
         <div className="preview-stage-heading" role="group" aria-label="페이지 편집 도구">
-          <strong className="preview-stage-label">페이지</strong>
+          <strong className="preview-stage-label">미리보기 <span className="editor-preview-size-label">390px</span></strong>
           <div className="editor-page-tools">
             {onToggleBlocks && <button type="button" className="editor-canvas-blocks-toggle" aria-controls="editor-composition-panel" onClick={onToggleBlocks}><Layers3 size={17} aria-hidden="true" />목록</button>}
             {canvasActions && <button type="button" className="editor-canvas-bottom-add" onClick={canvasActions.onAdd}
