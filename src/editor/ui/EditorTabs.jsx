@@ -1,10 +1,19 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
-export function EditorTabs({ tabs = [], defaultTab }) {
+// Only per-widget navigation state; never draft data. Bounded and session-local.
+const rememberedTabs = new Map();
+function rememberTab(key, value) {
+  if (!key) return;
+  if (rememberedTabs.size >= 240 && !rememberedTabs.has(key)) rememberedTabs.delete(rememberedTabs.keys().next().value);
+  rememberedTabs.set(key, value);
+}
+
+export function EditorTabs({ tabs = [], defaultTab, keepMounted = false, persistKey = '' }) {
   const generatedId = useId();
   const visibleTabs = useMemo(() => tabs.filter((tab) => tab?.id && tab?.label), [tabs]);
-  const initialTab = defaultTab || visibleTabs[0]?.id || '';
+  const initialTab = rememberedTabs.get(persistKey) || defaultTab || visibleTabs[0]?.id || '';
   const [activeId, setActiveId] = useState(initialTab);
+  const selectTab = (id) => { rememberTab(persistKey, id); setActiveId(id); };
   const tabRefs = useRef(new Map());
   const previousActiveId = useRef(initialTab);
   const activeTab = visibleTabs.find((tab) => tab.id === activeId) || visibleTabs[0];
@@ -32,7 +41,7 @@ export function EditorTabs({ tabs = [], defaultTab }) {
         ? visibleTabs.length - 1
         : (index + (event.key === 'ArrowRight' ? 1 : -1) + visibleTabs.length) % visibleTabs.length;
     const next = visibleTabs[nextIndex];
-    setActiveId(next.id);
+    selectTab(next.id);
     tabRefs.current.get(next.id)?.focus?.({ preventScroll: true });
   };
 
@@ -60,7 +69,8 @@ export function EditorTabs({ tabs = [], defaultTab }) {
                 aria-selected={selected}
                 aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
-                onClick={() => setActiveId(tab.id)}
+                data-editor-tab-id={tab.id}
+                onClick={() => selectTab(tab.id)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
               >
                 {tab.label}
@@ -69,15 +79,18 @@ export function EditorTabs({ tabs = [], defaultTab }) {
           })}
         </div>
       )}
-      <div
-        id={`editor-tab-panel-${generatedId}-${activeTab.id}`}
-        className="editor-tabs-v2-panel"
-        role="tabpanel"
-        tabIndex={0}
-        aria-labelledby={visibleTabs.length > 1 ? `editor-tab-${generatedId}-${activeTab.id}` : undefined}
-      >
-        {activeTab.content}
-      </div>
+      {(keepMounted ? visibleTabs : [activeTab]).map(tab => (
+        <div key={tab.id}
+          id={`editor-tab-panel-${generatedId}-${tab.id}`}
+          className="editor-tabs-v2-panel"
+          role="tabpanel"
+          hidden={tab.id !== activeTab.id}
+          tabIndex={0}
+          aria-labelledby={visibleTabs.length > 1 ? `editor-tab-${generatedId}-${tab.id}` : undefined}
+        >
+          {tab.content}
+        </div>
+      ))}
     </div>
   );
 }
