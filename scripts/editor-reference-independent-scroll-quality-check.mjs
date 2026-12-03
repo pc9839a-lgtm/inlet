@@ -54,10 +54,10 @@ assert.ok(previewFocus.includes("document.querySelector('.canvas-editor-shell .e
   && preview.includes('width: var(--editor-preview-frame-width, 394px) !important;'),
   'photo, form, CTA and media must target the existing selected block editor');
 assert.ok(browser.includes('verifyDesktop')
-  && browser.includes('listShown !== open && m.inspectorShown === open')
+  && browser.includes('listShown === (wide || !open) && m.inspectorShown === open')
   && browser.includes('contentWidth === 390')
   && browser.includes('initialPhoneX')
   && browser.includes('beginner-compact-page-673'),
-  'Chrome regression must verify task replacement, fixed 390px preview and compact zoom fallback');
+  'Chrome regression must verify wide persistent list, fixed 390px preview and compact zoom fallback');
 
 console.log('Beginner one-task editor, isolated scroll, keyboard and real-preview contract passed');
