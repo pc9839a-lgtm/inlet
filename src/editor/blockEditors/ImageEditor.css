@@ -53,21 +53,6 @@ html body #root .builder-shell .image-editor-flow .image-input--compact .image-p
 }
 .builder-shell .image-editor-flow .image-display-controls { display: grid; gap: var(--editor-ui-space-3, 12px); min-width: 0; }
 
-/* One true content/design tab rail; inactive panels retain their input state. */
-html body #root .canvas-editor-shell .image-editor-flow .editor-tabs-v2-panel[hidden] {
-  display: none !important;
-}
-html body #root .canvas-editor-shell .image-editor-flow .editor-tabs-v2-list > button {
-  min-height: 44px !important;
-  padding: 0 14px !important;
-  font-size: 15px !important;
-}
-html body #root .canvas-editor-shell .image-editor-flow .editor-tabs-v2-list > button[aria-selected='true'] {
-  color: #117a66 !important; border-bottom-color: #117a66 !important;
-}
-html body #root .canvas-editor-shell .image-editor-flow .editor-tabs-v2-list > button:focus-visible {
-  outline: 2px solid #117a66; outline-offset: -3px;
-}
 html body #root .canvas-editor-shell .image-editor-flow .image-input-source-actions > :is(.image-input-upload-action,.image-input-library-action) {
   min-height: 40px !important; flex: 1 1 auto; font-size: 13px !important;
 }
