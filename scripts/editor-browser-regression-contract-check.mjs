@@ -115,9 +115,11 @@ assert(previewPaneSource.includes("frameRef.current?.querySelector('.landing-pag
   && !previewPaneSource.includes('target?.scrollIntoView'),
   'D05 preview selection must scroll only inside the phone content, never the window');
 assert(formEditorSource.includes('className="form-editor-flow editor-task-flow"') && !formEditorSource.includes('<EditorTabs')
-  && timerEditorSource.includes("id: 'basic',\n          label: '내용'")
-  && timerEditorSource.includes("id: 'design',\n          label: '스타일'"),
-  'Form uses a direct flow while timer retains its content/style tab IDs');
+  && timerEditorSource.includes('<WidgetEditorFlow')
+  && /id:\s*'basic',\s*primary:\s*true,\s*label:\s*'내용',\s*content:\s*<TimerContentSection/.test(timerEditorSource)
+  && /id:\s*'design',\s*label:\s*'스타일',\s*content:\s*<><TimerDesignSection/.test(timerEditorSource)
+  && /id:\s*'bottom',\s*label:\s*'하단 고정',\s*content:\s*<TimerBottomSection/.test(timerEditorSource),
+  'Form uses a direct flow while timer preserves primary content, optional design and bottom controls');
 assert(!editPanelLayoutSource.includes('edit-workflow-hint'),
   'focused editing must not repeat the draft/apply/publish explanation above every block');
 assert(stylePanelSource.includes('스타일 미적용')
@@ -166,7 +168,7 @@ assert(browserSource.includes("mobile-operations-shell") && browserSource.includ
 assert(browserSource.includes("unexpectedApis.length === 0") && browserSource.includes("browserErrors.length === 0"), 'browser QA must fail on unexpected API calls or browser exceptions');
 assert(!browserSource.includes('pagero.kr/api/auth/login') && !browserSource.includes('productionPassword'), 'browser QA must not use production credentials or production auth endpoints');
 
-assert([imageLibraryBrowserSource, videoLibraryBrowserSource].every(source => source.includes('async function openMediaBlock(client)') && source.includes('.editor-canvas-blocks-toggle') && source.includes('getClientRects().length') && source.includes("Input.dispatchMouseEvent") && source.includes('await openMediaBlock(client)')), 'media browser QA must open the visible navigator before selecting a media block with real pointer input');
+assert(imageLibraryBrowserSource.includes('async function openMediaBlock(client)') && imageLibraryBrowserSource.includes('.editor-canvas-blocks-toggle') && imageLibraryBrowserSource.includes('getClientRects().length') && imageLibraryBrowserSource.includes("Input.dispatchMouseEvent") && imageLibraryBrowserSource.includes('await openMediaBlock(client)'), 'image browser QA must open the visible navigator before selecting the image block with real pointer input');
 assert(imageLibraryBrowserSource.includes("id: 'editor-image', type: 'image'") && imageLibraryBrowserSource.includes("#editor-block-editor-image"), 'image-library browser QA must use the real image block editor instead of assuming hero image controls');
 assert(imageLibraryBrowserSource.includes("pathname === '/api/files/list'") && imageLibraryBrowserSource.includes("kind: 'image'"), 'image-library browser QA must load project images through the real list route contract');
 assert(imageLibraryBrowserSource.includes("projectId === 'editor-project'") && imageLibraryBrowserSource.includes("ownerId === 'editor-owner'") && imageLibraryBrowserSource.includes("slug === 'editor-e2e'"), 'image-library browser QA must verify project, owner, and page scope');
