@@ -1794,19 +1794,19 @@ async function run() {
       const hero = document.querySelector('#editor-block-settings-editor-hero');
       const imageInput = hero?.querySelector('.hero-image-section .image-input');
       const imageDetails = hero?.querySelector('.hero-image-adjustments');
-      const styleDetails = hero?.querySelector('.hero-editor-design');
+      const styleDetails = hero?.querySelector('.hero-editor-design-controls');
       return {
         heroTabs: hero?.querySelectorAll('.editor-tabs-v2-list').length || 0,
         title: !!hero?.querySelector('textarea[placeholder="핵심 제목을 입력하세요"]'),
         description: !!hero?.querySelector('textarea[placeholder="설명 문구를 입력하세요"]'),
         image: !!imageInput,
         imageDetailsOpen: imageDetails?.open,
-        styleDetailsOpen: styleDetails?.open,
+        styleDetailsOpen: !!styleDetails?.getClientRects().length,
         imageOptionsHidden: !imageDetails?.querySelector('.hero-image-controls')?.getClientRects().length,
-        styleOptionsHidden: !styleDetails?.querySelector('.hero-editor-design-controls')?.getClientRects().length,
+        styleOptionsHidden: !styleDetails?.getClientRects().length,
       };
     })()`);
-    assert(heroDirectFlow.heroTabs === 0 && heroDirectFlow.title && heroDirectFlow.description
+    assert(heroDirectFlow.heroTabs === 1 && heroDirectFlow.title && heroDirectFlow.description
       && heroDirectFlow.image && heroDirectFlow.imageDetailsOpen === false
       && heroDirectFlow.styleDetailsOpen === false
       && heroDirectFlow.imageOptionsHidden && heroDirectFlow.styleOptionsHidden,
@@ -1819,7 +1819,7 @@ async function run() {
     })()`);
     assert(parseInt(stageFourField.radius, 10) >= 7 && parseInt(stageFourField.radius, 10) <= 9 && parseInt(stageFourField.size, 10) >= 17,
       'stage4 common text fields must use the shared readable input style: ' + JSON.stringify(stageFourField));
-    await clickSelector(client, '#editor-block-settings-editor-hero .hero-editor-design > summary');
+    await clickSelector(client, '#editor-block-settings-editor-hero [data-editor-tab-id=design]');
     const stageFourChoice = '#editor-block-settings-editor-hero .editor-segmented-v2[aria-label="정렬"]';
     await waitForBrowser(client, `!!document.querySelector(${JSON.stringify(stageFourChoice)})`, 'stage4 named alignment control');
     assert(await evaluate(client, `document.querySelector(${JSON.stringify(stageFourChoice + ' button:nth-child(2)')})?.getAttribute('aria-pressed') === 'false'`), 'stage4 must select a previously unselected alignment');
@@ -1845,10 +1845,10 @@ async function run() {
       const heroChoiceRails = await evaluate(client, `(() => {
         const inspector = document.querySelector('#editor-block-settings-editor-hero')
           ?.closest('.editor-inspector-panel');
-        const design = inspector?.querySelector('.hero-editor-design');
+        const design = inspector?.querySelector('.hero-editor-design-controls');
         const header = inspector?.querySelector('.screen-order-v2-settings-header');
         const scroller = inspector?.closest('.editor-properties-content, .editor-composition-content');
-        if (!scroller || !design || !header || !design.open) return [];
+        if (!scroller || !design || !header || !design.getClientRects().length) return [];
         scroller.scrollTop += design.getBoundingClientRect().top - scroller.getBoundingClientRect().top - header.offsetHeight - 12;
         return [...design.querySelectorAll('.editor-segmented-v2')].map(group => {
           const buttons = [...group.querySelectorAll('button')];
@@ -1866,6 +1866,7 @@ async function run() {
       await capture(client, 'desktop-hero-design-single-row-' + width);
     }
     await clickSelector(client, `${stageFourChoice} button:first-child`);
+    await clickSelector(client, '#editor-block-settings-editor-hero [data-editor-tab-id=content]');
     await clickSelector(client, '#editor-block-settings-editor-hero .hero-image-adjustments > summary');
     const stageFourRange = await evaluate(client, `(() => {
       const range = document.querySelector('#editor-block-settings-editor-hero input[type="range"]');
@@ -2376,12 +2377,13 @@ async function run() {
     await waitForBrowser(client, `!!document.querySelector('#editor-block-settings-editor-text .text-editor-flow')`, 'text settings load directly without tabs');
     // Content-first: the optional design disclosure can remember a prior open
     // state, but it must be reachable before inspecting spacing controls.
-    const textDesignSummary = '#editor-block-settings-editor-text .text-editor-design > summary';
+    const textDesignSummary = '#editor-block-settings-editor-text [data-editor-tab-id=design]';
+    const textContentTab = '#editor-block-settings-editor-text [data-editor-tab-id=content]';
     if (!(await evaluate(client,
-      `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`))) {
+      `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`))) {
       await clickSelector(client, textDesignSummary);
       await waitForBrowser(client,
-        `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`,
+        `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
         'optional text design disclosure opens from the selected inspector');
     }
     const textFlow = await evaluate(client, `(() => {
@@ -2391,9 +2393,9 @@ async function run() {
         spacingInputs: panel.querySelectorAll('.widget-spacing-controls input[type="number"]').length,
         spacingRanges: panel.querySelectorAll('.widget-spacing-controls input[type="range"]').length,
         spacingPresets: panel.querySelectorAll('.widget-spacing-controls .editor-number-presets').length,
-        designOpen: panel.querySelector('.text-editor-design').open };
+        designOpen: panel.querySelector('[data-editor-tab-id=design]').getAttribute('aria-selected') === 'true' };
     })()`);
-    assert(textFlow.tabs === 0 && textFlow.textareas === 2 && textFlow.spacingInputs === 2
+    assert(textFlow.tabs === 1 && textFlow.textareas === 0 && textFlow.spacingInputs === 2
       && textFlow.spacingRanges === 0 && textFlow.spacingPresets === 0 && textFlow.designOpen,
       'text settings must open content and exact spacing directly without duplicate controls: ' + JSON.stringify(textFlow));
     const innerSpacing = '#editor-block-settings-editor-text input[aria-label="내용 안쪽 (px)"]';
@@ -2401,7 +2403,7 @@ async function run() {
     await focusSelector(client, innerSpacing);
     await setInputValue(client, innerSpacing, '0');
     await waitForBrowser(client,
-      `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`,
+      `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
       'text styling remains expanded after changing its inner spacing');
     await focusSelector(client, outerSpacing);
     await setInputValue(client, outerSpacing, '16');
@@ -2412,25 +2414,28 @@ async function run() {
     });
     await capture(client, 'desktop-common-settings-spacing');
     const textValues = await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].map((el) => el.value)`);
+    await focusSelector(client, textContentTab);
+    await pressKeyboardKey(client, 'Space');
+    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=content]')?.getAttribute('aria-selected') === 'true'`, 'text content tab opens with keyboard');
+    assert(await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].every((el, index) => el.getClientRects().length > 0 && el.value === ${JSON.stringify(textValues)}[index])`), 'content tab restores title and body values');
     await focusSelector(client, textDesignSummary);
     await pressKeyboardKey(client, 'Space');
-    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === false`, 'text design first closes with keyboard');
-    await pressKeyboardKey(client, 'Space');
-    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`, 'text design opens with keyboard');
-    assert(await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].every((el, index) => el.getClientRects().length > 0 && el.value === ${JSON.stringify(textValues)}[index])`),
-      'opening text design must preserve visible title and body inputs');
+    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`, 'text design opens with keyboard');
+    assert(await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].every((el, index) => el.getClientRects().length === 0 && el.value === ${JSON.stringify(textValues)}[index])`),
+      'design tab must preserve mounted title and body inputs while hiding them');
     await clickSelector(client, '#editor-block-settings-editor-text .editor-segmented-v2[aria-label="형태"] button:nth-child(3)');
     await waitForBrowser(client, `document.querySelector('.phone-frame #block-editor-text')?.dataset.textLayout === 'notice'`, 'text design edits still update page preview');
     await capture(client, 'desktop-text-design-expanded');
     await clickSelector(client, '#editor-block-settings-editor-text .editor-segmented-v2[aria-label="형태"] button:nth-child(2)');
-    await focusSelector(client, textDesignSummary);
+    await focusSelector(client, textContentTab);
     await pressKeyboardKey(client, 'Space');
-    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === false`, 'text design closes without replacing content');
+    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=content]')?.getAttribute('aria-selected') === 'true'`, 'text design closes without replacing content');
     // The compact inspector hides secondary spacing while closed. Reopen it
     // before the numeric range and blur scenarios instead of focusing hidden fields.
+    await focusSelector(client, textDesignSummary);
     await pressKeyboardKey(client, 'Space');
     await waitForBrowser(client,
-      `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`,
+      `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
       'text spacing remains reachable after explicitly reopening design');
 
     await focusSelector(client, outerSpacing);
@@ -2448,6 +2453,7 @@ async function run() {
     await setInputValue(client, outerSpacing, '24');
     await pressKeyboardKey(client, 'Enter');
     assert(apiState.saveCount === 0, 'number and spacing changes must not publish');
+    await clickSelector(client, textContentTab);
     await clickSelector(client, '#editor-block-editor-text .screen-order-v2-action');
     await waitForBrowser(client, `!!document.querySelector('.screen-order-v2-menu')`, 'D03 text duplicate menu');
     await clickButtonByText(client, '.screen-order-v2-menu', '복제');
@@ -2623,7 +2629,7 @@ async function run() {
     await openBlockSettings(client, 'editor-form');
     await waitForBrowser(client, `(() => {
       const panel = document.querySelector('#editor-block-settings-editor-form');
-      return !!panel?.querySelector('.form-editor-flow .form-title-task .form-basic-grid') && !!panel.querySelector('.form-design-detail > summary') && !panel.querySelector('[role="tablist"]');
+      return !!panel?.querySelector('.form-editor-flow .form-title-task .form-basic-grid') && !!panel.querySelector('[data-editor-tab-id=design]') && !!panel.querySelector('[role="tablist"]');
     })()`, 'D06 form direct flow exposes content and design');
     assert(apiState.saveCount === 0, 'D06 switching editor tabs must not auto-publish');
 
@@ -3323,8 +3329,8 @@ async function run() {
     assert(screenOrderShellStyle?.padding === '0px' && screenOrderShellStyle?.borderWidth === '0px'
       && screenOrderShellStyle?.borderRadius === '0px', `screen order must retain a flat shell at every desktop width: ${JSON.stringify(screenOrderShellStyle)}`);
     assert(screenOrderShellStyle?.background === 'rgba(0, 0, 0, 0)', `screen order shell must not introduce another filled card: ${JSON.stringify(screenOrderShellStyle)}`);
-    assert(screenOrderShellStyle?.rowRadius === '0px' && screenOrderShellStyle?.rowBorder === '0px', `redesigned selection rows must retain their distinct shape at narrow widths: ${JSON.stringify(screenOrderShellStyle)}`);
-    assert(screenOrderShellStyle?.addBackground === 'rgb(23, 89, 238)', `full-width block addition must retain the approved blue primary surface: ${JSON.stringify(screenOrderShellStyle)}`);
+    assert(screenOrderShellStyle?.rowRadius === (wideDesktop ? '9px' : '0px') && screenOrderShellStyle?.rowBorder === (wideDesktop ? '1px' : '0px'), `redesigned selection rows must retain their distinct shape at narrow widths: ${JSON.stringify(screenOrderShellStyle)}`);
+    assert(screenOrderShellStyle?.addBackground === 'rgb(17, 122, 102)', `full-width block addition must retain the approved green primary surface: ${JSON.stringify(screenOrderShellStyle)}`);
 
       if (desktopViewport.width === 900 || desktopViewport.width === 1024) {
         await clickSelector(client, '#editor-block-editor-form .screen-order-v2-head');
@@ -3368,12 +3374,13 @@ async function run() {
       if (desktopViewport.width === 1180) {
         await clickSelector(client, '#editor-block-editor-text .screen-order-v2-head');
         await waitForBrowser(client, `!!document.querySelector('#editor-block-settings-editor-text .text-editor-flow')`, 'narrow desktop inline text editor');
+        await clickSelector(client, '#editor-block-settings-editor-text [data-editor-tab-id=content]');
     const inlineDetailStyle = await evaluate(client, `(() => {
       const inline = document.querySelector('#editor-block-settings-editor-text');
       const anchor = inline?.querySelector('.block-editor-anchor-control');
       const label = inline?.querySelector('.editor-field-v2-label strong');
       const textarea = inline?.querySelector('.editor-field-v2 textarea');
-      const design = inline?.querySelector('.text-editor-design > summary');
+      const design = inline?.querySelector('[data-editor-tab-id=design]');
       if (!inline || !anchor || !label || !textarea || !design) return null;
       const inlineStyle = getComputedStyle(inline);
       const anchorStyle = getComputedStyle(anchor);
