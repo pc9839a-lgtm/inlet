@@ -245,6 +245,18 @@ async function clickSelector(client, selector) {
   await client.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', buttons: 1, clickCount: 1 });
   await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', buttons: 0, clickCount: 1 });
 }
+// Enter the real visible block navigator before selecting a media row.
+async function openMediaBlock(client) {
+  const settings = '#editor-block-settings-editor-image';
+  if (await evaluate(client, `!!document.querySelector(${JSON.stringify(settings)})?.getClientRects().length`)) return;
+  if (!(await evaluate(client, "!!document.querySelector('.editor-composition-panel')?.getClientRects().length"))) {
+    await waitForBrowser(client, "!!document.querySelector('.editor-canvas-blocks-toggle')?.getClientRects().length", 'visible block list button');
+    await clickSelector(client, '.editor-canvas-blocks-toggle');
+  }
+  await waitForBrowser(client, `!!document.querySelector(${JSON.stringify(imageRowHeadSelector)})?.getClientRects().length`, 'visible image block row');
+  await clickSelector(client, imageRowHeadSelector);
+  await waitForBrowser(client, `!!document.querySelector(${JSON.stringify(settings)})?.getClientRects().length`, 'visible image block settings');
+}
 async function capture(client, name) {
   const image = await client.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
   const target = path.join(screenshotDir, `${name}.png`);
@@ -289,8 +301,8 @@ async function run() {
     })()`);
     assert(opened, 'dashboard editor button was not found');
 
-    await waitForBrowser(client, `!!document.querySelector(${JSON.stringify(imageRowHeadSelector)})`, 'desktop editor image row');
-    await clickSelector(client, imageRowHeadSelector);
+    await waitForBrowser(client, "!!document.querySelector('.builder-shell:not(.mobile-operations-shell)') && !!document.querySelector('.phone-frame .landing-page')", 'desktop editor page');
+    await openMediaBlock(client);
     await waitForBrowser(client, `!!document.querySelector('.screen-order-v2-settings .image-input-library-action')`, 'image block library action');
     assert(apiState.saveCount === 0, 'opening the image editor must not publish the page');
     const imageFlow = await evaluate(client, `(() => {
@@ -398,7 +410,7 @@ async function run() {
     await client.send('Page.reload', { ignoreCache: true });
     await waitForBrowser(client, `window.__qaImageReloadMarker !== 'departing-document' && !!document.querySelector(${JSON.stringify(imageRowHeadSelector)})`, 'reloaded editor image row');
     await waitForState(() => apiState.pageLoadCount > pageReadsBeforeReload, 'fresh server image page read after reload');
-    await clickSelector(client, imageRowHeadSelector);
+    await openMediaBlock(client);
     await waitForBrowser(client, `(() => { const image = document.querySelector('.screen-order-v2-settings .image-preview-control.has-image img'); return !!image && image.complete && image.naturalWidth > 0 && image.src.includes(${JSON.stringify(encodeURIComponent(libraryKey))}); })()`, 'selected image after reload');
     await waitForBrowser(client,
       "document.querySelector('.image-editor-more')?.open === false",
