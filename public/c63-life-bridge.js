@@ -163,7 +163,15 @@
       }, 1800);
     });
 
-    inner.append(head, categories, listTitle, posts);
+    const priorityTitle = document.createElement('h3');
+    priorityTitle.className = 'c63-life-list-title';
+    priorityTitle.id = 'c63-life-priority-title';
+    priorityTitle.textContent = '자동차·지원금 바로 확인';
+    const priorityLinks = document.createElement('nav');
+    priorityLinks.className = 'c63-guide-resources c63-life-priority-links';
+    priorityLinks.setAttribute('aria-labelledby', priorityTitle.id);
+    for (const [href, label] of [["/life/car/license-plate-replacement/","자동차 번호판 교체"],["/life/support/durunuri-social-insurance-support-2026/","두루누리 사회보험료 지원"],["/life/support/ev-charger-installation-subsidy-2026/","공용 전기차 충전시설 지원"],["/life/car/used-car-transfer-cost/","중고차 이전비용"]]) ensureLink(priorityLinks, href, label);
+    inner.append(head, categories, listTitle, posts, priorityTitle, priorityLinks);
     section.appendChild(inner);
     return section;
   };
