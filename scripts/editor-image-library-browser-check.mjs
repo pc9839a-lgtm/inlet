@@ -309,18 +309,17 @@ async function run() {
       const panel = document.querySelector('.screen-order-v2-settings');
       const source = panel.querySelector('.image-input--compact');
       const flow = panel.querySelector('.image-editor-flow');
-      return { directSource: !!flow?.firstElementChild?.classList.contains('image-primary-task')
-          && flow.firstElementChild.contains(source)
+      return { directSource: !!flow?.querySelector('.image-primary-task')?.contains(source)
           && !!source?.getClientRects().length,
         upload: source?.querySelector('.image-input-upload-action')?.textContent.trim(),
         library: !!source?.querySelector('.image-input-library-action'),
         tabs: panel.querySelectorAll('[role="tablist"]').length,
-        moreClosed: !panel.querySelector('.image-editor-more')?.open,
+        moreClosed: panel.querySelector('[data-editor-tab-id="content"]')?.getAttribute('aria-selected') === 'true',
         fitVisible: panel.querySelector('.editor-segmented-v2[aria-label="맞춤"]')?.getClientRects().length > 0 };
     })()`);
     assert(imageFlow.directSource && imageFlow.upload === '사진 올리기' && imageFlow.library
-      && imageFlow.tabs === 0 && imageFlow.moreClosed && !imageFlow.fitVisible,
-      'image editor starts with photo selection while optional fit remains collapsed: ' + JSON.stringify(imageFlow));
+      && imageFlow.tabs === 1 && imageFlow.moreClosed && !imageFlow.fitVisible,
+      'image editor starts on the content tab and hides design controls: ' + JSON.stringify(imageFlow));
 
     await capture(client, 'desktop-image-library-before');
 
@@ -347,9 +346,9 @@ async function run() {
     assert(thumbnail.loaded && thumbnail.imageHeight <= thumbnail.frameHeight + 1 && thumbnail.fit === 'contain',
       'compact photo thumbnail must show the complete image inside its frame: ' + JSON.stringify(thumbnail));
     await capture(client, 'desktop-image-library-selected');
-    await clickSelector(client, '.image-editor-more > summary');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=design]');
     await waitForBrowser(client,
-      "document.querySelector('.image-editor-more')?.open === true && document.querySelector('.editor-segmented-v2[aria-label=\"맞춤\"]')?.getClientRects().length > 0",
+      "document.querySelector('.image-editor-flow [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true' && document.querySelector('.editor-segmented-v2[aria-label=\"맞춤\"]')?.getClientRects().length > 0",
       'photo fit and crop controls accessible after opening optional design');
     await clickSelector(client, '.image-editor-flow .editor-segmented-v2[aria-label="맞춤"] button:nth-child(2)');
     const heightInput = '.image-editor-flow input[aria-label="이미지 높이 (px)"]';
@@ -377,18 +376,22 @@ async function run() {
     await clickSelector(client, '.crop-actions button.primary');
     await waitForBrowser(client, `!document.querySelector('.crop-modal') && document.querySelector(${JSON.stringify(heightInput)})?.value === '360'`, 'apply crop updates main image height');
     await waitForBrowser(client, `Math.round(document.querySelector('.phone-frame #block-editor-image .image-wrap.image-fill')?.getBoundingClientRect().height || 0) === 360`, 'applied crop height reaches page');
-    await waitForBrowser(client, `document.querySelector('.image-editor-more')?.open === true`,
+    await waitForBrowser(client, `document.querySelector('.image-editor-flow [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
       'image optional settings remain expanded while editing crop and caption');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=content]');
     await setInputValue(client, '.image-editor-flow input[placeholder="이미지 설명을 입력하세요"]', '사진 설명 수정 확인');
     await waitForBrowser(client, `(document.querySelector('.phone-frame #block-editor-image')?.textContent || '').includes('사진 설명 수정 확인')`, 'image caption updates selected page');
     await clickSelector(client, '.image-editor-flow .editor-segmented-v2[aria-label="사진 구성"] button:nth-child(2)');
-    await waitForBrowser(client, `!!document.querySelector('.image-editor-more .editor-segmented-v2[aria-label="갤러리 배치"]')`, 'gallery controls available in extras');
-    await clickSelector(client, '.image-editor-more .editor-segmented-v2[aria-label="갤러리 배치"] button:nth-child(2)');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=design]');
+    await waitForBrowser(client, `!!document.querySelector('.image-editor-more-controls .editor-segmented-v2[aria-label="갤러리 배치"]')`, 'gallery controls available in extras');
+    await clickSelector(client, '.image-editor-more-controls .editor-segmented-v2[aria-label="갤러리 배치"] button:nth-child(2)');
     await waitForBrowser(client, `!document.querySelector('.image-editor-flow .image-display-controls')`, 'grid gallery omits inapplicable crop controls');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=content]');
     await clickSelector(client, '.image-editor-flow .editor-segmented-v2[aria-label="사진 구성"] button:first-child');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=design]');
     await waitForBrowser(client, `document.querySelector(${JSON.stringify(heightInput)})?.value === '360' && document.querySelector('.image-input--compact .image-preview-control.has-image img')?.src.includes(${JSON.stringify(encodeURIComponent(libraryKey))})`, 'returning from gallery preserves single photo and crop');
-    await clickSelector(client, '.image-editor-more > summary');
-    assert(await evaluate(client, `document.querySelector('.image-input-upload-action')?.getClientRects().length > 0 && document.querySelector('.image-editor-flow input[placeholder="이미지 설명을 입력하세요"]')?.getClientRects().length > 0 && !document.querySelector(${JSON.stringify(heightInput)})?.getClientRects().length`), 'closing optional image settings keeps replacement and caption visible while hiding height');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=content]');
+    assert(await evaluate(client, `document.querySelector('.image-input-upload-action')?.getClientRects().length > 0 && document.querySelector('.image-editor-flow input[placeholder="이미지 설명을 입력하세요"]')?.getClientRects().length > 0 && !document.querySelector(${JSON.stringify(heightInput)})?.getClientRects().length`), 'returning to content keeps replacement and caption visible while hiding design height');
     assert(apiState.saveCount === 0, 'image fit, height, crop apply/cancel and caption edits must not publish');
     await capture(client, 'desktop-image-crop-applied');
 
@@ -413,10 +416,10 @@ async function run() {
     await openMediaBlock(client);
     await waitForBrowser(client, `(() => { const image = document.querySelector('.screen-order-v2-settings .image-preview-control.has-image img'); return !!image && image.complete && image.naturalWidth > 0 && image.src.includes(${JSON.stringify(encodeURIComponent(libraryKey))}); })()`, 'selected image after reload');
     await waitForBrowser(client,
-      "document.querySelector('.image-editor-more')?.open === false",
-      'image design starts collapsed on fresh reload');
-    await clickSelector(client, '.image-editor-more > summary');
-    await waitForBrowser(client, `document.querySelector('.image-editor-more')?.open === true && document.querySelector(${JSON.stringify(heightInput)})?.value === '360'`,
+      "document.querySelector('.image-editor-flow [data-editor-tab-id=content]')?.getAttribute('aria-selected') === 'true'",
+      'image content tab is selected on fresh reload');
+    await clickSelector(client, '.image-editor-flow [data-editor-tab-id=design]');
+    await waitForBrowser(client, `document.querySelector('.image-editor-flow [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true' && document.querySelector(${JSON.stringify(heightInput)})?.value === '360'`,
       'saved image height restored after expanding optional design');
     await waitForBrowser(client, `document.querySelector('.image-editor-flow input[placeholder="이미지 설명을 입력하세요"]')?.value === '사진 설명 수정 확인'`, 'saved image caption restored');
     const hasRecoveryDialog = await evaluate(client, `!!document.querySelector('[role="dialog"], [role="alertdialog"]')`);
