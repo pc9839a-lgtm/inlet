@@ -46,10 +46,13 @@ html body #root .canvas-editor-shell .image-editor-flow .image-input-source-acti
   font-weight: 650 !important;
 }
 
-/* Keep the complete photo inside the short thumbnail despite legacy image rules. */
-html body #root .builder-shell .image-editor-flow .image-input--compact .image-preview-frame > img {
-  width: 100% !important; height: 160px !important; max-height: 160px !important;
-  object-fit: contain !important; object-position: center !important;
+/* Size the frame and its image together; contain the complete photo. */
+html body #root .builder-shell.canvas-editor-shell .image-editor-flow .image-input--compact .image-preview-control.is-default .image-preview-frame {
+  height: 162px !important; min-height: 162px !important; max-height: 162px !important;
+}
+html body #root .builder-shell.canvas-editor-shell .image-editor-flow .image-input--compact .image-preview-frame > img {
+  width: 100% !important; height: 100% !important; max-height: 100% !important;
+  min-height: 0 !important; object-fit: contain !important; object-position: center !important;
 }
 .builder-shell .image-editor-flow .image-display-controls { display: grid; gap: var(--editor-ui-space-3, 12px); min-width: 0; }
 
