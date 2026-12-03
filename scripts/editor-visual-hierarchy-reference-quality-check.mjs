@@ -42,7 +42,7 @@ assert(rowCss.includes('min-height: 55px !important;')
   'normal and pinned rows must use the same readable 55px geometry');
 assert(toggle.includes('<strong>블록 추가</strong>')
   && toggle.includes('aria-expanded={open}')
-  && dockCss.includes('background: #1759ee !important;')
+  && dockCss.includes('background: #117a66 !important;')
   && dockCss.includes('height: 52px !important;')
   && layout.includes('<AddBlockDock {...addBlockDockProps} compact onAdded=') && layout.includes("setSection('order'); setTask('edit');"),
   'accessible block creation must be a full-width action in the navigator');
