@@ -52,7 +52,7 @@ assert(dock.includes('role="dialog" aria-modal="true"')
   'the original searchable, keyboard accessible block catalog must still work');
 assert(preview.includes('selectedBlockId={selectedBlockId}')
   && preview.includes('onSelectBlock={onSelectPreviewBlock}')
-  && preview.includes('role="toolbar"')
+  && preview.includes('role="group" aria-label="페이지 편집 도구"') && preview.includes('className="editor-page-tools"')
   && !preview.includes('PREVIEW_WIDTHS')
   && preview.includes("'--editor-preview-content-width': '390px'")
   && previewCss.includes('--editor-preview-frame-width')

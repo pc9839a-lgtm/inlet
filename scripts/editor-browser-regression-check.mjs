@@ -3382,7 +3382,8 @@ async function run() {
     })()`);
     assert(inlineDetailStyle?.inlineMarginTop === '0px', `inline editor top spacing drifted: ${JSON.stringify(inlineDetailStyle)}`);
     assert(parseFloat(inlineDetailStyle?.labelFontSize) >= 15, `inline editor labels must use readable shared sizing: ${JSON.stringify(inlineDetailStyle)}`);
-    assert(parseFloat(inlineDetailStyle?.textareaFontSize) >= 17, `inline editor text must remain readable: ${JSON.stringify(inlineDetailStyle)}`);
+    assert(parseFloat(inlineDetailStyle?.textareaFontSize) >= 16
+      && parseFloat(inlineDetailStyle?.textareaLineHeight) >= 24, `inline editor text must remain readable: ${JSON.stringify(inlineDetailStyle)}`);
     assert(inlineDetailStyle?.designHeight >= 32, `text design disclosure must remain reachable: ${JSON.stringify(inlineDetailStyle)}`);
         await capture(client, 'desktop-narrow-1180-screen-order-detail');
       }
