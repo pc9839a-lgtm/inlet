@@ -2345,12 +2345,12 @@ async function run() {
         viewportHeight: innerHeight,
         workOverflowY: getComputedStyle(workspace).overflowY,
         quickCards: dialog.querySelectorAll('.editor-gallery-quick').length,
-        describedCards: [...dialog.querySelectorAll('.editor-gallery-quick')].filter(card => card.querySelector('.editor-gallery-quick-description')?.getClientRects().length).length,
+        namedCards: [...dialog.querySelectorAll('.editor-gallery-quick')].filter(card => card.querySelector('.editor-gallery-quick-title')?.getClientRects().length && card.textContent.trim() === card.querySelector('.editor-gallery-quick-title').textContent.trim()).length,
         insideModal: !!catalog.closest('[aria-modal="true"]'),
       };
     })()`);
     assert(addCatalogScroll?.dialogWidth >= 440 && addCatalogScroll.dialogWidth <= 500
-      && addCatalogScroll.quickCards >= 8 && addCatalogScroll.describedCards === addCatalogScroll.quickCards
+      && addCatalogScroll.quickCards >= 8 && addCatalogScroll.namedCards === addCatalogScroll.quickCards
       && addCatalogScroll.workOverflowY === 'hidden'
       && addCatalogScroll.dialogBottom <= addCatalogScroll.viewportHeight
       && addCatalogScroll.insideModal,
@@ -3886,10 +3886,10 @@ async function run() {
       && longScroll.inspectorOverflowY === 'auto'
       && longScroll.blockSettingsOverflowY === 'visible'
       && longScroll.workOverflowY === 'hidden'
-      && longScroll.navigatorScrollTop === 0 && longScroll.inspectorScrollTop > 0
+      && longScroll.navigatorScrollTop >= 240 && longScroll.inspectorScrollTop > 0
       && longScroll.independent && longScroll.insideInspector && longScroll.duplicateCount === 1
       && longScroll.footerVisible && longScroll.outerTop === 0,
-      '36-block page must keep one visible task pane and independent selected editor: '
+      '36-block page must keep a scrollable navigator and independent selected editor: '
         + JSON.stringify(longScroll));
     await capture(longPageClient, 'editor-vnext-36-blocks-1672');
     await setViewport(longPageClient, 900, 780, false);
