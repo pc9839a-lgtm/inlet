@@ -265,7 +265,10 @@ export function EditPanelLayout({
     : null;
 
   React.useEffect(() => {
-    if (selectedBlockId) setSection('order');
+    if (selectedBlockId) {
+      setSection('order');
+      if (editorDensity === 'wide') revealInspectorSelection(selectedBlockId);
+    }
     // A different selected block has a different starting context. Reusing
     // the previous block's deep scroll makes the new content appear empty.
     document.querySelector('.canvas-editor-shell .editor-properties-content')
@@ -432,7 +435,7 @@ export function EditPanelLayout({
           </FixedCompositionGroup>
         </div>
         <footer className="editor-composition-footer">
-          <details className="editor-page-more">
+          <details className="editor-page-more" open={persistentNavigator ? true : undefined}>
             <summary>
               <Settings2 size={18} aria-hidden="true" />
               페이지 전체 설정
