@@ -358,7 +358,13 @@ export default function WorkspaceEditorScreen({
         if (!inspector.getClientRects().length) return;
         const settings = document.getElementById(`editor-block-settings-${id}`);
         if (!settings?.getClientRects().length) return;
-        const field = [...settings.querySelectorAll(
+        const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+        if (contentTab?.getAttribute('aria-selected') === 'false') {
+          contentTab.click();
+          return;
+        }
+        const content = settings.querySelector('[role="tabpanel"]:not([hidden])') || settings;
+        const field = [...content.querySelectorAll(
           'textarea:not([disabled]), input:not([disabled]):not([type="checkbox"]), button:not([disabled])'
         )].find((node) => node.getClientRects().length && !node.closest('[hidden]'));
         if (!field) return;
@@ -372,7 +378,7 @@ export default function WorkspaceEditorScreen({
         focusField();
         if (!finished && remainingFrames-- > 0) requestAnimationFrame(checkNextFrame);
       };
-      observer.observe(inspector, { childList: true, subtree: true });
+      observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
       timeoutId = window.setTimeout(cleanup, 5000);
       pendingCanvasFocusRef.current = cleanup;
       requestAnimationFrame(checkNextFrame);
