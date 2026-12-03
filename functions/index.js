@@ -40,7 +40,7 @@ const C63_HOME_HTML = `<!doctype html>
   <link rel="stylesheet" href="/c63-life-bridge.css?v=20261130-life-discovery">
   <script defer src="/c63-life-bridge.js?v=20261202-rss-recovery"></script>
   <link rel="stylesheet" href="/c63-practical-bridge.css?v=20261101-2240-c">
-  <script defer src="/c63-practical-bridge.js?v=20261101-2240-c"></script>
+  <script defer src="/c63-practical-bridge.js?v=20261203-visible-guides"></script>
   <style>
     /* Keep SSR readable before hydration; never show its second footer after C63 mounts. */
     #root:has(> .pagero-exact-home) > .pagero-ssr-fallback { display: none !important; }
