@@ -19,7 +19,7 @@ assert.ok(shell.includes('grid-template-columns: var(--editor-workspace-width) m
   && editor.includes("const [task, setTask] = React.useState('page');")
   && editor.includes("const inspectorOpen = task === 'edit';")
   && editor.includes("const persistentNavigator = editorDensity === 'wide';")
-  && shell.includes('grid-template-columns: var(--editor-list-width) minmax(0, 1fr);')
+  && layout.includes('grid-template-columns: var(--editor-list-width) minmax(0, 1fr);')
   && shell.includes('calc(var(--editor-list-width) + var(--editor-settings-width))')
   && editor.includes('data-inspector-open={inspectorOpen')
   && editor.includes("hidden={!persistentNavigator && task !== 'blocks'}")
