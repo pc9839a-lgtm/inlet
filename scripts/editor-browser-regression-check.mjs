@@ -2345,11 +2345,12 @@ async function run() {
         viewportHeight: innerHeight,
         workOverflowY: getComputedStyle(workspace).overflowY,
         quickCards: dialog.querySelectorAll('.editor-gallery-quick').length,
+        describedCards: [...dialog.querySelectorAll('.editor-gallery-quick')].filter(card => card.querySelector('.editor-gallery-quick-description')?.getClientRects().length).length,
         insideModal: !!catalog.closest('[aria-modal="true"]'),
       };
     })()`);
     assert(addCatalogScroll?.dialogWidth >= 440 && addCatalogScroll.dialogWidth <= 500
-      && addCatalogScroll.quickCards >= 8
+      && addCatalogScroll.quickCards >= 8 && addCatalogScroll.describedCards === addCatalogScroll.quickCards
       && addCatalogScroll.workOverflowY === 'hidden'
       && addCatalogScroll.dialogBottom <= addCatalogScroll.viewportHeight
       && addCatalogScroll.insideModal,
@@ -2495,6 +2496,10 @@ async function run() {
     assert(await evaluate(client, `!!document.querySelector('.editor-gallery-dialog input[aria-label="추가할 블록 검색"]')`),
       'the new gallery offers content-first block search');
     assert(!(await evaluate(client, `!!document.querySelector('.section-pattern-card')`)), 'block add panel must not expose recommended section cards');
+    await setInputValue(client, '.editor-gallery-search input', '사진');
+    await waitForBrowser(client, `!document.querySelector('.editor-block-gallery-all')?.hidden && [...document.querySelectorAll('.widget-group button')].some(button => button.textContent.includes('이미지'))`, 'photo alias finds the real image widget');
+    await setInputValue(client, '.editor-gallery-search input', '');
+    await waitForBrowser(client, `!document.querySelector('.editor-block-gallery-featured')?.hidden`, 'clearing search returns quick catalog');
     await clickSelector(client, '.editor-gallery-show-all');
     await waitForBrowser(client,
       `document.querySelector('.editor-block-gallery-all')?.hidden === false`,
