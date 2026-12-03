@@ -107,22 +107,23 @@ export async function checkReferenceEditor({
   await clickPointer(client, '#editor-block-editor-text .screen-order-v2-head');
   await waitForBrowser(client, '!!document.querySelector("#editor-block-settings-editor-text")',
     'text editor must open its original draft-bound fields');
+  await clickPointer(client, '#editor-block-settings-editor-text [data-editor-tab-id=content]');
   const textTask = await evaluate(client, '(() => {'
     + ' const panel=document.querySelector("#editor-block-settings-editor-text");'
     + ' const flow=panel?.querySelector("[data-editor-task=text]");'
-    + ' const design=flow?.querySelector(".text-editor-design");'
+    + ' const design=flow?.querySelector(".text-editor-design-controls");'
     + ' const choices=design?.querySelector(".editor-quick-design-options");'
-    + ' const children=[...(flow?.children||[])];'
+    + ' const tabs=flow?.querySelectorAll("[role=tab]");'
     + ' return { title:!!panel?.querySelector("[placeholder=\\"제목을 입력하세요\\"]"),'
     + ' body:!!panel?.querySelector("[placeholder=\\"본문 내용을 입력하세요\\"]"),'
-    + ' folded:design?.open===false && !choices?.getClientRects().length,'
+    + ' folded:!design?.getClientRects().length && !choices?.getClientRects().length,'
     + ' oneDesignDisclosure:flow?.querySelectorAll(".editor-quick-design").length===1,'
-    + ' contentBeforeDesign:children.indexOf(design)>=2,'
+    + ' contentBeforeDesign:tabs?.length===2 && tabs[0].getAttribute("aria-selected")==="true" && !!panel.querySelector("textarea")?.getClientRects().length,'
     + ' inputFont:parseFloat(getComputedStyle(panel.querySelector("textarea")).fontSize) };'
     + '})()');
   assert(textTask?.title && textTask.body && textTask.folded
     && textTask.oneDesignDisclosure && textTask.contentBeforeDesign && textTask.inputFont >= 16,
-    'text and body must appear before one collapsed design section: ' + JSON.stringify(textTask));
+    'text and body must appear on the selected content tab: ' + JSON.stringify(textTask));
   await capture(client, 'beginner-text-content-before-design-1672');
 
   // A preview-side form button shortcut must focus the matching original
