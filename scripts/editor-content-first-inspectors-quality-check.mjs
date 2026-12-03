@@ -168,3 +168,13 @@ assert(editorTabs.includes('role="tablist"') && editorTabs.includes('role="tabpa
 for (const [name,source] of [['hero',hero],['text',text],['image',image],['links',links],['form',form]]) {
   assert(source.includes("id: 'content', label: '내용'") && source.includes("id: 'design', label: '디자인'") && source.includes('tabScope='), name + ' must share the real two-tab surface and keep its identity');
 }
+
+assert(sharedFlow.includes("new Set(['style', 'design'])")
+  && sharedFlow.includes('design = optional.filter(section => appearanceIds.has(section.id))')
+  && sharedFlow.includes('renderOptions(extra)')
+  && sharedFlow.includes('keepMounted persistKey={key}'),
+  'structured widget design sections use real mounted tabs; functional extra settings remain in content');
+for (const name of ['Cards','Faq','Download','Map','Schedule','Reservation','Footer','Activity','Timer','Search']) {
+  const source = read('src/editor/blockEditors/' + name + 'Editor.jsx');
+  assert(/id: '(style|design)'/.test(source) && source.includes('sections={['), name + ' must use the shared design tab without removing its original sections');
+}
