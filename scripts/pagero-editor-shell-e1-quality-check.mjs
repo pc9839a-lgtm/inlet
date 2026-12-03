@@ -481,11 +481,12 @@ assert(disclosure.includes('<details') && disclosure.includes('<summary onClick=
   && disclosure.includes('inspector-disclosure-body')
   && !settingsHeader.includes('inspector-primary-heading')
   && !settingsHeader.includes('InspectorNavigation')
-  && [heroEditor, textEditor, imageEditor, formEditor, advanced].every(source => source.includes('<InspectorDisclosure'))
+  && [heroEditor, textEditor, imageEditor, formEditor].every(source => source.includes("id: 'content', label: '내용'") && source.includes("id: 'design', label: '디자인'"))
+  && advanced.includes('<InspectorDisclosure') && formEditor.includes('<InspectorDisclosure')
   && formEditor.includes('label="제출 안내와 개인정보"')
   && formEditor.includes('label="중복 접수와 외부 연동"')
   && editPanelLayoutCss.includes('.screen-order-v2-settings .inspector-disclosure'),
-  'inline editing must preserve original widget disclosures without duplicate top headings');
+  'inline editing must keep true content/design panels and original advanced disclosures without duplicate headings');
 assert(workflowCss.includes('.editor-page-more > summary')
   && workflowCss.includes('.editor-page-more-actions > .editor-page-settings-button')
   && layout.includes('screenOrderListProps.normalBlocks.length + fixedDescriptors.length >= 8')
