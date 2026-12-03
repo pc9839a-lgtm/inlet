@@ -107,7 +107,7 @@ assert(normalBlockSelection.includes('setOpenId(blockId);')
   'selecting the same block must retain its settings; page settings must clear selection explicitly');
 assert(editLayout.includes('editor-page-settings-button')
   && !editLayout.includes('edit-section-tabs')
-  && editLayout.includes('<h2 tabIndex={-1}>블록</h2>')
+  && editLayout.includes('<h2 tabIndex={-1}>위젯 목록</h2>')
   && editLayout.includes('listOnly')
   && editLayout.includes('selectBlock={chooseBlock}')
   && editLayout.includes('editor-page-more'),
@@ -118,10 +118,11 @@ assert(editLayout.includes('페이지 설정')
   && editLayout.includes('<PageThemeStylePanel {...stylePanelProps} />'),
   'the page design inspector must reuse the existing theme and page settings models');
 assert(!pageOptions.includes('PageGlobalOptionsHeader') && pageOptions.includes('aria-label="페이지 동작"'), 'page behavior must have an accessible group label without repeating a visible settings heading');
-assert(editLayout.includes('<h2 tabIndex={-1}>블록</h2>')
-  && !editLayout.includes('editor-composition-total')
+assert(editLayout.includes('<h2 tabIndex={-1}>위젯 목록</h2>')
+  && editLayout.includes('<span className="editor-composition-total">{screenOrderListProps.normalBlocks.length + fixedDescriptors.length}개</span>')
+  && (editLayout.match(/<h2 tabIndex=\{-1\}>위젯 목록<\/h2>/g) || []).length === 1
   && !screenOrderList.includes('ScreenOrderListHeader'),
-  'block stack must keep one simple visible heading without redundant count');
+  'widget stack must keep one visible heading with the actual widget count');
 assert(mobileScreenOrderCss.includes('grid-template-columns: 44px minmax(0,1fr) 44px 44px'), 'mobile screen order must reserve full touch columns without horizontal overflow');
 assert(/\.screen-order-v2-drag\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/s.test(mobileScreenOrderCss), 'mobile drag handle must expose a 44px touch target');
 assert(/\.screen-order-v2-visibility-button,[\s\S]*?\.screen-order-v2-action\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/s.test(mobileScreenOrderCss), 'mobile visibility and action controls must expose 44px touch targets');
