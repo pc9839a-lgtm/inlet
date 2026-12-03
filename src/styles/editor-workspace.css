@@ -1,5 +1,4 @@
-/* Authenticated editor: left navigator and settings, right real 390px page.
-   Wide displays show both left panels; laptop/compact retain task switching. */
+/* Editor geometry: left tasks, right real 390px page. */
 html body #root .builder-shell.canvas-editor-shell {
   --editor-workspace-width: clamp(402px, 33vw, 468px);
   --editor-list-width: var(--editor-workspace-width);
@@ -9,8 +8,6 @@ html body #root .builder-shell.canvas-editor-shell {
   grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;
   grid-template-rows: 64px minmax(0, 1fr);
   height: 100dvh !important;
-  max-height: 100dvh !important;
-  min-height: 0;
   overflow: clip !important;
   background: #f5f6f8;
 }
@@ -20,17 +17,12 @@ html body #root .canvas-editor-shell > .left-workspace {
 }
 
 html body #root .canvas-editor-shell .work-panel {
-  position: relative;
   grid-column: 1;
   grid-row: 2;
   width: 100%;
-  max-width: none;
   height: 100% !important;
   min-height: 0;
-  margin: 0;
-  padding: 0 !important;
   overflow: hidden !important;
-  pointer-events: auto;
   border-right: 1px solid #e4e8ef;
   background: #fff;
 }
@@ -44,17 +36,7 @@ html body #root .canvas-editor-shell #workspace-panel-edit {
   overflow: hidden;
 }
 
-/* A code editor may have more writing room on a large monitor. */
-@media (min-width: 1500px) {
-  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(
-    .edit-layout[data-inspector-open='true'][data-selected-block-type='code']
-  ) {
-    --editor-workspace-width: 580px;
-  }
-}
-
-/* The existing compact experience owns screens that cannot fit 390px preview
-   alongside a usable editor. Do not shrink or scale the actual page. */
+/* Compact task switching keeps the real preview unscaled. */
 @media (max-width: 899px) {
   body:has(.canvas-editor-shell),
   #root:has(.canvas-editor-shell) {
@@ -72,8 +54,7 @@ html body #root .canvas-editor-shell #workspace-panel-edit {
   }
 }
 
-/* The list occupies its own column even while the selected editor is open.
-   Use measured density, not just the viewport breakpoint (zoom/embedding). */
+/* Wide navigator and selected inspector widths. */
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout[data-persistent-navigator='true']) {
   --editor-list-width: clamp(264px, 23vw, 344px);
   --editor-settings-width: clamp(352px, 28vw, 448px);
@@ -81,19 +62,4 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-lay
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout[data-persistent-navigator='true'][data-inspector-open='true']) {
   --editor-workspace-width: calc(var(--editor-list-width) + var(--editor-settings-width));
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] {
-  display: grid !important;
-  grid-template-columns: var(--editor-list-width) minmax(0, 1fr);
-  min-width: 0;
-  overflow: hidden;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-composition-panel {
-  grid-column: 1;
-  border-right: 1px solid #e4e9e7;
-  min-width: 0;
-}
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-properties-panel {
-  grid-column: 2;
-  min-width: 0;
 }
