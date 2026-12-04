@@ -82,12 +82,11 @@ export function ScreenOrderRowIdentity({ block, identity, meta, open, onDragStar
         <BlockTypeThumbnail key={thumbnail || 'block-type'} Icon={Icon} src={thumbnail} />
         <span className="screen-order-v2-identity-copy">
           <strong title={primaryLabel}>{primaryLabel}</strong>
-          {(secondaryLabel || hidden) && (
+          {secondaryLabel && (
             <span className="screen-order-v2-identity-subline">
               {secondaryLabel && (
                 <small className="screen-order-v2-identity-detail" title={secondaryLabel}>{secondaryLabel}</small>
               )}
-              {hidden && <span className="screen-order-v2-hidden-badge">숨김</span>}
             </span>
           )}
         </span>
