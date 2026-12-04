@@ -586,7 +586,7 @@ assert(!previewSelectionPane.includes('<PreviewSelectionToolbar')
   && !previewSelectionPane.includes('requestFullscreen')
   && previewSelectionPane.includes('selectedBlockId={selectedBlockId}')
   && previewSelectionPane.includes('onSelectBlock={onSelectPreviewBlock}')
-  && previewPaneCss.includes('.preview-selected-block { outline: 2px solid #2454ff')
+  && previewPaneCss.includes('.preview-selected-block { outline: 2px solid #117a66')
   && previewPaneCss.includes('.landing-section:hover:not(.preview-selected-block)'),
   'editor phone must keep selection linkage but expose no duplicate stage chrome or action dock');
 console.log(JSON.stringify({
