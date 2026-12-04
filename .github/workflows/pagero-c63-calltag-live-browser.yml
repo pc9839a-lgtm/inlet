@@ -26,35 +26,31 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import urllib.request,time
+          import urllib.request,time,re,pathlib,hashlib
           target="https://pagero.kr/"
+          source=pathlib.Path("functions/index.js").read_text(encoding="utf-8")
+          assets={}
+          for name in ("c63-practical-bridge.js","c63-practical-bridge.css","c63-life-bridge.js","c63-life-bridge.css"):
+              matches=re.findall(r'(?:src|href)="(/'+re.escape(name)+r'\?v=[A-Za-z0-9_-]+)"',source)
+              if len(matches)!=1:raise SystemExit("FAIL: expected exactly one versioned source asset "+name)
+              assets[name]=matches[0]
           def fetch(path):
               req=urllib.request.Request(target+path.lstrip('/'),headers={'User-Agent':'Mozilla/5.0 (PageRo live release QA)','Cache-Control':'no-cache'})
               with urllib.request.urlopen(req,timeout=22) as r:
-                  return r.read(350000).decode('utf-8','replace')
+                  return r.read()
           for attempt in range(20):
-              html=fetch('')
-              if all(v in html for v in (
-                'c63-practical-bridge.js?v=20261101-2240-c',
-                'c63-practical-bridge.css?v=20261101-2240-c',
-                'c63-life-bridge.js?v=20261101-2240-c',
-                'id="pagero-workflows"',
-                '만들고, 받고, 확인하세요.'
-              )) and "가입 없이 볼 수 있는 설명서와 무료 도구입니다." not in html:
+              html=fetch('').decode('utf-8','replace')
+              if all(v in html for v in [*assets.values(),'id="pagero-workflows"','만들고, 받고, 확인하세요.']) and "가입 없이 볼 수 있는 설명서와 무료 도구입니다." not in html:
                   break
-              if attempt==19:raise SystemExit('FAIL: live root HTML does not contain current compact page')
+              if attempt==19:raise SystemExit('FAIL: live root HTML does not contain current release assets')
               time.sleep(8)
-          expected=[
-            ('/c63-practical-bridge.js?v=20261101-2240-c',"title.id = 'c63-guide-title'", 'c63-guide-card'),
-            ('/c63-practical-bridge.css?v=20261101-2240-c','c63-guide-card:not(:last-child)','c63-guide-resources'),
-            ('/c63-life-bridge.js?v=20261101-2240-c','전화가 끝나면 태그만 하세요.','createCallTagSection'),
-            ('/c63-life-bridge.css?v=20261101-1600-b','c63-calltag-bridge','c63-life-bridge'),
-          ]
-          for path,*needles in expected:
-              content=fetch(path)
-              if not all(n in content for n in needles):
-                  raise SystemExit('FAIL: expected NEW live asset content absent: '+path)
-          print('PASS: live HTML + all four versioned assets contain current PageRo text/styles')
+          for name,url in assets.items():
+              expected=pathlib.Path("public",name).read_bytes()
+              actual=fetch(url)
+              if actual!=expected:
+                  raise SystemExit("FAIL: live asset differs from checked out source: "+url+" sha256="+hashlib.sha256(actual).hexdigest())
+              print("PASS:",url,hashlib.sha256(actual).hexdigest())
+          print('PASS: live HTML and exact source bytes for all four versioned assets')
           PY
       - name: Run real Chrome browser - desktop and mobile rendered DOM
         shell: bash

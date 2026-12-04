@@ -10,10 +10,10 @@ const html=await response.text();
 assert.equal(response.status,200);
 assert(html.includes('/c63-assets/index-pagero-main-fix-20260615.js'),
   'Live home must still use existing frozen C63 JS entry');
-assert(html.includes('c63-life-bridge.js?v=20261101-2240-c'),
-  'CallTag bridge script must load on real C63 home with cache-busting');
-assert(html.includes('c63-life-bridge.css?v=20261101-1600-b'),
-  'CallTag mobile CSS must be cache-busted');
+assert.equal((html.match(/src="\/c63-life-bridge\.js\?v=[A-Za-z0-9_-]+"/g)||[]).length,1,
+  'CallTag bridge script must load once on real C63 home with cache-busting');
+assert.equal((html.match(/href="\/c63-life-bridge\.css\?v=[A-Za-z0-9_-]+"/g)||[]).length,1,
+  'CallTag mobile CSS must load once with cache-busting');
 assert(html.includes('https://calltag.pagero.kr/'),'Crawler-readable HTML must link to official CallTag');
 assert(html.includes('href="/life/"'),'LIFE link must remain');
 assert(html.includes('name="google-adsense-account"'),'Publisher AdSense verification must remain');
