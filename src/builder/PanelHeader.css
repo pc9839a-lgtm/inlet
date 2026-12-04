@@ -143,16 +143,16 @@ html body #root .canvas-editor-shell .panel-page-name > h1 { max-width: 340px; m
 html body #root .canvas-editor-shell .panel-actions { gap: 10px !important; }
 html body #root .canvas-editor-shell .panel-actions > .panel-preview-button,
 html body #root .canvas-editor-shell .panel-actions > .primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px !important; min-height: 40px !important; padding: 0 16px !important; border-radius: 9px !important; font-size: 14px !important; font-weight: 600 !important; }
-html body #root .canvas-editor-shell .panel-actions > .primary-btn { border-color: #2454ff !important; background: #2454ff !important; color: #fff !important; box-shadow: 0 2px 5px rgba(36, 84, 255, .12) !important; }
+html body #root .canvas-editor-shell .panel-actions > .primary-btn { border-color: #117a66 !important; background: #117a66 !important; color: #fff !important; box-shadow: none !important; }
 html body #root .canvas-editor-shell .panel-actions > .panel-preview-button {
   border-color: #dfe5ee !important;
   background: #fff !important;
   color: #35435c !important;
 }
 html body #root .canvas-editor-shell .panel-actions > .panel-preview-button:hover:not(:disabled) {
-  border-color: #abc0f5 !important;
-  background: #f3f6ff !important;
-  color: #2454ff !important;
+  border-color: #b8d6cb !important;
+  background: #f0f7f4 !important;
+  color: #0b6554 !important;
 }
 html body #root .canvas-editor-shell .panel-actions > .panel-history-btn { width: 32px !important; border: 0 !important; color: #283549 !important; }
 html body #root .canvas-editor-shell .panel-actions > .panel-history-btn:disabled { color: #a8b0c0 !important; opacity: .7; }
@@ -192,4 +192,75 @@ html body #root .canvas-editor-shell .workspace-editor-nav-inline .top-tabs butt
   html body #root .canvas-editor-shell .editor-header-task-tools { gap: 2px; }
   html body #root .canvas-editor-shell .editor-header-task-tools .editor-block-switch-actions { gap: 0; }
   html body #root .canvas-editor-shell .editor-header-task-tools .editor-selected-block-tools { gap: 0; }
+}
+
+/* One editor chrome system: quiet navigation, one primary action, no raised tabs.
+   These styles are scoped to the authenticated editor, never published pages. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .panel-header.editor-panel-header {
+  --header-accent: #117a66;
+  --header-active: #e8f4ef;
+  --header-ink: #34463f;
+  --header-muted: #60716a;
+  --header-line: #dbe4e0;
+  --header-radius: 7px;
+  --header-control-height: 40px;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--header-line) !important;
+  box-shadow: none !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs button,.panel-actions > button,.panel-backup-action > summary,.editor-header-task-tools button,.workspace-editor-nav > summary) {
+  height: var(--header-control-height) !important;
+  min-height: var(--header-control-height) !important;
+  border-radius: var(--header-radius) !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
+  color: var(--header-ink) !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .workspace-editor-nav-inline .top-tabs > button {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--header-muted) !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .workspace-editor-nav-inline .top-tabs > button[aria-selected='true'] {
+  border-color: transparent !important;
+  background: var(--header-active) !important;
+  color: #0b6554 !important;
+  font-weight: 650 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs > button,.panel-history-btn,.panel-backup-action > summary,.editor-header-task-tools button,.workspace-editor-nav > summary):hover:not(:disabled) {
+  background: var(--header-active) !important;
+  color: #0b6554 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.panel-history-btn,.editor-header-task-tools button,.panel-backup-action > summary) {
+  min-width: 36px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .editor-header-task-tools :is(.editor-task-close,.screen-order-v2-action,.editor-block-switch-actions button) { width: 36px !important; padding: 0 !important; margin: 0 !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.panel-history-btn,.editor-header-task-tools button):disabled {
+  color: #a0aaa5 !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .panel-actions > .panel-preview-button {
+  border-color: var(--header-line) !important;
+  background: #fff !important;
+  color: var(--header-ink) !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .panel-actions > .primary-btn {
+  border-color: var(--header-accent) !important;
+  background: var(--header-accent) !important;
+  color: #fff !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .panel-actions > .primary-btn:hover:not(:disabled) { background: #0b6554 !important; border-color: #0b6554 !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(button,summary):focus-visible {
+  outline: 2px solid var(--header-accent) !important;
+  outline-offset: -2px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs button,.panel-actions > button,.panel-backup-action > summary,.editor-header-task-tools button) > svg {
+  width: 17px !important; height: 17px !important; flex-shrink: 0;
+}
+@media (min-width:1280px) {
+  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .editor-header-task-tools { border-right: 1px solid var(--header-line); padding-right: 6px; }
 }
