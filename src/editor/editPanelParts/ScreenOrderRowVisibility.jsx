@@ -19,7 +19,7 @@ export function ScreenOrderRowVisibility({ visible, onToggleVisible }) {
           onToggleVisible?.({ target: { checked: !active } });
         }}
       >
-        {active ? <Eye size={16} /> : <EyeOff size={16} />}
+        {active ? <Eye size={19} aria-hidden="true" /> : <EyeOff size={19} aria-hidden="true" />}
       </button>
     </div>
   );
