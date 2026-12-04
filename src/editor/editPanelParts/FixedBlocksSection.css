@@ -254,9 +254,6 @@ html body #root .builder-shell.canvas-editor-shell .edit-layout .fixed-compositi
   white-space: normal;
   overflow-wrap: anywhere;
 }
-html body #root .builder-shell.canvas-editor-shell .edit-layout .fixed-composition-row .fixed-composition-select .screen-order-v2-hidden-badge {
-  width: fit-content;
-}
 html body #root .builder-shell.canvas-editor-shell .edit-layout .fixed-composition-row[data-selected='true'] .screen-order-v2-identity-copy strong {
   color: #2454ff !important;
 }
@@ -318,3 +315,9 @@ html body #root .builder-shell.canvas-editor-shell .edit-layout .fixed-compositi
 html body #root .builder-shell.canvas-editor-shell .edit-layout .fixed-composition-row .screen-order-v2-visibility-button {
   height: 32px !important; min-height: 32px !important;
 }
+
+html body #root .builder-shell.canvas-editor-shell .edit-layout .screen-order-fixed-blocks .fixed-composition-row .fixed-block-head { grid-template-columns: 18px minmax(0,1fr) 36px !important; gap: 5px !important; }
+html body #root .builder-shell.canvas-editor-shell .edit-layout .screen-order-fixed-blocks .fixed-composition-row :is(.screen-order-v2-visibility,.screen-order-v2-visibility-button) { width: 36px !important; min-width: 36px !important; height: 40px !important; min-height: 40px !important; color: #42665b !important; }
+html body #root .builder-shell.canvas-editor-shell .edit-layout .screen-order-fixed-blocks .fixed-composition-row .screen-order-v2-visibility-button.is-hidden { background: #e5e9ed !important; color: #53616f !important; }
+html body #root .builder-shell.canvas-editor-shell .edit-layout[data-editor-density='compact'] .screen-order-fixed-blocks .fixed-composition-row .fixed-block-head { grid-template-columns: 24px minmax(0,1fr) 44px !important; }
+html body #root .builder-shell.canvas-editor-shell .edit-layout[data-editor-density='compact'] .screen-order-fixed-blocks .fixed-composition-row :is(.screen-order-v2-visibility,.screen-order-v2-visibility-button) { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; }
