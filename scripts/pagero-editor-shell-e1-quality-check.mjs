@@ -365,9 +365,11 @@ assert(fixedBlocksCss.includes('.screen-order-fixed-blocks .fixed-composition-ro
 assert(rowIdentity.includes('function BlockTypeThumbnail({ Icon, src })')
   && rowIdentity.includes("onError={() => setImageState('error')}")
   && rowIdentity.includes("key={thumbnail || 'block-type'}")
-  && rowIdentity.includes('screen-order-v2-hidden-badge')
+  && !rowIdentity.includes('screen-order-v2-hidden-badge')
+  && rowIdentity.includes("hidden ? '숨김' : ''")
   && rowIdentity.includes('title={summary}')
-  && fixedCard.includes('screen-order-v2-hidden-badge')
+  && !fixedCard.includes('screen-order-v2-hidden-badge')
+  && fixedCard.includes('ScreenOrderRowVisibility')
   && rowCss.includes('/* Persistent editor layer navigator')
   && !rowCss.includes('Compact desktop keeps text readable before shrinking its action targets.')
   && fixedBlocksCss.includes('/* Pinned regions share the navigator row geometry')
@@ -375,12 +377,12 @@ assert(rowIdentity.includes('function BlockTypeThumbnail({ Icon, src })')
   'persistent list must have a single row system, stable thumbnail fallback, visible hidden state and full-name tooltip');
 // 25th patch: one actions menu per normal row, visibility stays keyboard
 // accessible, and pinned rows have one select button without duplicate edit.
-assert(!compactRowSource.includes('<ScreenOrderRowVisibility')
+assert(compactRowSource.includes('<ScreenOrderRowVisibility visible={!hidden}')
   && compactRowSource.includes('onToggleVisible={onToggleVisible}')
   && compactRowActions.includes('role="switch"')
   && compactRowActions.includes('onClick={() => run(onToggleVisible)}')
   && !fixedCard.includes('fixed-open-button')
-  && rowCss.includes('grid-template-columns: 18px minmax(0,1fr) 31px !important;')
+  && rowCss.includes('grid-template-columns: 18px minmax(0,1fr) 36px 32px !important;')
   && fixedBlocksCss.includes('grid-template-columns: 18px minmax(0,1fr) 31px !important;')
   && rowIdentity.includes("failed ? <ImageOff size={16} />")
   && rowCss.includes('screen-order-v2-type-icon.thumbnail-error'),
@@ -559,7 +561,7 @@ const previewToken = '123e4567-e89b-42d3-a456-426614174000';
 assert(validDraftPreviewToken(previewToken)
   && !validDraftPreviewToken('not-a-token')
   && !validDraftPreviewToken('../app')
-  && draftPreviewTabUrl(previewToken, 'https://pagero.kr').includes('/?__pagero_preview=' + previewToken)
+  && draftPreviewTabUrl(previewToken, 'https://pagero.kr').includes('/app?__pagero_preview=' + previewToken)
   && draftPreviewChannelName(previewToken) === 'pagero-editor-draft-preview:' + previewToken,
   'new tab requires a random opaque preview token with no HTML or page content in the URL');
 assert(newPreviewHook.includes("window.open(draftPreviewTabUrl(token, window.location.origin), '_blank', 'noopener,noreferrer')")
