@@ -508,10 +508,11 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[
   padding: 8px 12px 20px !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item {
-  min-height: 56px;
-  margin: 0 0 6px;
-  border: 1px solid #e2e8e5 !important;
-  border-radius: 9px !important;
+  min-height: 64px;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-bottom-color: #edf0ee !important;
+  border-radius: 8px !important;
   background: #fff !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item:is(:hover,:focus-within) {
@@ -520,27 +521,27 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item[data-selected='true'] {
   border-color: #117a66 !important;
   background: #e8f4ef !important;
-  box-shadow: none !important;
+  box-shadow: inset 3px 0 0 #117a66 !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-head {
-  min-height: 56px !important;
-  grid-template-columns: 18px minmax(0, 1fr) 32px !important;
-  gap: 6px !important;
-  padding: 6px !important;
+  min-height: 64px !important;
+  grid-template-columns: 18px minmax(0, 1fr) 36px 32px !important;
+  gap: 5px !important;
+  padding: 6px 5px !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-title-wrap {
-  grid-template-columns: 30px minmax(0, 1fr) !important;
+  grid-template-columns: 34px minmax(0, 1fr) !important;
   gap: 8px !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-type-icon {
-  width: 30px !important; height: 30px !important;
+  width: 34px !important; min-width: 34px !important; height: 34px !important;
   border-radius: 7px !important; background: #e8f4ef !important; color: #117a66 !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-identity-copy strong {
-  font-size: 14px !important; color: #172b29 !important;
+  font-size: 16px !important; font-weight: 650 !important; color: #172b29 !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-identity-detail {
-  font-size: 12px !important; color: #576b66 !important;
+  font-size: 13px !important; color: #53635f !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-footer {
   padding: 10px 12px !important;
@@ -558,6 +559,21 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-page-more-actions > .editor-page-settings-button {
   justify-content: center; gap: 5px;
   min-height: 42px; padding: 6px !important;
-  font-size: 12px !important; white-space: nowrap;
-  border: 1px solid #e2e8e5 !important; background: #fff !important;
+  font-size: 13px !important; white-space: nowrap;
+  border: 1px solid transparent !important; background: #f2f5f4 !important;
 }
+
+/* Keep both visibility states and every control legible, without a badge. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item[data-selected='true'] :is(.screen-order-v2-identity-copy strong,.screen-order-v2-type-icon:not(.has-thumbnail)) {
+  color: #0b6554 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item.is-hidden:not([data-selected='true']) {
+  background: #f6f7f8 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item.is-hidden:not([data-selected='true']) .screen-order-v2-identity-copy strong {
+  color: #52606b !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item .screen-order-v2-drag { opacity: .8 !important; color: #667085 !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item :is(.screen-order-v2-visibility,.screen-order-v2-visibility-button) { width: 36px !important; min-width: 36px !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item :is(.screen-order-v2-action,.screen-order-v2-visibility-button) { min-height: 40px !important; height: 40px !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-page-settings-button[aria-pressed='true'] { background: #e8f4ef !important; color: #0b6554 !important; }

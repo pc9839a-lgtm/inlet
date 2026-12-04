@@ -137,7 +137,7 @@ try {
     showToast: (message, tone) => { warned += 1; notifications.push({ message, tone }); },
   }).openPreview();
   assert(openedTabs.length === 1
-    && openedTabs[0][0] === 'https://pagero.kr/?__pagero_preview=' + previewToken
+    && openedTabs[0][0] === 'https://pagero.kr/app?__pagero_preview=' + previewToken
     && openedTabs[0][1] === '_blank'
     && openedTabs[0][2] === 'noopener,noreferrer'
     && warned === 0,

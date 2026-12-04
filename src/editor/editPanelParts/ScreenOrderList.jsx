@@ -29,6 +29,7 @@ export function ScreenOrderList(props) {
           block={selectedBlock}
           identity={selectedIdentity}
           navigation={props.inspectorNavigation}
+          toolbarTarget={props.toolbarTarget}
           renderBlockEditor={props.renderBlockEditor}
           actions={<ScreenOrderRowActions block={selectedBlock} meta={META[selectedBlock.type] || META.text} selected instance="inspector"
             canMoveUp={selectedIndex > 0} canMoveDown={selectedIndex < props.normalBlocks.length - 1}

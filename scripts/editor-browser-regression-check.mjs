@@ -1644,6 +1644,7 @@ async function run() {
       && editorNavigation.actions[1].includes('페이지 설정'),
       'global settings must be visible in the persistent navigator footer: ' + JSON.stringify(editorNavigation));
 
+    assert(await evaluate(client, `[...document.querySelectorAll('.workspace-editor-nav-inline [role="tab"]')].length >= 4 && [...document.querySelectorAll('.workspace-editor-nav-inline [role="tab"]')].every(tab => tab.getBoundingClientRect().width > 0)`), 'desktop edit, inbox, stats and settings must be directly visible in the header');
     // Inbox remains accessible through the top workspace menu,
     // and keyboard focus must recover after the workspace transition.
     await focusSelector(client, '#workspace-tab-inbox');
@@ -1661,7 +1662,7 @@ async function run() {
     await focusSelector(client, '#workspace-tab-edit');
     await clickSelector(client, '#workspace-tab-edit');
     await waitForBrowser(client, `document.querySelector('#workspace-tab-edit')?.getAttribute('aria-selected') === 'true'`, 'return to edit workspace');
-    assert(await evaluate(client, `document.activeElement === document.querySelector('.workspace-editor-nav > summary')`), 'returning to edit must restore focus to its visible workspace menu trigger');
+    assert(await evaluate(client, `document.activeElement === (document.querySelector('.workspace-editor-nav-inline #workspace-tab-edit') || document.querySelector('.workspace-editor-nav > summary'))`), 'returning to edit must restore focus to its visible workspace tab or narrow menu trigger');
 
     // Fixed regions are folded on entry to keep the beginner list short.
     // The user can open them explicitly; their existing eye/selection actions
@@ -2312,7 +2313,9 @@ async function run() {
         actionFitsRow: action.top >= head.top - 1 && action.bottom <= head.bottom + 1,
         titleWhiteSpace: getComputedStyle(item.querySelector('.screen-order-v2-identity-copy strong')).whiteSpace,
         chevrons: document.querySelectorAll('.screen-order-v2-chevron').length,
-        visibilityInMenu: !item.querySelector('.screen-order-v2-visibility-button'),
+        directVisibility: !!item.querySelector('.screen-order-v2-visibility-button[role="switch"]')?.getClientRects().length,
+        visibilityWidth: item.querySelector('.screen-order-v2-visibility-button').getBoundingClientRect().width,
+        visibilityHeight: item.querySelector('.screen-order-v2-visibility-button').getBoundingClientRect().height,
         actionCount: item.querySelectorAll('.screen-order-v2-action').length,
         actions: !!item.querySelector('.screen-order-v2-action'),
         paneWidth: document.querySelector('.work-panel').getBoundingClientRect().width,
@@ -2323,10 +2326,10 @@ async function run() {
     })()`);
     assert(stageOneList.outerBorder === '0px' && stageOneList.outerPadding === '0px'
       && stageOneList.gap === '0px' && stageOneList.rowBorder === '1px'
-      && stageOneList.rowRadius === '9px' && stageOneList.height >= 54 && stageOneList.height <= 82
+      && stageOneList.rowRadius === '8px' && stageOneList.height >= 54 && stageOneList.height <= 82
       && stageOneList.titleFitsRow && stageOneList.actionFitsRow && stageOneList.titleHeight > 0
       && stageOneList.titleWhiteSpace === 'normal'
-      && stageOneList.chevrons === 0 && stageOneList.visibilityInMenu
+      && stageOneList.chevrons === 0 && stageOneList.directVisibility && stageOneList.visibilityWidth >= 36 && stageOneList.visibilityHeight >= 40
       && stageOneList.actionCount === 1 && stageOneList.actions,
       'navigator rows must fit a two-line Korean title and retain a reachable actions menu: ' + JSON.stringify(stageOneList));
     assert(stageOneList.panelWidth <= stageOneList.paneWidth + 1
@@ -2566,13 +2569,12 @@ async function run() {
     assert(apiState.saveCount === 0, 'direct divider numeric edits must remain unpublished');
 
     // E2E-04: visibility toggle must update the preview without publishing.
-    await clickSelector(client, '#editor-block-editor-text .screen-order-v2-action');
-    await waitForBrowser(client, `!!document.querySelector('.screen-order-v2-menu [role="switch"]')`,
-      'text visibility control opens inside the action menu');
-    await clickSelector(client, '.screen-order-v2-menu [role="switch"]');
+    const textEye = '#editor-block-editor-text .screen-order-v2-visibility-button';
+    await focusSelector(client, textEye);
+    await pressKeyboardKey(client, 'Space');
     await waitForBrowser(client, `document.querySelector('#editor-block-editor-text')?.classList.contains('is-hidden')`,
       'text visibility off');
-    await waitForBrowser(client, `(document.querySelector('#editor-block-editor-text .screen-order-v2-hidden-badge')?.textContent || '').trim() === '숨김'`, 'hidden row carries a readable state label');
+    await waitForBrowser(client, `document.querySelector('#editor-block-editor-text .screen-order-v2-visibility-button')?.getAttribute('aria-checked') === 'false' && !document.querySelector('#editor-block-editor-text .screen-order-v2-hidden-badge')`, 'direct eye switch announces hidden state without a redundant badge');
     await waitForBrowser(client, `!(document.querySelector('.phone-frame')?.innerText || '').includes('편집기 회귀 방지')`, 'hidden text removed from preview');
 
     // E2E-03: move the form above the text row through the real overflow menu.
@@ -2954,14 +2956,14 @@ async function run() {
       const tabs = await fetchJson(`http://127.0.0.1:${debugPort}/json/list`);
       draftTarget = tabs.find(item => item.type === 'page'
         && !targetsBeforePreview.has(item.id)
-        && item.url?.startsWith(`${origin}/?__pagero_preview=`)
+        && item.url?.startsWith(`${origin}/app?__pagero_preview=`)
         && item.webSocketDebuggerUrl);
       if (draftTarget) break;
       await wait(200);
     }
     assert(draftTarget, 'preview button must create a real separate Chrome tab with an opaque token');
     const draftAddress = new URL(draftTarget.url);
-    assert(draftAddress.pathname === '/' && draftAddress.searchParams.get('__pagero_preview')?.length === 36
+    assert(draftAddress.pathname === '/app' && draftAddress.searchParams.get('__pagero_preview')?.length === 36
       && draftAddress.searchParams.size === 1,
       'new tab address must contain only the opaque handshake token, not page data: ' + draftTarget.url);
 
@@ -2997,7 +2999,7 @@ async function run() {
     assert(draftTabMetrics.width === 390 && draftTabMetrics.containerWidth === 390
       && draftTabMetrics.heroImage && draftTabMetrics.ctaButtons >= 1
       && draftTabMetrics.ctaWithinFrame && !draftTabMetrics.editorChrome
-      && draftTabMetrics.pageRoute === '/' && draftTabMetrics.hasPreviewToken
+      && draftTabMetrics.pageRoute === '/app' && draftTabMetrics.hasPreviewToken
       && JSON.stringify(actualDraftIds) === JSON.stringify(f05Order.visibleIds),
       'actual new tab must render current draft images, ordered blocks and contained CTA at 390px: '
         + JSON.stringify({ draftTabMetrics, expectedOrder: f05Order.visibleIds }));
@@ -3334,7 +3336,7 @@ async function run() {
     assert(screenOrderShellStyle?.padding === '0px' && screenOrderShellStyle?.borderWidth === '0px'
       && screenOrderShellStyle?.borderRadius === '0px', `screen order must retain a flat shell at every desktop width: ${JSON.stringify(screenOrderShellStyle)}`);
     assert(screenOrderShellStyle?.background === 'rgba(0, 0, 0, 0)', `screen order shell must not introduce another filled card: ${JSON.stringify(screenOrderShellStyle)}`);
-    assert(screenOrderShellStyle?.rowRadius === (wideDesktop ? '9px' : '0px') && screenOrderShellStyle?.rowBorder === (wideDesktop ? '1px' : '0px'), `redesigned selection rows must retain their distinct shape at narrow widths: ${JSON.stringify(screenOrderShellStyle)}`);
+    assert(screenOrderShellStyle?.rowRadius === (wideDesktop ? '8px' : '0px') && screenOrderShellStyle?.rowBorder === (wideDesktop ? '1px' : '0px'), `redesigned selection rows must retain their distinct shape at narrow widths: ${JSON.stringify(screenOrderShellStyle)}`);
     assert(screenOrderShellStyle?.addBackground === 'rgb(17, 122, 102)', `full-width block addition must retain the approved green primary surface: ${JSON.stringify(screenOrderShellStyle)}`);
 
       if (desktopViewport.width === 900 || desktopViewport.width === 1024) {

@@ -812,17 +812,7 @@ html body #root .builder-shell.edit-mode-shell
   line-height: 1.4;
   font-weight: 500;
 }
-.screen-order-v2-title-wrap .screen-order-v2-hidden-badge {
-  flex: 0 0 auto;
-  padding: 1px 4px;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 10px;
-  line-height: 1.4;
-  font-weight: 600;
-}
+
 .screen-order-v2-type-icon { position: relative; overflow: hidden; }
 .screen-order-v2-type-icon .screen-order-v2-thumbnail {
   position: absolute;
@@ -1001,8 +991,8 @@ html body #root .builder-shell.canvas-editor-shell .edit-layout .screen-order-v2
   display: none !important;
 }
 html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .screen-order-v2-head {
-  grid-template-columns: 18px minmax(0,1fr) 31px !important;
-  gap: 9px !important;
+  grid-template-columns: 18px minmax(0,1fr) 36px 32px !important;
+  gap: 5px !important;
   min-height: 55px !important; padding: 6px 10px 6px 5px !important;
 }
 html body #root .builder-shell.canvas-editor-shell .editor-composition-panel .screen-order-v2-drag {
@@ -1060,3 +1050,24 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout 
   font-size: 14px !important;
   line-height: 1.4 !important;
 }
+
+/* A direct eye switch has its own column, not a compressed status tag. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout .editor-composition-panel .screen-order-v2-item .screen-order-v2-visibility-button {
+  width: 36px !important; min-width: 36px !important; height: 40px !important; min-height: 40px !important;
+  border-radius: 7px !important; background: transparent !important; color: #42665b !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout .editor-composition-panel .screen-order-v2-item .screen-order-v2-visibility { width: 36px !important; min-width: 36px !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout .editor-composition-panel .screen-order-v2-item .screen-order-v2-visibility-button.is-hidden {
+  color: #53616f !important; background: #e5e9ed !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout .editor-composition-panel .screen-order-v2-item .screen-order-v2-visibility-button:hover {
+  background: #dfece6 !important; color: #0b6554 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout .editor-composition-panel .screen-order-v2-item .screen-order-v2-action { color: #53616f !important; }
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-editor-density='compact'] .editor-composition-panel .screen-order-v2-item .screen-order-v2-head {
+  grid-template-columns: 24px minmax(0,1fr) 44px 44px !important; gap: 3px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-editor-density='compact'] .editor-composition-panel .screen-order-v2-item :is(.screen-order-v2-visibility,.screen-order-v2-visibility-button,.screen-order-v2-actions,.screen-order-v2-action) {
+  width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important;
+}
+.editor-selected-block-tools { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }

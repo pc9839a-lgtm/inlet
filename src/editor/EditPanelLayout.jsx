@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Settings2, Layers3, ArrowLeft, X } from 'lucide-react';
 import { BlockNavigatorSearch } from './editPanelParts/BlockNavigatorSearch.jsx';
 import './EditPanelLayout.css';
@@ -79,6 +80,10 @@ export function EditPanelLayout({
     return width < 900 ? 'compact' : width < 1280 ? 'laptop' : 'wide';
   });
   const persistentNavigator = editorDensity === 'wide';
+  const [headerTools, setHeaderTools] = React.useState(null);
+  React.useLayoutEffect(() => {
+    setHeaderTools(persistentNavigator ? document.getElementById('editor-header-task-tools') : null);
+  }, [persistentNavigator]);
   // Reflow the same active task on resize. A keyboard or browser zoom
   // must never close a live editor or unmount its portaled dialog.
   React.useEffect(() => {
@@ -368,6 +373,7 @@ export function EditPanelLayout({
         identity={{ customLabel: fixedSelected.title }}
         renderBlockEditor={fixedSelected.renderEditor}
         navigation={inspectorNavigation}
+        toolbarTarget={headerTools}
       />
     );
   };
@@ -459,14 +465,17 @@ export function EditPanelLayout({
         </footer>
       </aside>
       <aside className="editor-properties-panel" hidden={!inspectorOpen} aria-label="선택한 항목 편집">
-        <header className="editor-properties-heading">
+        {(() => {
+          const controls = <header className="editor-properties-heading">
           <button type="button" className="editor-workbench-close-inspector"
             aria-label="블록 목록으로 돌아가기"
             onClick={returnToBlocks}>
             <ArrowLeft size={18} aria-hidden="true" /> 목록
           </button>
           <button type="button" className="editor-task-close" aria-label="편집 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>
-        </header>
+        </header>;
+          return headerTools && inspectorOpen ? createPortal(controls, headerTools) : controls;
+        })()}
         <div className="editor-properties-content" role="region" aria-label="선택 항목 편집" tabIndex={0}>
           {inspectorOpen && showPageOptions && (
             <section className="editor-inspector-panel editor-inline-settings editor-page-inline-settings">
@@ -502,7 +511,7 @@ export function EditPanelLayout({
           {!showPageOptions && inspectorOpen && !showStartEditing && !fixedSelected && (
             <section className="editor-inspector-panel editor-inline-settings">
               <div id="editor-selection-panel" className="edit-section-panel" data-editor-section="order">
-                <ScreenOrderList {...screenOrderListProps} inspectorNavigation={inspectorNavigation} />
+                <ScreenOrderList {...screenOrderListProps} inspectorNavigation={inspectorNavigation} toolbarTarget={headerTools} />
               </div>
             </section>
           )}

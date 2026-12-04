@@ -1,4 +1,5 @@
 import React from 'react';
+import { ScreenOrderRowVisibility } from './ScreenOrderRowVisibility.jsx';
 import { ScreenOrderRowActions } from './ScreenOrderRowActions.jsx';
 import { ScreenOrderRowIdentity } from './ScreenOrderRowIdentity.jsx';
 import { createScreenOrderRowInteraction } from './screenOrderRowInteraction.js';
@@ -46,6 +47,7 @@ export function ScreenOrderRow({
           onSelectRowByKey={selectRowByKey}
         />
 
+        <ScreenOrderRowVisibility visible={!hidden} onToggleVisible={onToggleVisible} />
         <ScreenOrderRowActions
           block={block}
           meta={meta}

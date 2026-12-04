@@ -14,7 +14,8 @@ export function draftPreviewChannelName(token) {
 }
 
 export function draftPreviewTabUrl(token, origin) {
-  const url = new URL('/', origin);
+  // Production '/' serves a frozen marketing page, not the SPA bootstrap.
+  const url = new URL('/app', origin);
   url.searchParams.set(DRAFT_PREVIEW_PARAM, token);
   return url.toString();
 }

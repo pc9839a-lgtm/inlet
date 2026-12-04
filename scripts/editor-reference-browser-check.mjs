@@ -24,6 +24,8 @@ export async function checkReferenceEditor({
     + ' list:rc(list), inspector:rc(inspector), work:rc(work), preview:rc(preview),'
     + ' frame:rc(frame), contentWidth:frame?.querySelector(".landing-page")?.clientWidth,'
     + ' listShown:!!list?.getClientRects().length, inspectorShown:!!inspector?.getClientRects().length,'
+    + ' headerTools:!!document.querySelector(".editor-header-task-tools .editor-workbench-close-inspector")?.getClientRects().length,'
+    + ' inlineToolbar:!!document.querySelector(".editor-properties-panel .editor-properties-heading")?.getClientRects().length,'
     + ' listFont:parseFloat(getComputedStyle(row).fontSize),'
     + ' addHeight:rc(add)?.bottom-rc(add)?.top,'
     + ' previewCount:preview?.querySelectorAll(".phone-frame").length,'
@@ -58,6 +60,7 @@ export async function checkReferenceEditor({
     assert(m.overflow <= 3, 'editor must not overflow horizontally: ' + JSON.stringify({ width, m }));
     assert(m.listShown === (wide || !open) && m.inspectorShown === open,
       'wide list stays visible; laptop tasks replace one another: ' + JSON.stringify({ width, m }));
+    if (open) assert(m.headerTools === wide && m.inlineToolbar === !wide, 'wide controls occupy the existing top header; narrower controls remain reachable: ' + JSON.stringify(m));
     if (wide && open) assert(m.list.width >= 264 && m.inspector.width >= 350 && m.list.right <= m.inspector.left + 2 && m.inspector.right <= m.preview.left + 2,
       'wide independent list and settings precede the 390px preview: ' + JSON.stringify(m));
   };
@@ -88,7 +91,7 @@ export async function checkReferenceEditor({
     'document.querySelectorAll("#editor-block-settings-editor-hero").length === 1'),
     'selected block may only mount one existing editor');
   await capture(client, 'beginner-hero-content-1672');
-  await clickPointer(client, '.editor-properties-panel .editor-task-close');
+  await clickPointer(client, '.editor-header-task-tools .editor-task-close');
   await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.inspectorOpen === "false" && !!document.querySelector(".editor-composition-panel")?.getClientRects().length', 'close editor retains the navigator');
   await showList();
   await clickPointer(client, '#editor-block-editor-hero .screen-order-v2-head');

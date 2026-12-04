@@ -176,10 +176,10 @@ assert(screenOrderCss.includes('.screen-order-v2-list')
   && !editorWorkspaceCss.includes('.screen-order-v2-card'),
   'block component must own flat divider rows rather than workspace-wide CSS');
 assert(screenOrderCss.includes('min-height: 55px !important;')
-  && screenOrderCss.includes('grid-template-columns: 18px minmax(0,1fr) 31px !important;'),
+  && screenOrderCss.includes('grid-template-columns: 18px minmax(0,1fr) 36px 32px !important;'),
   'new stacked block rows must use one readable 55px geometry');
 assert(screenOrderCss.includes('min-height: 55px !important;')
-  && screenOrderCss.includes('grid-template-columns: 18px minmax(0,1fr) 31px !important;')
+  && screenOrderCss.includes('grid-template-columns: 18px minmax(0,1fr) 36px 32px !important;')
   && screenOrderCss.includes('.screen-order-v2-action')
   && screenOrderCss.includes('.screen-order-v2-drag'),
   'new block rows must keep drag and accessible overflow actions');
