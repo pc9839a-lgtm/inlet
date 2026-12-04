@@ -1644,6 +1644,7 @@ async function run() {
       && editorNavigation.actions[1].includes('페이지 설정'),
       'global settings must be visible in the persistent navigator footer: ' + JSON.stringify(editorNavigation));
 
+    assert(await evaluate(client, `[...document.querySelectorAll('.workspace-editor-nav-inline [role="tab"]')].length >= 4 && [...document.querySelectorAll('.workspace-editor-nav-inline [role="tab"]')].every(tab => tab.getBoundingClientRect().width > 0)`), 'desktop edit, inbox, stats and settings must be directly visible in the header');
     // Inbox remains accessible through the top workspace menu,
     // and keyboard focus must recover after the workspace transition.
     await focusSelector(client, '#workspace-tab-inbox');
@@ -1661,7 +1662,7 @@ async function run() {
     await focusSelector(client, '#workspace-tab-edit');
     await clickSelector(client, '#workspace-tab-edit');
     await waitForBrowser(client, `document.querySelector('#workspace-tab-edit')?.getAttribute('aria-selected') === 'true'`, 'return to edit workspace');
-    assert(await evaluate(client, `document.activeElement === document.querySelector('.workspace-editor-nav > summary')`), 'returning to edit must restore focus to its visible workspace menu trigger');
+    assert(await evaluate(client, `document.activeElement === (document.querySelector('.workspace-editor-nav-inline #workspace-tab-edit') || document.querySelector('.workspace-editor-nav > summary'))`), 'returning to edit must restore focus to its visible workspace tab or narrow menu trigger');
 
     // Fixed regions are folded on entry to keep the beginner list short.
     // The user can open them explicitly; their existing eye/selection actions
