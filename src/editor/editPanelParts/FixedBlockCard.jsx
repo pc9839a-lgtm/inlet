@@ -30,13 +30,12 @@ export function FixedBlockCard({
             className="screen-order-v2-title-wrap fixed-composition-select"
             onClick={onToggleOpen}
             aria-pressed={selected}
-            aria-label={`${title} 설정 선택`}
+            aria-label={`${title}${visible ? '' : ' · 숨김'} 설정 선택`}
             title={title}
           >
             <span className="screen-order-v2-type-icon" aria-hidden="true">{Icon && <Icon size={16} />}</span>
             <span className="screen-order-v2-identity-copy">
               <strong title={title}>{title}</strong>
-              {!visible && <span className="screen-order-v2-hidden-badge">숨김</span>}
             </span>
           </button>
           <ScreenOrderRowVisibility visible={visible} onToggleVisible={onToggleVisible} />
