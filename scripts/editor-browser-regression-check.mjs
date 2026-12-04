@@ -895,7 +895,15 @@ async function assertEditorHeader(client, label) {
     const chromeStyles = chromeButtons.map(item => { const css = getComputedStyle(item); return { height: css.height, radius: css.borderTopLeftRadius, shadow: css.boxShadow }; });
     const activeTab = header.querySelector('.workspace-editor-nav-inline [aria-selected="true"]');
     const preview = header.querySelector('.panel-preview-button');
+    const publishLabel = publish.querySelector('.editor-command-label');
+    const publishIcon = publish.querySelector('svg');
     return { chromeStyles, publishBackground: getComputedStyle(publish).backgroundColor,
+      publishColor: getComputedStyle(publish).color,
+      publishFill: getComputedStyle(publish).webkitTextFillColor,
+      publishLabelColor: publishLabel && getComputedStyle(publishLabel).webkitTextFillColor,
+      publishIconColor: publishIcon && getComputedStyle(publishIcon).stroke,
+      navigationCentered: !activeTab || activeTab.closest('nav')?.parentElement === header,
+      activeIndicator: activeTab ? getComputedStyle(activeTab, '::after').backgroundColor : null,
       previewBackground: preview ? getComputedStyle(preview).backgroundColor : null,
       activeTabBackground: activeTab ? getComputedStyle(activeTab).backgroundColor : null,
       title: title.textContent, titleAttribute: title.title, titleWidth: titleBox.width,
@@ -922,7 +930,10 @@ async function assertEditorHeader(client, label) {
     label + ' must retain readable page identity, save state and primary actions: ' + JSON.stringify(metrics));
   assert(metrics.publishBackground === 'rgb(17, 122, 102)'
     && metrics.previewBackground === 'rgb(255, 255, 255)'
-    && (!metrics.activeTabBackground || metrics.activeTabBackground === 'rgb(232, 244, 239)')
+    && metrics.publishColor === 'rgb(255, 255, 255)' && metrics.publishFill === 'rgb(255, 255, 255)'
+    && metrics.publishLabelColor === 'rgb(255, 255, 255)' && metrics.publishIconColor === 'rgb(255, 255, 255)'
+    && metrics.navigationCentered
+    && (!metrics.activeIndicator || metrics.activeIndicator === 'rgb(17, 122, 102)')
     && metrics.chromeStyles.every(css => css.height === '40px' && css.radius === '7px' && css.shadow === 'none'),
     label + ' must use one green, flat, 40px header control system: ' + JSON.stringify(metrics));
   await clickPointer(client, '.panel-backup-action summary');
