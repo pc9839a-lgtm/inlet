@@ -891,7 +891,14 @@ async function assertEditorHeader(client, label) {
     const titleBox = title.getBoundingClientRect();
     const actionsBox = header.querySelector('.panel-actions').getBoundingClientRect();
     const controls = [...header.querySelectorAll('button, summary')].filter((item) => item.getClientRects().length);
-    return { title: title.textContent, titleAttribute: title.title, titleWidth: titleBox.width,
+    const chromeButtons = [...header.querySelectorAll('.workspace-editor-nav-inline .top-tabs > button,.panel-actions > button,.panel-backup-action > summary,.editor-header-task-tools button')].filter(item => item.getClientRects().length);
+    const chromeStyles = chromeButtons.map(item => { const css = getComputedStyle(item); return { height: css.height, radius: css.borderTopLeftRadius, shadow: css.boxShadow }; });
+    const activeTab = header.querySelector('.workspace-editor-nav-inline [aria-selected="true"]');
+    const preview = header.querySelector('.panel-preview-button');
+    return { chromeStyles, publishBackground: getComputedStyle(publish).backgroundColor,
+      previewBackground: preview ? getComputedStyle(preview).backgroundColor : null,
+      activeTabBackground: activeTab ? getComputedStyle(activeTab).backgroundColor : null,
+      title: title.textContent, titleAttribute: title.title, titleWidth: titleBox.width,
       statusBoxRemoved: !header.querySelector('.panel-save-status,.operations-save-status,.panel-status-track'),
       statusAnnouncement: announcement.textContent,
       announceHidden: announcement.getBoundingClientRect().width <= 1 && announcement.getBoundingClientRect().height <= 1,
@@ -913,6 +920,11 @@ async function assertEditorHeader(client, label) {
     && metrics.publishTitle.includes('편집본:')
     && metrics.controlsFit && !metrics.duplicateHeading && metrics.preview && metrics.publish && metrics.back,
     label + ' must retain readable page identity, save state and primary actions: ' + JSON.stringify(metrics));
+  assert(metrics.publishBackground === 'rgb(17, 122, 102)'
+    && metrics.previewBackground === 'rgb(255, 255, 255)'
+    && (!metrics.activeTabBackground || metrics.activeTabBackground === 'rgb(232, 244, 239)')
+    && metrics.chromeStyles.every(css => css.height === '40px' && css.radius === '7px' && css.shadow === 'none'),
+    label + ' must use one green, flat, 40px header control system: ' + JSON.stringify(metrics));
   await clickPointer(client, '.panel-backup-action summary');
   const menuFits = await evaluate(client, `(() => {
     const button = document.querySelector('.panel-backup-dropdown button');
