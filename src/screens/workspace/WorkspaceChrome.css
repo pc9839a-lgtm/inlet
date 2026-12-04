@@ -234,20 +234,3 @@ html body #root .canvas-editor-shell .workspace-editor-nav > .top-tabs { positio
 html body #root .canvas-editor-shell .workspace-editor-nav .top-tabs button { width: 100% !important; justify-content: flex-start; min-height: 38px !important; padding: 0 12px !important; font-weight: 500 !important; }
 @media (max-width: 899px) { html body #root .canvas-editor-shell .workspace-persistent-header { height: auto !important; } }
 
-/* Desktop work areas are one-click commands, not a dropdown. */
-html body #root .canvas-editor-shell .workspace-editor-nav-inline > .top-tabs {
-  position: static !important; display: flex !important; width: auto !important;
-  min-width: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
-  box-shadow: none !important; background: transparent !important; gap: 3px !important;
-}
-html body #root .canvas-editor-shell .workspace-editor-nav-inline .top-tabs button {
-  width: auto !important; min-width: 0 !important; min-height: 40px !important;
-  padding: 0 9px !important; white-space: nowrap; gap: 5px; font-size: 13px !important;
-}
-html body #root .canvas-editor-shell .workspace-editor-nav-inline .top-tabs button[aria-selected='true'] {
-  color: #0b6554 !important; background: #e8f4ef !important;
-}
-@media (min-width:1280px) {
-  html body #root .canvas-editor-shell .panel-page-name > h1 { max-width: clamp(90px, 12vw, 210px); }
-  html body #root .canvas-editor-shell .panel-page-name { gap: 14px; }
-}
