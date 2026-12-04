@@ -24,9 +24,11 @@ export default function FormEditor({ s, set, page, blockId, generateStandaloneFo
   });
 
   return (
-    <WidgetEditorFlow className="form-editor-flow editor-task-flow" data-editor-task="form">
-
-      <section className="editor-task-section form-title-task" aria-label="폼 제목과 설명">
+    <WidgetEditorFlow className="form-editor-flow editor-task-flow" data-editor-task="form"
+      tabScope={blockId ? `${page?.id || 'draft'}:${blockId}:form-tabs` : ''}
+      tabs={[
+        { id: 'content', label: '내용', content: <>
+<section className="editor-task-section form-title-task" aria-label="폼 제목과 설명">
         <FormBasicSection s={s} set={set} />
       </section>
       <section className="editor-task-section form-questions-task" aria-label="받을 질문">
@@ -60,19 +62,7 @@ export default function FormEditor({ s, set, page, blockId, generateStandaloneFo
           <FormPrivacySettings s={s} set={set} direct />
         </div>
       </InspectorDisclosure>
-      <InspectorDisclosure label="디자인" className="form-basic-detail form-design-detail" persistKey={blockId ? `${page?.id || 'draft'}:${blockId}:form-design` : ''}>
-<QuickDesignChoices
-        kind="form"
-        selected={s.style || 'card'}
-        choices={[{ value: 'card', label: '기본 카드' }, { value: 'soft', label: '부드럽게' }, { value: 'minimal', label: '미니멀' }]}
-        onSelect={(style) => set({
-          style, inputStyle: style === 'minimal' ? 'underline' : style === 'card' ? 'box' : 'round',
-          buttonStyle: style === 'soft' ? 'round' : 'solid',
-          spacing: style === 'minimal' ? 'compact' : 'normal',
-        })}
-      />
-        <FormDesignSection s={s} set={set} direct />
-      </InspectorDisclosure>
+      
       <InspectorDisclosure label="중복 접수와 외부 연동" className="form-behavior-detail" persistKey={blockId ? `${page?.id || 'draft'}:${blockId}:form-behavior` : ''}>
         <div className="form-editor-settings">
           <FormSubmissionSection s={s} set={set} direct />
@@ -87,6 +77,22 @@ export default function FormEditor({ s, set, page, blockId, generateStandaloneFo
         />
       </InspectorDisclosure>
       </section>
-    </WidgetEditorFlow>
+        </> },
+        { id: 'design', label: '디자인', content:
+          <section className="form-design-detail" aria-label="디자인 설정">
+<QuickDesignChoices
+        kind="form"
+        selected={s.style || 'card'}
+        choices={[{ value: 'card', label: '기본 카드' }, { value: 'soft', label: '부드럽게' }, { value: 'minimal', label: '미니멀' }]}
+        onSelect={(style) => set({
+          style, inputStyle: style === 'minimal' ? 'underline' : style === 'card' ? 'box' : 'round',
+          buttonStyle: style === 'soft' ? 'round' : 'solid',
+          spacing: style === 'minimal' ? 'compact' : 'normal',
+        })}
+      />
+        <FormDesignSection s={s} set={set} direct />
+                </section> },
+      ]}
+    />
   );
 }

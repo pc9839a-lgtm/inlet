@@ -95,18 +95,23 @@ export default function WorkspaceEditorScreen({
       if (finished) return;
       const settings = document.getElementById(`editor-block-settings-${id}`);
       if (!settings) return;
+      const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+      if (contentTab?.getAttribute('aria-selected') === 'false') {
+        contentTab.click();
+        return;
+      }
       const selector = field === 'title'
         ? '.form-basic-grid .field-title input'
         : field === 'submit'
           ? '.form-submit-task .field-title input'
           : '.form-basic-grid .editor-field-v2 textarea';
       const input = settings.querySelector(selector);
-      if (!input || input.disabled) return;
+      if (!input?.getClientRects().length || input.disabled) return;
       cleanup();
       input.scrollIntoView({ block: 'nearest' });
       input.focus({ preventScroll: true });
     }
-    observer.observe(inspector, { childList: true, subtree: true });
+    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
     timeoutId = window.setTimeout(cleanup, 5000);
     requestAnimationFrame(tryFocus);
     pendingFormFocusRef.current = cleanup;
@@ -153,6 +158,11 @@ export default function WorkspaceEditorScreen({
       if (finished) return;
       const settings = document.getElementById(`editor-block-settings-${id}`);
       if (!settings) return;
+      const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+      if (contentTab?.getAttribute('aria-selected') === 'false') {
+        contentTab.click();
+        return;
+      }
       let button;
       if (galleryIndex !== undefined) {
         // ImageGalleryEditor rows retain the *raw* slot index, even with blanks.
@@ -170,12 +180,12 @@ export default function WorkspaceEditorScreen({
           '.image-input-upload-action:not([disabled]), .gallery-multi-upload button:not([disabled]), .image-input-library-action:not([disabled])'
         );
       }
-      if (!button) return;
+      if (!button?.getClientRects().length) return;
       cleanup();
       button.scrollIntoView({ block: 'nearest' });
       button.focus({ preventScroll: true });
     };
-    observer.observe(inspector, { childList: true, subtree: true });
+    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-expanded', 'hidden'] });
     timeoutId = window.setTimeout(cleanup, 5000);
     requestAnimationFrame(focusUpload);
   };
@@ -197,8 +207,8 @@ export default function WorkspaceEditorScreen({
     const button = gallery
       ? row?.querySelector('[data-editor-gallery-item-index] .image-input-upload-action:not([disabled])')
       : settings?.querySelector('.image-input-upload-action:not([disabled])');
-    if (!button) {
-      // A collapsed/lazy gallery row needs one safe click to reveal its
+    if (!button?.getClientRects().length) {
+      // A hidden content tab or collapsed/lazy gallery row needs one safe click to reveal its
       // existing ImageInput. A later explicit user click opens the file picker.
       selectPreviewBlockWithImage(id, { imageClick: true, galleryIndex });
       return false;
@@ -237,6 +247,11 @@ export default function WorkspaceEditorScreen({
       if (finished) return;
       const settings = document.getElementById(`editor-block-settings-${id}`);
       if (!settings) return;
+      const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+      if (contentTab?.getAttribute('aria-selected') === 'false') {
+        contentTab.click();
+        return;
+      }
       const row = settings.querySelectorAll('.links-editor-v3 .editor-list-v2-items > .editor-list-item-v2')[index];
       const trigger = row?.querySelector('.editor-list-item-v2-trigger');
       if (!trigger) return;
@@ -245,12 +260,12 @@ export default function WorkspaceEditorScreen({
         return;
       }
       const input = settings.querySelector(`input[data-link-item-label-index="${index}"]`);
-      if (!input) return;
+      if (!input?.getClientRects().length) return;
       cleanup();
       input.scrollIntoView({ block: 'nearest' });
       input.focus({ preventScroll: true });
     };
-    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
+    observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'aria-selected', 'hidden'] });
     timeoutId = window.setTimeout(cleanup, 5000);
     requestAnimationFrame(focusLink);
     pendingLinkFocusRef.current = cleanup;
@@ -343,7 +358,13 @@ export default function WorkspaceEditorScreen({
         if (!inspector.getClientRects().length) return;
         const settings = document.getElementById(`editor-block-settings-${id}`);
         if (!settings?.getClientRects().length) return;
-        const field = [...settings.querySelectorAll(
+        const contentTab = settings.querySelector('[data-editor-tab-id="content"]');
+        if (contentTab?.getAttribute('aria-selected') === 'false') {
+          contentTab.click();
+          return;
+        }
+        const content = settings.querySelector('[role="tabpanel"]:not([hidden])') || settings;
+        const field = [...content.querySelectorAll(
           'textarea:not([disabled]), input:not([disabled]):not([type="checkbox"]), button:not([disabled])'
         )].find((node) => node.getClientRects().length && !node.closest('[hidden]'));
         if (!field) return;
@@ -357,7 +378,7 @@ export default function WorkspaceEditorScreen({
         focusField();
         if (!finished && remainingFrames-- > 0) requestAnimationFrame(checkNextFrame);
       };
-      observer.observe(inspector, { childList: true, subtree: true });
+      observer.observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
       timeoutId = window.setTimeout(cleanup, 5000);
       pendingCanvasFocusRef.current = cleanup;
       requestAnimationFrame(checkNextFrame);

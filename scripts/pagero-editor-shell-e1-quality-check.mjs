@@ -247,14 +247,14 @@ assert(layout.includes('<AddBlockDock {...addBlockDockProps} compact onAdded=') 
 assert(layout.includes('<PageThemeStylePanel {...stylePanelProps} />'), 'page theme controls must remain available from page options');
 assert(!layout.includes('editor-structure-pane') && !layout.includes('className="editor-inspector-pane"'), 'three-pane editor DOM must not return');
 
-assert(css.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
+assert(css.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
   && layout.includes('data-inspector-open={inspectorOpen')
   && layout.includes('const returnToBlocks = (event) =>')
   && layout.includes("const [task, setTask] = React.useState('page');")
-  && layout.includes("hidden={task !== 'blocks'}")
+  && layout.includes("hidden={!persistentNavigator && task !== 'blocks'}")
   && layout.includes("hidden={!inspectorOpen}")
   && editPanelLayoutCss.includes(":is(.editor-composition-panel,.editor-properties-panel)[hidden]"),
-  'beginner editor must show one optional right task, then swap list/edit while keeping one real preview');
+  'wide editor keeps its list; narrow widths switch tasks while preserving one real preview');
 // UX-008/018/019/032: the existing owner styles consume one editor-only
 // typography/rhythm scale, not a late stylesheet of !important overrides.
 const typographyTokens = [
@@ -349,8 +349,10 @@ assert(heroImageSection.includes('InspectorDisclosure label="이미지 배치·�
 assert(!css.includes('grid-template-columns: 280px minmax(520px, 1fr) 360px !important'), 'three-column production repair must stay removed');
 assert(!css.includes('editor-inspector-pane')
   && css.includes('--editor-workspace-width: clamp(402px, 33vw, 468px);')
-  && css.includes('--editor-settings-width: var(--editor-workspace-width);'),
-  'editor workspace must use one shared task column without an abandoned inspector');
+  && css.includes('--editor-settings-width: var(--editor-workspace-width);')
+  && editPanelLayoutCss.includes('grid-template-columns: var(--editor-list-width) minmax(0, 1fr);')
+  && layout.includes("const persistentNavigator = editorDensity === 'wide';"),
+  'editor workspace must retain the laptop task column and wide independent navigator');
 assert(!css.includes('screen-order-v2-settings'), 'workspace geometry must not own inline block editor presentation');
 assert(!css.includes('.fixed-block-card') && !css.includes('.edit-animation-card') && !css.includes('.fixed-block-editor') && !css.includes('.edit-animation-settings'), 'workspace geometry must not own fixed or animation cards');
 assert(!css.includes('.block-editor-v2-header') && !css.includes('.editor-field-v2') && !css.includes('.editor-section-v2-trigger') && !css.includes('.editor-segmented-v2') && !css.includes('.image-mode-toolbar'), 'workspace geometry must not own block editor internals');
@@ -407,12 +409,12 @@ assert(!headerSource.includes('panel-save-status operations-save-status')
 
 assert(leftPanel.includes("import './WorkspaceChrome.css';") && chromeCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important') && chromeCss.includes('min-height: 46px !important') && chromeCss.includes('height: 36px !important'), 'WorkspaceChrome.css must own compact four-column workspace navigation');
 assert(chromeCss.includes('background: #f1f3f6 !important') && chromeCss.includes('color: var(--product-text) !important'), 'active workspace tab must use the compact light selected state from WorkspaceChrome.css');
-assert(css.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;')
+assert(css.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;')
   && editPanelLayoutCss.includes('.editor-properties-panel')
-  && layout.includes('data-inspector-side="right"')
+  && layout.includes('data-inspector-side="left"')
   && editPanelLayoutCss.includes('.editor-properties-content')
   && css.includes('overflow: hidden !important;'),
-  'the editor must show either list or editing on right and a full mobile preview on left');
+  'the editor must keep settings on the left and one full mobile preview on the right');
 assert(layout.includes("const showPageOptions = section === 'design' || section === 'page';")
   && layout.includes('{inspectorOpen && showPageOptions && (')
   && layout.includes('<PageThemeStylePanel {...stylePanelProps} />'),
@@ -479,11 +481,12 @@ assert(disclosure.includes('<details') && disclosure.includes('<summary onClick=
   && disclosure.includes('inspector-disclosure-body')
   && !settingsHeader.includes('inspector-primary-heading')
   && !settingsHeader.includes('InspectorNavigation')
-  && [heroEditor, textEditor, imageEditor, formEditor, advanced].every(source => source.includes('<InspectorDisclosure'))
+  && [heroEditor, textEditor, imageEditor, formEditor].every(source => source.includes("id: 'content', label: '내용'") && source.includes("id: 'design', label: '디자인'"))
+  && advanced.includes('<InspectorDisclosure') && formEditor.includes('<InspectorDisclosure')
   && formEditor.includes('label="제출 안내와 개인정보"')
   && formEditor.includes('label="중복 접수와 외부 연동"')
   && editPanelLayoutCss.includes('.screen-order-v2-settings .inspector-disclosure'),
-  'inline editing must preserve original widget disclosures without duplicate top headings');
+  'inline editing must keep true content/design panels and original advanced disclosures without duplicate headings');
 assert(workflowCss.includes('.editor-page-more > summary')
   && workflowCss.includes('.editor-page-more-actions > .editor-page-settings-button')
   && layout.includes('screenOrderListProps.normalBlocks.length + fixedDescriptors.length >= 8')
@@ -515,9 +518,9 @@ assert(previewSelectionPane.includes('aria-controls="editor-composition-panel"')
   && layout.includes("setTask(current => current === 'blocks' ? 'page' : 'blocks')")
   && layout.includes("onKeyDown={closeListOnEscape}")
   && layout.includes("if (event.key !== 'Escape' || event.defaultPrevented) return;")
-  && layout.includes("if (!event.currentTarget.contains(event.target)) return;")
+  && layout.includes("if (!event.currentTarget.contains(event.target) || persistentNavigator) return;")
   && layout.includes("closeTask();"),
-  'optional navigator must close via an explicit toggle or Escape without consuming portal or IME events');
+  'laptop navigator closes via explicit toggle or Escape, wide navigator remains visible and portal/IME events stay isolated');
 assert(layout.includes("new ResizeObserver(measure)")
   && layout.includes("window.visualViewport?.width || Infinity")
   && !layout.includes('navigatorOpen'),
@@ -588,7 +591,7 @@ console.log(JSON.stringify({
   ok: true,
   checks: 23,
   scope: 'pagero-editor-canvas-and-inspector',
-  shell: ['left-live-390px-preview', 'optional-right-list-or-selected-task'],
+  shell: ['left-widget-navigator', 'selected-settings', 'right-live-390px-preview'],
   separateStyleTab: false,
   legacyStyleRouteNormalized: true,
 }, null, 2));

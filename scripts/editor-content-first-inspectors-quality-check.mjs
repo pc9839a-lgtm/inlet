@@ -34,26 +34,27 @@ assert(quickDesign.includes('모양 ${index + 1}')
   && links.indexOf('<QuickDesignChoices') > links.indexOf('label="제목"'),
   'content editing must lead and the one design disclosure stays collapsed and its choices remain keyboard accessible');
 assert(text.indexOf('label="제목"') < text.indexOf('label="본문"')
-  && text.indexOf('label="본문"') < text.indexOf('label="디자인"'),
+  && text.indexOf('label="본문"') < text.indexOf("id: 'design', label: '디자인'"),
   'title and body precede design');
 assert(text.includes('<WidgetSpacingControls s={s} set={set} />')
-  && text.indexOf('<WidgetSpacingControls') < text.indexOf('</InspectorDisclosure>'),
-  'text spacing lives in one optional design disclosure');
+  && text.indexOf('<WidgetSpacingControls') > text.indexOf("id: 'design', label: '디자인'"),
+  'text spacing lives in the design tab');
 assert(!text.includes('defaultOpen'), 'text visual design must not monopolize first view');
-assert(image.indexOf('<ImageBasicSection') < image.indexOf('label="사진 꾸미기"')
-  && image.indexOf('<ImageCaptionSection') < image.indexOf('label="사진 꾸미기"'),
-  'image replacement and caption precede appearance');
-assert(image.indexOf('<ImageDisplayControls') > image.indexOf('label="사진 꾸미기"')
-  && image.indexOf('<WidgetSpacingControls') < image.indexOf('</InspectorDisclosure>'),
-  'image crop, fit and spacing remain functional but initially collapsed');
-assert(form.indexOf('<FormFieldsSection') < form.indexOf('label="디자인"')
-  && form.indexOf('<Field label="버튼 문구"') < form.indexOf('label="디자인"'),
+assert(image.indexOf('<ImageBasicSection') < image.indexOf("id: 'design', label: '디자인'")
+  && image.indexOf('<ImageCaptionSection') < image.indexOf("id: 'design', label: '디자인'")
+  && image.includes("id: 'content', label: '내용'"),
+  'image replacement and caption belong to the initial content tab');
+assert(image.indexOf('<ImageDisplayControls') > image.indexOf("id: 'design', label: '디자인'")
+  && image.indexOf('<WidgetSpacingControls') > image.indexOf('<ImageDisplayControls'),
+  'image crop, fit and spacing remain available in the design tab');
+assert(form.indexOf('<FormFieldsSection') < form.indexOf("id: 'design', label: '디자인'")
+  && form.indexOf('<Field label="버튼 문구"') < form.indexOf("id: 'design', label: '디자인'"),
   'form title, questions and submit text are primary');
 const outcomeStart = form.indexOf('label="제출 안내와 개인정보"');
-const designStart = form.indexOf('label="디자인"');
+const designStart = form.indexOf("id: 'design', label: '디자인'");
 const advancedStart = form.indexOf('label="중복 접수와 외부 연동"');
 assert(outcomeStart > form.indexOf('<Field label="버튼 문구"')
-  && outcomeStart < designStart && designStart < advancedStart
+  && outcomeStart < advancedStart && advancedStart < designStart
   && form.indexOf('<FormSuccessSettings s={s} set={set} direct />', outcomeStart) < designStart
   && form.indexOf('<FormPrivacySettings s={s} set={set} direct />', outcomeStart) < designStart
   && form.indexOf('<FormSubmissionSection s={s} set={set} direct />', advancedStart) > advancedStart,
@@ -81,15 +82,15 @@ assert(!inspector.includes('editor-inspector-jump')
   && inspector.includes('{renderBlockEditor(block)}')
   && form.includes('className="editor-task-section form-questions-task"')
   && form.includes('className="editor-task-section form-submit-task"')
-  && browser.includes('text and body must appear before one collapsed design section'),
-  'content-first workbench must not include fake content/design tabs that merely scroll to another accordion');
+  && browser.includes('text and body must appear on the selected content tab'),
+  'content-first workbench uses genuine panels rather than fake scroll-to-section tabs');
 assert(disclosure.includes('expandedByBlock = new Map()')
   && disclosure.includes('expandedByBlock.has(persistKey)')
   && disclosure.includes('rememberExpanded(persistKey, next)')
   && disclosure.includes('event.preventDefault()')
   && disclosure.includes('<summary onClick={onActivate}>')
-  && text.includes('persistKey={blockId ?')
-  && image.includes('persistKey={(blockId || block?.id) ?')
+  && text.includes('tabScope={blockId ?')
+  && image.includes('tabScope={blockId || block?.id ?')
   && form.includes('form-behavior'),
   'native disclosure must preserve only per-page/per-block UI expansion across lazy editor remounts');
 assert(browser.includes('beginner-text-content-before-design-1672')
@@ -136,8 +137,9 @@ const sharedFlow = read('src/editor/ui/WidgetEditorFlow.jsx');
 assert(sharedFlow.includes('sections.filter(section => section.primary)')
   && sharedFlow.includes('sections.filter(section => !section.primary)')
   && sharedFlow.includes('<InspectorDisclosure')
-  && !sharedFlow.includes('role="tablist"'),
-  'shared widget task must show primary controls and native optional disclosures');
+  && sharedFlow.includes('<EditorTabs key={tabScope}')
+  && sharedFlow.includes('keepMounted persistKey={tabScope}'),
+  'shared widget task supports native optional disclosures and opt-in mounted tabs');
 for (const [name, primaryIds] of [["Cards",["content","items"]],["Faq",["content","items"]],["Download",["items"]],["Map",["content"]],["Schedule",["content"]],["Reservation",["content","schedule"]],["Footer",["business"]],["Activity",["content"]],["Timer",["basic"]],["Search",["content"]],["YouTube",["video"]]]) {
   const source = read('src/editor/blockEditors/' + name + 'Editor.jsx');
   assert(source.includes('<WidgetEditorFlow') && !source.includes('<EditorTabs')
@@ -154,3 +156,25 @@ for (const component of registered) {
 }
 assert(links.includes('defaultOpenFirst={items.length === 1}') && !links.includes('detailPlacement="panel"'),
   'one button opens directly and multiple buttons edit in their own rows');
+
+const editorTabs = read('src/editor/ui/EditorTabs.jsx');
+const imageBrowser = read('scripts/editor-image-library-browser-check.mjs');
+assert(editorTabs.includes('role="tablist"') && editorTabs.includes('role="tabpanel"')
+  && editorTabs.includes('hidden={tab.id !== activeTab.id}') && editorTabs.includes('keepMounted ? visibleTabs : [activeTab]')
+  && editorTabs.includes("'ArrowLeft', 'ArrowRight', 'Home', 'End'")
+  && imageBrowser.includes('[data-editor-tab-id=design]') && imageBrowser.includes('[data-editor-tab-id=content]'),
+  'image editor must switch real accessible panels while retaining mounted upload and design controls');
+
+for (const [name,source] of [['hero',hero],['text',text],['image',image],['links',links],['form',form]]) {
+  assert(source.includes("id: 'content', label: '내용'") && source.includes("id: 'design', label: '디자인'") && source.includes('tabScope='), name + ' must share the real two-tab surface and keep its identity');
+}
+
+assert(sharedFlow.includes("new Set(['style', 'design'])")
+  && sharedFlow.includes('design = optional.filter(section => appearanceIds.has(section.id))')
+  && sharedFlow.includes('renderOptions(extra)')
+  && sharedFlow.includes('keepMounted persistKey={key}'),
+  'structured widget design sections use real mounted tabs; functional extra settings remain in content');
+for (const name of ['Cards','Faq','Download','Map','Schedule','Reservation','Footer','Activity','Timer','Search']) {
+  const source = read('src/editor/blockEditors/' + name + 'Editor.jsx');
+  assert(/id: '(style|design)'/.test(source) && source.includes('sections={['), name + ' must use the shared design tab without removing its original sections');
+}

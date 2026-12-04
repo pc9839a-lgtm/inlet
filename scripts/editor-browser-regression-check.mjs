@@ -941,7 +941,7 @@ async function collectDesktopMetrics(client) {
     const header = document.querySelector('.panel-header');
     const workPanel = document.querySelector('.work-panel');
     const topTabs = document.querySelector('.top-tabs');
-    const pageSettings = document.querySelector('.editor-page-more > summary');
+    const pageSettings = document.querySelector('.edit-layout[data-persistent-navigator=true] .editor-page-settings-button') || document.querySelector('.editor-page-more > summary');
     const cockpit = document.querySelector('.conversion-cockpit');
     return {
       path: location.pathname,
@@ -963,6 +963,7 @@ async function collectDesktopMetrics(client) {
       separateDesktop: document.querySelector('.edit-layout')?.dataset.editorExperience === 'separate-settings' && innerWidth >= 1280,
       inspectorOpen: document.querySelector('.edit-layout')?.dataset.inspectorOpen === 'true',
       pageOnly: document.querySelector('.edit-layout')?.dataset.pageOnly === 'true',
+      persistentNavigator: document.querySelector('.edit-layout')?.dataset.persistentNavigator === 'true',
       inspectorKind: document.querySelector('.edit-layout')?.dataset.inspectorKind,
       selectedEditorType: document.querySelector('.edit-layout')?.dataset.selectedBlockType,
       previewDirectChildren: preview?.children?.length || 0,
@@ -1001,6 +1002,7 @@ async function collectNarrowDesktopMetrics(client) {
       inspector: rect(document.querySelector('.editor-properties-panel')),
       inspectorOpen: document.querySelector('.edit-layout')?.dataset.inspectorOpen === 'true',
       pageOnly: document.querySelector('.edit-layout')?.dataset.pageOnly === 'true',
+      persistentNavigator: document.querySelector('.edit-layout')?.dataset.persistentNavigator === 'true',
       frameContentWidth: document.querySelector('.preview-workspace .phone-frame .landing-page')?.clientWidth || 0,
       compactView: document.querySelector('.edit-layout')?.dataset.compactView,
       minIdentityWidth: Math.min(...[...document.querySelectorAll('.editor-composition-panel .screen-order-v2-identity-copy')].map(el => el.getBoundingClientRect().width)),
@@ -1009,7 +1011,7 @@ async function collectNarrowDesktopMetrics(client) {
       frame: rect(document.querySelector('.preview-workspace .phone-frame')),
       preview: rect(document.querySelector('.preview-workspace')),
       topTabs: rect(document.querySelector('.top-tabs')),
-      pageSettings: rect(document.querySelector('.editor-page-more > summary')),
+      pageSettings: rect(document.querySelector('.edit-layout[data-persistent-navigator=true] .editor-page-settings-button') || document.querySelector('.editor-page-more > summary')),
       cockpit: rect(document.querySelector('.conversion-cockpit')),
       shellGridColumns: getComputedStyle(document.querySelector('.builder-shell')).gridTemplateColumns,
       mobile: document.querySelector('.builder-shell')?.classList.contains('mobile-operations-shell') || false,
@@ -1077,29 +1079,30 @@ function assertDesktop(metrics) {
   assertInsideViewport(metrics.pageSettings, metrics.innerWidth, 'desktop page settings entry');
   if (metrics.inspectorOpen) assertInsideViewport(metrics.inspector, metrics.innerWidth, 'desktop left block settings panel');
   assert(!metrics.cockpit, 'desktop preview must not expose the removed conversion cockpit');
-  assert(metrics.preview?.right <= metrics.workPanel?.left + 3, `desktop editor and preview overlap: ${JSON.stringify({ left: metrics.left, preview: metrics.preview })}`);
+  assert(metrics.workPanel?.right <= metrics.preview?.left + 3, `desktop editor and preview overlap: ${JSON.stringify({ left: metrics.left, preview: metrics.preview })}`);
   assert(String(metrics.shellGridColumns || '').trim().split(/\s+/).length === 2,
     `desktop shell must always have one working pane and one preview: ${metrics.shellGridColumns}`);
   assertReferenceTracks(metrics, metrics.innerWidth);
-  assert(metrics.preview.right <= metrics.workPanel.left + 3
-    && metrics.frame.right <= metrics.workPanel.left - 8
-    && (!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8),
-    `390px page → single right task must never overlap: ${JSON.stringify(metrics)}`);
+  assert(metrics.workPanel.right <= metrics.preview.left + 3
+    && metrics.frame.left >= metrics.workPanel.right + 2
+    && (!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 2),
+    `390px page and left task panels must never overlap: ${JSON.stringify(metrics)}`);
   assert(metrics.previewDirectChildren === 1 && metrics.previewFrameCount === 1,
     `preview must contain just one phone and no promotional sidecar: ${JSON.stringify({ children: metrics.previewDirectChildren, frames: metrics.previewFrameCount })}`);
   assert(metrics.frame?.width >= 390 && metrics.frame?.width <= 406 && Math.abs(metrics.frameContentWidth - 390) <= 1,
     `mobile preview content must be 390px: ${JSON.stringify({ frame: metrics.frame, content: metrics.frameContentWidth })}`);
-  assert(metrics.frame.right <= metrics.workPanel.left - 8
+  assert(metrics.frame.left >= metrics.workPanel.right + 2
     && metrics.frame.right <= metrics.preview.right + 3
-    && (!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8),
-    `single real page must remain to the left of the independent editor: ${JSON.stringify({ frame: metrics.frame, inspector: metrics.inspector, preview: metrics.preview })}`);
+    && (!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 2),
+    `single real page must remain to the right of the independent editor: ${JSON.stringify({ frame: metrics.frame, inspector: metrics.inspector, preview: metrics.preview })}`);
   assert(metrics.heroTitleVisible, 'saved hero title is not visible in desktop preview');
 }
 
 function assertReferenceTracks(metrics, width) {
-  const expected = width >= 1500 && metrics.inspectorOpen
-    && metrics.inspectorKind === 'block' && metrics.selectedEditorType === 'code'
-    ? 580 : Math.min(468, Math.max(402, 0.33 * width));
+  const wide = metrics.persistentNavigator;
+  const expectedList = Math.min(344, Math.max(264, 0.23 * width));
+  const expectedSettings = Math.min(448, Math.max(352, 0.28 * width));
+  const expected = wide ? expectedList + (metrics.inspectorOpen ? expectedSettings : 0) : Math.min(468, Math.max(402, 0.33 * width));
   const taskWidth = metrics.workPanel?.width || 0;
   if (metrics.pageOnly) {
     assert(taskWidth <= 2 && (metrics.composition?.width || 0) <= 1 && (metrics.inspector?.width || 0) <= 1, 'page-only entry must hide both task panels');
@@ -1109,10 +1112,13 @@ function assertReferenceTracks(metrics, width) {
     `beginner task pane must be readable at ${width}px: ${JSON.stringify({taskWidth,expected})}`);
   const listWidth = metrics.composition?.width || 0;
   const settingsWidth = metrics.inspector?.width || 0;
-  assert(metrics.inspectorOpen
-      ? Math.abs(settingsWidth - taskWidth) <= 3 && listWidth < 1
-      : Math.abs(listWidth - taskWidth) <= 3 && settingsWidth < 1,
-    `only ONE right task must be visible at ${width}px: ${JSON.stringify({listWidth,settingsWidth})}`);
+  if (wide) {
+    assert(Math.abs(listWidth - expectedList) <= 3 && (metrics.inspectorOpen ? Math.abs(settingsWidth - expectedSettings) <= 3 && metrics.composition.right <= metrics.inspector.left + 2 : settingsWidth < 1),
+      `persistent widget list and selected settings must fit at ${width}px: ${JSON.stringify({listWidth,settingsWidth})}`);
+  } else {
+    assert(metrics.inspectorOpen ? Math.abs(settingsWidth - taskWidth) <= 3 && listWidth < 1 : Math.abs(listWidth - taskWidth) <= 3 && settingsWidth < 1,
+      `only one laptop task must be visible at ${width}px: ${JSON.stringify({listWidth,settingsWidth})}`);
+  }
 }
 
 function assertNarrowDesktop(metrics, width) {
@@ -1142,8 +1148,8 @@ function assertNarrowDesktop(metrics, width) {
       `zoomed desktop must offer its real-page-first view without squashing the preview: ${JSON.stringify({compactView:metrics.compactView,preview:metrics.preview})}`);
   } else {
     assertReferenceTracks(metrics, width);
-    assert(!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8,
-      `narrow desktop selected editor must appear right of the 390px page at ${width}px`);
+    assert(!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 2,
+      `narrow desktop selected editor must appear left of the 390px page at ${width}px`);
   }
   assert(Math.abs(metrics.frameContentWidth - 390) <= 1,
     `narrow desktop real page must retain 390px default: ${metrics.frameContentWidth}`);
@@ -1154,9 +1160,9 @@ function assertNarrowDesktop(metrics, width) {
       - (metrics.frame.left + metrics.frame.right) / 2) <= 6,
       `narrow desktop phone must be centered at ${width}px: ${JSON.stringify(metrics.frame)}`);
   } else {
-    assert((!metrics.inspectorOpen || metrics.frame.right <= metrics.inspector.left - 8)
-      && Math.abs(metrics.frame.left - ((width - metrics.workPanel.width - 394) / 2)) <= 7,
-      `laptop phone must stay to the left of the right settings at ${width}px: ${JSON.stringify(metrics.frame)}`);
+    assert((!metrics.inspectorOpen || metrics.frame.left >= metrics.inspector.right + 2)
+      && Math.abs(metrics.frame.left - (metrics.workPanel.width + (width - metrics.workPanel.width - 394) / 2)) <= 7,
+      `laptop phone must stay to the right of the left settings at ${width}px: ${JSON.stringify(metrics.frame)}`);
   }
 }
 
@@ -1297,11 +1303,11 @@ async function run() {
         && !shell.querySelector('.editor-properties-heading-copy')
         && !shell.querySelector('.style-panel')
         && document.querySelector('.edit-layout')?.dataset.inspectorOpen === 'false'
-        && document.querySelector('.edit-layout')?.dataset.pageOnly === 'true'
-        && !document.querySelector('.editor-composition-panel')?.getClientRects().length
+        && document.querySelector('.edit-layout')?.dataset.persistentNavigator === 'true'
+        && document.querySelector('.editor-composition-panel')?.getClientRects().length > 0
         && !shell.getClientRects().length
         && document.querySelector('.phone-frame .landing-page')?.clientWidth === 390;
-    })()`, 'beginner editor opens only one real 390px page with no visible task').catch(async (error) => {
+    })()`, 'wide editor opens the persistent widget list beside one real 390px page').catch(async (error) => {
       const actual = await evaluate(client, `(() => {
         const editor = document.querySelector('.editor-properties-panel');
         return {
@@ -1616,7 +1622,7 @@ async function run() {
     assert(apiState.saveCount === 0, 'D04 preview setup must never publish a page');
 
     await showBlockList(client);
-    await evaluate(client, "document.querySelector('.editor-page-more[open] > summary')?.click()");
+    await waitForBrowser(client, "document.querySelector('.editor-page-more')?.open === true", 'wide global settings are visible');
     const editorNavigation = await evaluate(client, `(() => {
       const menu = document.querySelector('.editor-page-more');
       const entry = menu?.querySelector('summary');
@@ -1631,12 +1637,12 @@ async function run() {
         actions: items.map(item => item.textContent.trim()) };
     })()`);
     assert(editorNavigation.count === 2 && editorNavigation.inComposition
-      && editorNavigation.redundantTabs === 0 && editorNavigation.collapsed
+      && editorNavigation.redundantTabs === 0 && !editorNavigation.collapsed
       && editorNavigation.label.includes('페이지 전체 설정')
-      && editorNavigation.height >= 44 && editorNavigation.hiddenByDefault
+      && !editorNavigation.hiddenByDefault
       && editorNavigation.actions[0].includes('전체 디자인')
       && editorNavigation.actions[1].includes('페이지 설정'),
-      'global settings must live in one collapsed secondary menu instead of filling the first screen: ' + JSON.stringify(editorNavigation));
+      'global settings must be visible in the persistent navigator footer: ' + JSON.stringify(editorNavigation));
 
     // Inbox remains accessible through the top workspace menu,
     // and keyboard focus must recover after the workspace transition.
@@ -1788,19 +1794,19 @@ async function run() {
       const hero = document.querySelector('#editor-block-settings-editor-hero');
       const imageInput = hero?.querySelector('.hero-image-section .image-input');
       const imageDetails = hero?.querySelector('.hero-image-adjustments');
-      const styleDetails = hero?.querySelector('.hero-editor-design');
+      const styleDetails = hero?.querySelector('.hero-editor-design-controls');
       return {
         heroTabs: hero?.querySelectorAll('.editor-tabs-v2-list').length || 0,
         title: !!hero?.querySelector('textarea[placeholder="핵심 제목을 입력하세요"]'),
         description: !!hero?.querySelector('textarea[placeholder="설명 문구를 입력하세요"]'),
         image: !!imageInput,
         imageDetailsOpen: imageDetails?.open,
-        styleDetailsOpen: styleDetails?.open,
+        styleDetailsOpen: !!styleDetails?.getClientRects().length,
         imageOptionsHidden: !imageDetails?.querySelector('.hero-image-controls')?.getClientRects().length,
-        styleOptionsHidden: !styleDetails?.querySelector('.hero-editor-design-controls')?.getClientRects().length,
+        styleOptionsHidden: !styleDetails?.getClientRects().length,
       };
     })()`);
-    assert(heroDirectFlow.heroTabs === 0 && heroDirectFlow.title && heroDirectFlow.description
+    assert(heroDirectFlow.heroTabs === 1 && heroDirectFlow.title && heroDirectFlow.description
       && heroDirectFlow.image && heroDirectFlow.imageDetailsOpen === false
       && heroDirectFlow.styleDetailsOpen === false
       && heroDirectFlow.imageOptionsHidden && heroDirectFlow.styleOptionsHidden,
@@ -1813,7 +1819,7 @@ async function run() {
     })()`);
     assert(parseInt(stageFourField.radius, 10) >= 7 && parseInt(stageFourField.radius, 10) <= 9 && parseInt(stageFourField.size, 10) >= 17,
       'stage4 common text fields must use the shared readable input style: ' + JSON.stringify(stageFourField));
-    await clickSelector(client, '#editor-block-settings-editor-hero .hero-editor-design > summary');
+    await clickSelector(client, '#editor-block-settings-editor-hero [data-editor-tab-id=design]');
     const stageFourChoice = '#editor-block-settings-editor-hero .editor-segmented-v2[aria-label="정렬"]';
     await waitForBrowser(client, `!!document.querySelector(${JSON.stringify(stageFourChoice)})`, 'stage4 named alignment control');
     assert(await evaluate(client, `document.querySelector(${JSON.stringify(stageFourChoice + ' button:nth-child(2)')})?.getAttribute('aria-pressed') === 'false'`), 'stage4 must select a previously unselected alignment');
@@ -1828,7 +1834,7 @@ async function run() {
         outline: style.outlineStyle, outlineWidth: style.outlineWidth,
         overflow: button.scrollWidth > button.clientWidth + 2 };
     })()`);
-    assert(stageFourChoiceStyle.border === '1px' && stageFourChoiceStyle.background === 'rgb(238, 240, 255)'
+    assert(stageFourChoiceStyle.border === '1px' && stageFourChoiceStyle.background === 'rgb(232, 244, 239)'
       && stageFourChoiceStyle.focused && stageFourChoiceStyle.outline === 'solid' && stageFourChoiceStyle.outlineWidth === '2px'
       && !stageFourChoiceStyle.overflow,
       'stage4 choices must have one rail, visible selection and keyboard focus: ' + JSON.stringify(stageFourChoiceStyle));
@@ -1839,10 +1845,10 @@ async function run() {
       const heroChoiceRails = await evaluate(client, `(() => {
         const inspector = document.querySelector('#editor-block-settings-editor-hero')
           ?.closest('.editor-inspector-panel');
-        const design = inspector?.querySelector('.hero-editor-design');
+        const design = inspector?.querySelector('.hero-editor-design-controls');
         const header = inspector?.querySelector('.screen-order-v2-settings-header');
         const scroller = inspector?.closest('.editor-properties-content, .editor-composition-content');
-        if (!scroller || !design || !header || !design.open) return [];
+        if (!scroller || !design || !header || !design.getClientRects().length) return [];
         scroller.scrollTop += design.getBoundingClientRect().top - scroller.getBoundingClientRect().top - header.offsetHeight - 12;
         return [...design.querySelectorAll('.editor-segmented-v2')].map(group => {
           const buttons = [...group.querySelectorAll('button')];
@@ -1860,6 +1866,7 @@ async function run() {
       await capture(client, 'desktop-hero-design-single-row-' + width);
     }
     await clickSelector(client, `${stageFourChoice} button:first-child`);
+    await clickSelector(client, '#editor-block-settings-editor-hero [data-editor-tab-id=content]');
     await clickSelector(client, '#editor-block-settings-editor-hero .hero-image-adjustments > summary');
     const stageFourRange = await evaluate(client, `(() => {
       const range = document.querySelector('#editor-block-settings-editor-hero input[type="range"]');
@@ -1977,10 +1984,10 @@ async function run() {
       && independentScroll.propertiesOverflow === 'auto'
       && independentScroll.settingsOverflow === 'visible'
       && independentScroll.outerOverflow === 'hidden'
-      && independentScroll.listHidden && independentScroll.propertiesScroll > 0
+      && !independentScroll.listHidden && independentScroll.propertiesScroll > 0
       && independentScroll.isolated && independentScroll.singleEditor
       && independentScroll.inInspector && independentScroll.footerPinned && independentScroll.outerScroll === 0,
-      'single selected task must scroll while the list is hidden without nesting widget scrollers: ' + JSON.stringify(independentScroll));
+      'selected task and visible list must scroll independently without nested widget scrollers: ' + JSON.stringify(independentScroll));
 
     // D02: the anchor moves to a native, collapsed advanced disclosure; the
     // existing anchorId must remain editable and drive the live preview anchor.
@@ -2273,18 +2280,19 @@ async function run() {
         helperCopyRemoved: !document.querySelector('.edit-workflow-hint'),
       };
     })()`);
-    assert(!stageTwoSettings.listVisible && stageTwoSettings.inInspector
+    assert(stageTwoSettings.listVisible && stageTwoSettings.inInspector
       && stageTwoSettings.activeEditors === 1 && stageTwoSettings.rowEditors === 0
       && stageTwoSettings.title === updatedHeroTitle && stageTwoSettings.headingVisible
       && stageTwoSettings.panelWidth > 0 && stageTwoSettings.panelWidth <= stageTwoSettings.inspectorWidth
-      && stageTwoSettings.inspectorVisible && !stageTwoSettings.fixedVisible
+      && stageTwoSettings.inspectorVisible && stageTwoSettings.fixedVisible
       && stageTwoSettings.helperCopyRemoved,
       'selected hero must edit in one separate settings pane without duplicating list controls: '
         + JSON.stringify(stageTwoSettings));
     const orderBeforeBack = await normalBlockOrder(client);
+    await clickSelector(client, '.editor-workbench-close-inspector');
     await showBlockList(client);
     await focusSelector(client, '#editor-block-editor-hero .screen-order-v2-title-wrap');
-    assert(await evaluate(client, `!document.querySelector('#editor-block-settings-editor-hero') && document.querySelector('.editor-composition-panel').getClientRects().length > 0`), 'list replaces selected settings without losing block order');
+    assert(await evaluate(client, `!document.querySelector('#editor-block-settings-editor-hero') && document.querySelector('.editor-composition-panel').getClientRects().length > 0`), 'closing selected settings preserves the visible list and block order');
     assert(JSON.stringify(await normalBlockOrder(client)) === JSON.stringify(orderBeforeBack), 'settings navigation must preserve block order');
 
     const stageOneList = await evaluate(client, `(() => {
@@ -2314,8 +2322,8 @@ async function run() {
       };
     })()`);
     assert(stageOneList.outerBorder === '0px' && stageOneList.outerPadding === '0px'
-      && stageOneList.gap === '0px' && stageOneList.rowBorder === '0px'
-      && stageOneList.rowRadius === '0px' && stageOneList.height >= 54 && stageOneList.height <= 82
+      && stageOneList.gap === '0px' && stageOneList.rowBorder === '1px'
+      && stageOneList.rowRadius === '9px' && stageOneList.height >= 54 && stageOneList.height <= 82
       && stageOneList.titleFitsRow && stageOneList.actionFitsRow && stageOneList.titleHeight > 0
       && stageOneList.titleWhiteSpace === 'normal'
       && stageOneList.chevrons === 0 && stageOneList.visibilityInMenu
@@ -2337,11 +2345,12 @@ async function run() {
         viewportHeight: innerHeight,
         workOverflowY: getComputedStyle(workspace).overflowY,
         quickCards: dialog.querySelectorAll('.editor-gallery-quick').length,
+        namedCards: [...dialog.querySelectorAll('.editor-gallery-quick')].filter(card => card.querySelector('.editor-gallery-quick-title')?.getClientRects().length && card.textContent.trim() === card.querySelector('.editor-gallery-quick-title').textContent.trim()).length,
         insideModal: !!catalog.closest('[aria-modal="true"]'),
       };
     })()`);
     assert(addCatalogScroll?.dialogWidth >= 440 && addCatalogScroll.dialogWidth <= 500
-      && addCatalogScroll.quickCards >= 8
+      && addCatalogScroll.quickCards >= 8 && addCatalogScroll.namedCards === addCatalogScroll.quickCards
       && addCatalogScroll.workOverflowY === 'hidden'
       && addCatalogScroll.dialogBottom <= addCatalogScroll.viewportHeight
       && addCatalogScroll.insideModal,
@@ -2369,12 +2378,13 @@ async function run() {
     await waitForBrowser(client, `!!document.querySelector('#editor-block-settings-editor-text .text-editor-flow')`, 'text settings load directly without tabs');
     // Content-first: the optional design disclosure can remember a prior open
     // state, but it must be reachable before inspecting spacing controls.
-    const textDesignSummary = '#editor-block-settings-editor-text .text-editor-design > summary';
+    const textDesignSummary = '#editor-block-settings-editor-text [data-editor-tab-id=design]';
+    const textContentTab = '#editor-block-settings-editor-text [data-editor-tab-id=content]';
     if (!(await evaluate(client,
-      `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`))) {
+      `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`))) {
       await clickSelector(client, textDesignSummary);
       await waitForBrowser(client,
-        `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`,
+        `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
         'optional text design disclosure opens from the selected inspector');
     }
     const textFlow = await evaluate(client, `(() => {
@@ -2384,9 +2394,9 @@ async function run() {
         spacingInputs: panel.querySelectorAll('.widget-spacing-controls input[type="number"]').length,
         spacingRanges: panel.querySelectorAll('.widget-spacing-controls input[type="range"]').length,
         spacingPresets: panel.querySelectorAll('.widget-spacing-controls .editor-number-presets').length,
-        designOpen: panel.querySelector('.text-editor-design').open };
+        designOpen: panel.querySelector('[data-editor-tab-id=design]').getAttribute('aria-selected') === 'true' };
     })()`);
-    assert(textFlow.tabs === 0 && textFlow.textareas === 2 && textFlow.spacingInputs === 2
+    assert(textFlow.tabs === 1 && textFlow.textareas === 0 && textFlow.spacingInputs === 2
       && textFlow.spacingRanges === 0 && textFlow.spacingPresets === 0 && textFlow.designOpen,
       'text settings must open content and exact spacing directly without duplicate controls: ' + JSON.stringify(textFlow));
     const innerSpacing = '#editor-block-settings-editor-text input[aria-label="내용 안쪽 (px)"]';
@@ -2394,7 +2404,7 @@ async function run() {
     await focusSelector(client, innerSpacing);
     await setInputValue(client, innerSpacing, '0');
     await waitForBrowser(client,
-      `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`,
+      `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
       'text styling remains expanded after changing its inner spacing');
     await focusSelector(client, outerSpacing);
     await setInputValue(client, outerSpacing, '16');
@@ -2405,25 +2415,28 @@ async function run() {
     });
     await capture(client, 'desktop-common-settings-spacing');
     const textValues = await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].map((el) => el.value)`);
+    await focusSelector(client, textContentTab);
+    await pressKeyboardKey(client, 'Space');
+    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=content]')?.getAttribute('aria-selected') === 'true'`, 'text content tab opens with keyboard');
+    assert(await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].every((el, index) => el.getClientRects().length > 0 && el.value === ${JSON.stringify(textValues)}[index])`), 'content tab restores title and body values');
     await focusSelector(client, textDesignSummary);
     await pressKeyboardKey(client, 'Space');
-    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === false`, 'text design first closes with keyboard');
-    await pressKeyboardKey(client, 'Space');
-    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`, 'text design opens with keyboard');
-    assert(await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].every((el, index) => el.getClientRects().length > 0 && el.value === ${JSON.stringify(textValues)}[index])`),
-      'opening text design must preserve visible title and body inputs');
+    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`, 'text design opens with keyboard');
+    assert(await evaluate(client, `[...document.querySelectorAll('#editor-block-settings-editor-text textarea')].every((el, index) => el.getClientRects().length === 0 && el.value === ${JSON.stringify(textValues)}[index])`),
+      'design tab must preserve mounted title and body inputs while hiding them');
     await clickSelector(client, '#editor-block-settings-editor-text .editor-segmented-v2[aria-label="형태"] button:nth-child(3)');
     await waitForBrowser(client, `document.querySelector('.phone-frame #block-editor-text')?.dataset.textLayout === 'notice'`, 'text design edits still update page preview');
     await capture(client, 'desktop-text-design-expanded');
     await clickSelector(client, '#editor-block-settings-editor-text .editor-segmented-v2[aria-label="형태"] button:nth-child(2)');
-    await focusSelector(client, textDesignSummary);
+    await focusSelector(client, textContentTab);
     await pressKeyboardKey(client, 'Space');
-    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === false`, 'text design closes without replacing content');
+    await waitForBrowser(client, `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=content]')?.getAttribute('aria-selected') === 'true'`, 'text design closes without replacing content');
     // The compact inspector hides secondary spacing while closed. Reopen it
     // before the numeric range and blur scenarios instead of focusing hidden fields.
+    await focusSelector(client, textDesignSummary);
     await pressKeyboardKey(client, 'Space');
     await waitForBrowser(client,
-      `document.querySelector('#editor-block-settings-editor-text .text-editor-design')?.open === true`,
+      `document.querySelector('#editor-block-settings-editor-text [data-editor-tab-id=design]')?.getAttribute('aria-selected') === 'true'`,
       'text spacing remains reachable after explicitly reopening design');
 
     await focusSelector(client, outerSpacing);
@@ -2441,6 +2454,7 @@ async function run() {
     await setInputValue(client, outerSpacing, '24');
     await pressKeyboardKey(client, 'Enter');
     assert(apiState.saveCount === 0, 'number and spacing changes must not publish');
+    await clickSelector(client, textContentTab);
     await clickSelector(client, '#editor-block-editor-text .screen-order-v2-action');
     await waitForBrowser(client, `!!document.querySelector('.screen-order-v2-menu')`, 'D03 text duplicate menu');
     await clickButtonByText(client, '.screen-order-v2-menu', '복제');
@@ -2482,6 +2496,10 @@ async function run() {
     assert(await evaluate(client, `!!document.querySelector('.editor-gallery-dialog input[aria-label="추가할 블록 검색"]')`),
       'the new gallery offers content-first block search');
     assert(!(await evaluate(client, `!!document.querySelector('.section-pattern-card')`)), 'block add panel must not expose recommended section cards');
+    await setInputValue(client, '.editor-gallery-search input', '사진');
+    await waitForBrowser(client, `!document.querySelector('.editor-block-gallery-all')?.hidden && [...document.querySelectorAll('.widget-group button')].some(button => button.textContent.includes('이미지'))`, 'photo alias finds the real image widget');
+    await setInputValue(client, '.editor-gallery-search input', '');
+    await waitForBrowser(client, `!document.querySelector('.editor-block-gallery-featured')?.hidden`, 'clearing search returns quick catalog');
     await clickSelector(client, '.editor-gallery-show-all');
     await waitForBrowser(client,
       `document.querySelector('.editor-block-gallery-all')?.hidden === false`,
@@ -2616,7 +2634,7 @@ async function run() {
     await openBlockSettings(client, 'editor-form');
     await waitForBrowser(client, `(() => {
       const panel = document.querySelector('#editor-block-settings-editor-form');
-      return !!panel?.querySelector('.form-editor-flow .form-title-task .form-basic-grid') && !!panel.querySelector('.form-design-detail > summary') && !panel.querySelector('[role="tablist"]');
+      return !!panel?.querySelector('.form-editor-flow .form-title-task .form-basic-grid') && !!panel.querySelector('[data-editor-tab-id=design]') && !!panel.querySelector('[role="tablist"]');
     })()`, 'D06 form direct flow exposes content and design');
     assert(apiState.saveCount === 0, 'D06 switching editor tabs must not auto-publish');
 
@@ -3262,17 +3280,19 @@ async function run() {
         phoneRight: rect(phone)?.right, phoneLeft: rect(phone)?.left, previewLeft: rect(preview)?.left,
       };
     })()`);
-    const expectedTaskWidth = Math.min(468, Math.max(402, 0.33 * desktopViewport.width));
+    const wideDesktop = desktopViewport.width >= 1280;
+    const expectedTaskWidth = wideDesktop ? Math.min(448, Math.max(352, 0.28 * desktopViewport.width)) : Math.min(468, Math.max(402, 0.33 * desktopViewport.width));
+    const expectedListWidth = wideDesktop ? Math.min(344, Math.max(264, 0.23 * desktopViewport.width)) : 0;
     assert(leftGeometry && !leftGeometry.listSpills && !leftGeometry.inspectorSpills
       && leftGeometry.inspectorInner >= 260
       && Math.abs(leftGeometry.properties - expectedTaskWidth) <= 4
-      && leftGeometry.phone >= 392 && leftGeometry.preview >= desktopViewport.width - expectedTaskWidth - 3
+      && leftGeometry.phone >= 392 && leftGeometry.preview >= desktopViewport.width - expectedTaskWidth - expectedListWidth - 3
       && leftGeometry.editorScroll === 'hidden'
       && leftGeometry.inspectorScroll === 'auto' && leftGeometry.navigatorScroll === 'auto'
       && parseFloat(leftGeometry.inspectorPadding) >= 16
-      && leftGeometry.phoneRight <= leftGeometry.propertiesLeft - 8
+      && leftGeometry.phoneLeft >= leftGeometry.propertiesRight + 2
       && leftGeometry.propertiesRight <= desktopViewport.width + 3
-      && leftGeometry.list <= 1,
+      && Math.abs(leftGeometry.list - expectedListWidth) <= 3,
       'selected properties must remain readable in their own panel without covering the real mobile canvas: '
         + JSON.stringify({ width: desktopViewport.width, leftGeometry }));
 
@@ -3314,8 +3334,8 @@ async function run() {
     assert(screenOrderShellStyle?.padding === '0px' && screenOrderShellStyle?.borderWidth === '0px'
       && screenOrderShellStyle?.borderRadius === '0px', `screen order must retain a flat shell at every desktop width: ${JSON.stringify(screenOrderShellStyle)}`);
     assert(screenOrderShellStyle?.background === 'rgba(0, 0, 0, 0)', `screen order shell must not introduce another filled card: ${JSON.stringify(screenOrderShellStyle)}`);
-    assert(screenOrderShellStyle?.rowRadius === '0px' && screenOrderShellStyle?.rowBorder === '0px', `redesigned selection rows must retain their distinct shape at narrow widths: ${JSON.stringify(screenOrderShellStyle)}`);
-    assert(screenOrderShellStyle?.addBackground === 'rgb(23, 89, 238)', `full-width block addition must retain the approved blue primary surface: ${JSON.stringify(screenOrderShellStyle)}`);
+    assert(screenOrderShellStyle?.rowRadius === (wideDesktop ? '9px' : '0px') && screenOrderShellStyle?.rowBorder === (wideDesktop ? '1px' : '0px'), `redesigned selection rows must retain their distinct shape at narrow widths: ${JSON.stringify(screenOrderShellStyle)}`);
+    assert(screenOrderShellStyle?.addBackground === 'rgb(17, 122, 102)', `full-width block addition must retain the approved green primary surface: ${JSON.stringify(screenOrderShellStyle)}`);
 
       if (desktopViewport.width === 900 || desktopViewport.width === 1024) {
         await clickSelector(client, '#editor-block-editor-form .screen-order-v2-head');
@@ -3359,12 +3379,13 @@ async function run() {
       if (desktopViewport.width === 1180) {
         await clickSelector(client, '#editor-block-editor-text .screen-order-v2-head');
         await waitForBrowser(client, `!!document.querySelector('#editor-block-settings-editor-text .text-editor-flow')`, 'narrow desktop inline text editor');
+        await clickSelector(client, '#editor-block-settings-editor-text [data-editor-tab-id=content]');
     const inlineDetailStyle = await evaluate(client, `(() => {
       const inline = document.querySelector('#editor-block-settings-editor-text');
       const anchor = inline?.querySelector('.block-editor-anchor-control');
       const label = inline?.querySelector('.editor-field-v2-label strong');
       const textarea = inline?.querySelector('.editor-field-v2 textarea');
-      const design = inline?.querySelector('.text-editor-design > summary');
+      const design = inline?.querySelector('[data-editor-tab-id=design]');
       if (!inline || !anchor || !label || !textarea || !design) return null;
       const inlineStyle = getComputedStyle(inline);
       const anchorStyle = getComputedStyle(anchor);
@@ -3865,10 +3886,10 @@ async function run() {
       && longScroll.inspectorOverflowY === 'auto'
       && longScroll.blockSettingsOverflowY === 'visible'
       && longScroll.workOverflowY === 'hidden'
-      && longScroll.navigatorScrollTop === 0 && longScroll.inspectorScrollTop > 0
+      && longScroll.navigatorScrollTop >= 240 && longScroll.inspectorScrollTop > 0
       && longScroll.independent && longScroll.insideInspector && longScroll.duplicateCount === 1
       && longScroll.footerVisible && longScroll.outerTop === 0,
-      '36-block page must keep one visible task pane and independent selected editor: '
+      '36-block page must keep a scrollable navigator and independent selected editor: '
         + JSON.stringify(longScroll));
     await capture(longPageClient, 'editor-vnext-36-blocks-1672');
     await setViewport(longPageClient, 900, 780, false);

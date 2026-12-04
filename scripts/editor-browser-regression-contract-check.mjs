@@ -144,7 +144,7 @@ assert(browserSource.includes('selected settings heading must remain visible')
   && browserSource.includes('beforeD05'),
   'selected settings must keep their heading and focus reachable on narrow desktop');
 assert(browserSource.includes('stageTwoSettings')
-  && browserSource.includes('list replaces selected settings without losing block order')
+  && browserSource.includes('closing selected settings preserves the visible list and block order')
   && browserSource.includes('unapplied code draft survives list navigation')
   && browserSource.includes('preview reselects the previous block after page options'),
   'stage 2 browser QA must preserve settings navigation, keyboard focus, staged code and preview selection');
@@ -158,7 +158,7 @@ assert(browserSource.includes("desktop editor and preview overlap")
   && browserSource.includes("laptop must keep one task column alongside its preview")
   && browserSource.includes("zoomed desktop must offer its real-page-first view")
   && browserSource.includes("desktop page settings entry")
-  && browserSource.includes("only ONE right task must be visible"),
+  && browserSource.includes("persistent widget list and selected settings must fit"),
   'desktop matrix must lock a single task pane, nonoverlapping 390px page and narrow desktop fallback');
 assert(browserSource.includes("publicVerifyCount") && browserSource.includes("saveCount === 0"), 'browser QA must verify that editing stays local until explicit publish and then verifies the public page');
 assert(browserSource.includes("{ name: 'mobile-360', width: 360") && browserSource.includes("{ name: 'mobile-390', width: 390") && browserSource.includes("{ name: 'mobile-430', width: 430"), 'browser QA must cover 360, 390, and 430 pixel mobile widths');

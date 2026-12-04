@@ -299,3 +299,29 @@ body .builder-shell .edit-layout .editor-section-v2-body {
 .block-editor-v2 .widget-editor-options > .inspector-disclosure:not([open]) > .inspector-disclosure-body {
   display: none !important;
 }
+
+/* Shared true widget tabs. Keep inactive panels mounted, never visible or focusable. */
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-panel[hidden] {
+  display: none !important;
+}
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2 {
+  padding-top: 0;
+}
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-list > button {
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  font-size: 15px !important;
+}
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-list > button[aria-selected='true'] {
+  color: #117a66 !important;
+  border-bottom-color: #117a66 !important;
+}
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-list > button:focus-visible {
+  outline: 2px solid #117a66; outline-offset: -3px;
+}
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-panel {
+  align-content: start; min-width: 0; gap: 16px;
+}
+html body #root .canvas-editor-shell [data-widget-editor='tabbed'] :is(.hero-editor-design-controls,.text-editor-design-controls,.links-editor-design,.form-design-detail) {
+  display: grid; min-width: 0; gap: 14px;
+}

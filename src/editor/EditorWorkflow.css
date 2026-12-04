@@ -1,9 +1,9 @@
 /* Beginner editor surface. One clear task and readable controls.
    Public page CSS, block data, save and publish paths are unchanged. */
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell {
-  --editor-ux-ink: #152238;
+  --editor-ux-ink: #172b29;
   --editor-ux-muted: #59677b;
-  --editor-ux-accent: #1f57d6;
+  --editor-ux-accent: #117a66;
   --editor-ux-rail: #fff;
   --editor-ux-border: #e4e9ef;
 }
@@ -48,7 +48,7 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-compo
   box-shadow: none !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-composition-heading .add-dock-compact .add-toggle:hover {
-  background: #1748b6 !important;
+  background: #0b6554 !important;
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-composition-search {
   min-height: 50px;
@@ -474,3 +474,90 @@ html body #root .canvas-editor-shell .editor-task-close { display: inline-flex; 
 html body #root .canvas-editor-shell .editor-task-close:focus-visible { outline: 2px solid #2454ff; outline-offset: -2px; }
 html body #root .canvas-editor-shell .editor-composition-title-copy { display: flex; align-items: center; width: 100%; }
 html body #root .canvas-editor-shell .editor-segmented-v2-options > button:focus { outline: 2px solid #2454ff !important; outline-offset: -2px !important; }
+
+/* Wide workbench: a readable, scan-first widget list, independent of settings. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] {
+  --editor-ui-accent: #117a66;
+  --editor-ui-active-bg: #e8f4ef;
+  --editor-ui-control-line: #dbe4e0;
+  --editor-ui-text: #172b29;
+  --editor-ui-muted: #576b66;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-heading {
+  gap: 12px !important;
+  padding: 20px 16px 12px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-heading h2 {
+  font-size: 20px !important;
+  letter-spacing: -.025em;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-total {
+  margin-left: auto; color: #576b66; font-size: 13px; font-weight: 600;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-heading .add-toggle {
+  min-height: 42px !important;
+  font-size: 14px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-search {
+  min-height: 40px; margin: 0 16px 8px !important; padding: 4px 8px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-search input {
+  font-size: 14px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-content {
+  padding: 8px 12px 20px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item {
+  min-height: 56px;
+  margin: 0 0 6px;
+  border: 1px solid #e2e8e5 !important;
+  border-radius: 9px !important;
+  background: #fff !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item:is(:hover,:focus-within) {
+  background: #f3f8f6 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-item[data-selected='true'] {
+  border-color: #117a66 !important;
+  background: #e8f4ef !important;
+  box-shadow: none !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-head {
+  min-height: 56px !important;
+  grid-template-columns: 18px minmax(0, 1fr) 32px !important;
+  gap: 6px !important;
+  padding: 6px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-title-wrap {
+  grid-template-columns: 30px minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-type-icon {
+  width: 30px !important; height: 30px !important;
+  border-radius: 7px !important; background: #e8f4ef !important; color: #117a66 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-identity-copy strong {
+  font-size: 14px !important; color: #172b29 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .screen-order-v2-identity-detail {
+  font-size: 12px !important; color: #576b66 !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-composition-footer {
+  padding: 10px 12px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-properties-content {
+  padding: 16px 20px 32px !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-page-more > summary {
+  display: none !important;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-page-more-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px; padding: 0;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] .editor-page-more-actions > .editor-page-settings-button {
+  justify-content: center; gap: 5px;
+  min-height: 42px; padding: 6px !important;
+  font-size: 12px !important; white-space: nowrap;
+  border: 1px solid #e2e8e5 !important; background: #fff !important;
+}

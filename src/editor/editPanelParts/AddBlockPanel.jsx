@@ -7,8 +7,10 @@ import { AddBlockGroupGrid } from './AddBlockGroupGrid.jsx';
 // Start with an immediately scannable set of choices. The full catalogue is
 // available on demand, without showing two competing lists at once.
 const QUICK_BLOCKS = [
-  ['hero', '첫 화면'], ['text', '글'], ['image', '사진'], ['links', '버튼'],
-  ['form', '문의 폼'], ['reservation', '예약'], ['youtube', '동영상'], ['spacer', '여백'],
+  ['hero', '첫 화면'], ['text', '글'],
+  ['image', '사진'], ['links', '버튼'],
+  ['form', '문의 폼'], ['reservation', '예약'],
+  ['youtube', '동영상'], ['spacer', '여백'],
 ];
 
 export function AddBlockPanel({ onAdd }) {
@@ -28,7 +30,7 @@ export function AddBlockPanel({ onAdd }) {
           value={query}
           onChange={(event) => { setQuery(event.target.value); if (event.target.value.trim()) setCategory('all'); }}
           aria-label="추가할 블록 검색"
-          placeholder="필요한 블록 검색"
+          placeholder="예: 사진, 버튼, 예약"
         />
       </label>
 

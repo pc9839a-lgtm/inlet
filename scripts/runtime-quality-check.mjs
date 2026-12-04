@@ -475,22 +475,36 @@ assert((advancedAnchorSettings.includes('<details className="block-editor-advanc
   'D02: advanced disclosure must retain saved anchor and copy/edit controls');
 assert(editorExpandedShellCss.includes('.block-editor-advanced-settings:not([open]) > .block-editor-advanced-body') && editorExpandedShellCss.includes('display: none !important'), 'D02: closed advanced settings must hide all anchor controls regardless of legacy CSS');
 assert(scheduleEditor.includes("import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx'") && scheduleEditor.includes('<WidgetEditorFlow') && scheduleEditor.includes("id: 'content', primary: true,"), 'ScheduleEditor must show its content directly inside its lazy chunk');
+const sharedWidgetFlow = await readFile('src/editor/ui/WidgetEditorFlow.jsx', 'utf8');
+const sharedWidgetTabs = await readFile('src/editor/ui/EditorTabs.jsx', 'utf8');
+const hasContentDesignTabs = (source) => source.includes('<WidgetEditorFlow')
+  && source.includes("id: 'content', label: '내용'")
+  && source.includes("id: 'design', label: '디자인'")
+  && source.includes('tabScope=');
+assert(sharedWidgetFlow.includes('keepMounted persistKey={tabScope}')
+  && sharedWidgetFlow.includes('keepMounted persistKey={key}')
+  && sharedWidgetFlow.includes("new Set(['style', 'design'])")
+  && sharedWidgetFlow.includes('renderOptions(extra)')
+  && sharedWidgetTabs.includes('role="tablist"')
+  && sharedWidgetTabs.includes('role="tabpanel"')
+  && sharedWidgetTabs.includes('hidden={tab.id !== activeTab.id}'),
+  'shared widget tabs must retain mounted controls with real accessible panels and functional options');
 assert(widgetStyleEditors.filter((source) => !source.includes('export default function TimerEditor')).every((source) =>
   source.includes('export default function HeroEditor')
     ? source.includes('className="hero-editor-flow editor-task-flow"')
       && source.includes('<HeroBasicSection')
       && source.includes('<HeroImageSection')
-      && source.includes('className="hero-editor-design"')
+      && source.includes('className="hero-editor-design-controls"') && hasContentDesignTabs(source)
       && source.includes('<HeroStylePanel')
       && !source.includes('<EditorTabs')
     : source.includes('export default function TextEditor')
-      ? source.includes('className="text-editor-design"') && source.includes('<TextStylePanel') && !source.includes('<EditorTabs')
+      ? source.includes('className="text-editor-design-controls"') && hasContentDesignTabs(source) && source.includes('<TextStylePanel') && !source.includes('<EditorTabs')
       : source.includes('export default function ImageEditor')
-      ? source.includes('className="image-editor-flow editor-task-flow"') && source.includes('<ImageDisplayControls') && source.includes('className="image-editor-more"') && !source.includes('<EditorTabs')
+      ? source.includes('className="image-editor-flow editor-task-flow"') && source.includes('<ImageDisplayControls') && source.includes('className="editor-task-section image-editor-more-controls"') && hasContentDesignTabs(source) && !source.includes('<EditorTabs')
       : source.includes('export default function CodeEditor')
         ? source.includes('<CodeEditorBox') && source.includes('className="code-editor-options"') && source.includes('<CodeStylePanel') && !source.includes('<EditorTabs')
         : source.includes('export default function FormEditor')
-          ? source.includes('className="form-editor-flow editor-task-flow"') && source.includes('<FormDesignSection') && !source.includes('<EditorTabs')
+          ? source.includes('className="form-editor-flow editor-task-flow"') && source.includes('<FormDesignSection') && hasContentDesignTabs(source) && !source.includes('<EditorTabs')
           : source.includes('export default function DividerEditor')
             ? source.includes('layout-editor-direct-flow') && source.includes('label="선 모양"')
               && source.includes('label="위아래 간격"') && !source.includes('<EditorTabs')
@@ -512,7 +526,7 @@ assert(widgetStyleEditors.filter((source) => !source.includes('export default fu
                     && !source.includes('<EditorTabs')
                   : source.includes('export default function LinksEditor')
                     ? source.includes('className="links-editor-v3 editor-task-flow"')
-                      && source.includes('<InspectorDisclosure label="디자인" className="links-editor-design"')
+                      && source.includes('className="links-editor-design"') && hasContentDesignTabs(source)
                       && source.includes('<LinksStylePanel') && !source.includes('<EditorTabs')
                     : source.includes('<WidgetEditorFlow') && source.includes("label: '스타일'") && !source.includes('<EditorTabs')),
   'registered editors must expose reachable style controls; bottom bar and top navigation use direct flows too');

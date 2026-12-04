@@ -1,5 +1,4 @@
 import { WidgetEditorFlow } from '../ui/WidgetEditorFlow.jsx';
-import { InspectorDisclosure } from '../ui/InspectorDisclosure.jsx';
 import { ToggleRow } from '../ui/index.js';
 import ImageBasicSection from './ImageBasicSection.jsx';
 import QuickDesignChoices from './QuickDesignChoices.jsx';
@@ -15,8 +14,11 @@ export default function ImageEditor({ s, set, block, page, blockId }) {
   const gridGallery = s.mode === 'gallery' && s.galleryLayout === 'grid';
 
   return (
-    <WidgetEditorFlow className="image-editor-flow editor-task-flow" data-editor-task="image">
-      <section className="editor-task-section image-primary-task" aria-label="사진과 설명">
+    <WidgetEditorFlow className="image-editor-flow editor-task-flow" data-editor-task="image"
+      tabScope={blockId || block?.id ? `${page?.id || 'draft'}:${blockId || block.id}:image-tabs` : ''}
+      tabs={[
+        { id: 'content', label: '내용', content:
+          <section className="editor-task-section image-primary-task" aria-label="사진과 설명">
 
       <ImageBasicSection
         s={s}
@@ -30,9 +32,9 @@ export default function ImageEditor({ s, set, block, page, blockId }) {
       <ImageCaptionSection s={s} set={set} />
 
 
-      </section>
-      <section className="editor-task-section editor-task-secondary" aria-label="사진 디자인">
-      <InspectorDisclosure label="사진 꾸미기" className="image-editor-more" bodyClassName="image-editor-more-controls" persistKey={(blockId || block?.id) ? `${page?.id || 'draft'}:${blockId || block.id}:image-design` : ''}>
+      </section> },
+        { id: 'design', label: '디자인', content:
+          <section className="editor-task-section image-editor-more-controls" aria-label="사진 디자인">
 {!gridGallery && <QuickDesignChoices
         kind="image"
         selected={imageState.display}
@@ -53,8 +55,8 @@ export default function ImageEditor({ s, set, block, page, blockId }) {
         <ToggleRow label="모서리 둥글게" checked={Boolean(s.rounded)} onChange={(value) => set({ rounded: value })} />
         <ImageGalleryDisplaySection s={s} set={set} />
         <WidgetSpacingControls s={s} set={set} padding={false} defaultMargin={12} />
-      </InspectorDisclosure>
-      </section>
-    </WidgetEditorFlow>
+      </section> },
+      ]}
+    />
   );
 }

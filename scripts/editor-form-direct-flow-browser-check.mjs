@@ -13,6 +13,8 @@ export async function checkFormDirectFlow({ client, evaluate, assert, waitForBro
     const root = document.querySelector('.form-editor-flow');
     return {
       tabs: root.querySelectorAll('[role="tablist"]').length,
+      contentVisible: !!root.querySelector('.form-title-task')?.getClientRects().length,
+      designHidden: !root.querySelector('.form-design-detail')?.getClientRects().length,
       questionCount: root.querySelectorAll('.form-question-card').length,
       expandedQuestions: root.querySelectorAll('.form-question-card.open').length,
       settingsClosed: [...root.querySelectorAll('.form-basic-detail,.form-behavior-detail')].every(el => !el.open),
@@ -22,7 +24,7 @@ export async function checkFormDirectFlow({ client, evaluate, assert, waitForBro
       headerActions: root.querySelectorAll('.form-question-head-row .icon-only').length,
     };
   })()`);
-  assert(initial.tabs === 0 && initial.questionCount === 2 && initial.expandedQuestions === 0
+  assert(initial.tabs === 1 && initial.contentVisible && initial.designHidden && initial.questionCount === 2 && initial.expandedQuestions === 0
     && initial.settingsClosed && initial.hiddenSettings && initial.addClosed && initial.hiddenAdd
     && initial.headerActions === 0, 'form overview must show editable content and compact questions without secondary controls: ' + JSON.stringify(initial));
   await setViewport(client, 1440, 960, false);
@@ -87,12 +89,12 @@ export async function checkFormDirectFlow({ client, evaluate, assert, waitForBro
   await clickPointer(client, '.form-question-card.open .form-question-actions .danger');
   await waitForBrowser(client, `document.querySelectorAll('.form-question-card').length === 2`, 'remove temporary choice question');
 
-  await focusSelector(client, '.form-design-detail > summary');
+  await focusSelector(client, '.form-editor-flow [data-editor-tab-id=design]');
   await pressKeyboardKey(client, 'Space');
-  await waitForBrowser(client, `document.querySelector('.form-design-detail')?.open`, 'keyboard opens form design');
+  await waitForBrowser(client, `document.querySelector('.form-design-detail')?.getClientRects().length > 0`, 'keyboard opens form design');
   assert(await evaluate(client, `document.querySelector('.form-basic-grid input')?.value === '상담 신청 · 변경 확인' && document.querySelectorAll('.form-design-detail [aria-expanded]').length === 0`), 'design disclosure must preserve primary fields without nested disclosure controls');
   await capture(client, 'desktop-form-design');
-  await clickPointer(client, '.form-design-detail > summary');
+  await clickPointer(client, '.form-editor-flow [data-editor-tab-id=content]');
   // One click reveals the actual success/consent fields, with no second disclosure.
   await clickPointer(client, '.form-outcome-detail > summary');
   await waitForBrowser(client, `document.querySelector('.form-outcome-detail')?.open

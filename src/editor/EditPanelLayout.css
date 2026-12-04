@@ -511,3 +511,20 @@ html body #root .builder-shell.canvas-editor-shell .work-panel {
     min-height: 0;
   }
 }
+
+/* Independent wide navigator and selected settings grid. */
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] {
+  display: grid !important;
+  grid-template-columns: var(--editor-list-width) minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-composition-panel {
+  grid-column: 1;
+  border-right: 1px solid #e4e9e7;
+  min-width: 0;
+}
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-properties-panel {
+  grid-column: 2;
+  min-width: 0;
+}

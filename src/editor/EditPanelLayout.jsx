@@ -67,19 +67,18 @@ export function EditPanelLayout({
 }) {
   const [section, setSection] = React.useState('order');
   const [fixedSearchReveal, setFixedSearchReveal] = React.useState(null);
-  // One task state, shared by desktop and compact. Closing a task never
-  // clears the selected block or the draft; no independent drawer boolean.
+  // Wide screens retain the list; narrower screens switch tasks without clearing selection.
   const [task, setTask] = React.useState('page');
   const inspectorOpen = task === 'edit';
   const compactView = task;
   // The editor's usable width can be smaller than the CSS viewport (zoom,
   // embedded windows, resized desktop panes). Never decide its layout only
   // from window.innerWidth; measure the actual available stage as well.
-  const [editorDensity, setEditorDensity] = React.useState(() => (
-    typeof window !== 'undefined' && Math.min(
-      window.innerWidth, window.visualViewport?.width || Infinity,
-    ) < 900 ? 'compact' : 'wide'
-  ));
+  const [editorDensity, setEditorDensity] = React.useState(() => {
+    const width = typeof window === 'undefined' ? 1440 : Math.min(window.innerWidth, window.visualViewport?.width || Infinity);
+    return width < 900 ? 'compact' : width < 1280 ? 'laptop' : 'wide';
+  });
+  const persistentNavigator = editorDensity === 'wide';
   // Reflow the same active task on resize. A keyboard or browser zoom
   // must never close a live editor or unmount its portaled dialog.
   React.useEffect(() => {
@@ -133,10 +132,16 @@ export function EditPanelLayout({
   // Optional list is toggled explicitly; React functional state prevents
   // stale listeners during fast page/list/edit switching.
   React.useEffect(() => {
-    const toggleBlocks = () => setTask(current => current === 'blocks' ? 'page' : 'blocks');
+    const toggleBlocks = () => {
+      if (persistentNavigator) {
+        document.querySelector('.editor-composition-heading h2')?.focus({ preventScroll: true });
+        return;
+      }
+      setTask(current => current === 'blocks' ? 'page' : 'blocks');
+    };
     window.addEventListener('pagero:editor-toggle-blocks', toggleBlocks);
     return () => window.removeEventListener('pagero:editor-toggle-blocks', toggleBlocks);
-  }, []);
+  }, [persistentNavigator]);
   const selectedBlockId = fixedBlocksProps?.openId || screenOrderListProps?.selectedId;
   // Content editing is the default; page-level options require an explicit choice.
   const showPageOptions = section === 'design' || section === 'page';
@@ -260,7 +265,10 @@ export function EditPanelLayout({
     : null;
 
   React.useEffect(() => {
-    if (selectedBlockId) setSection('order');
+    if (selectedBlockId) {
+      setSection('order');
+      if (editorDensity === 'wide') revealInspectorSelection(selectedBlockId);
+    }
     // A different selected block has a different starting context. Reusing
     // the previous block's deep scroll makes the new content appear empty.
     document.querySelector('.canvas-editor-shell .editor-properties-content')
@@ -313,11 +321,11 @@ export function EditPanelLayout({
 
   const closeTask = () => {
     const origin = document.activeElement;
-    setTask('page');
+    setTask(persistentNavigator ? 'blocks' : 'page');
     requestAnimationFrame(() => {
       const active = document.activeElement;
       if (active !== document.body && active !== origin && active?.getClientRects().length) return;
-      const target = editorDensity === 'compact'
+      const target = persistentNavigator ? '.editor-composition-heading h2' : editorDensity === 'compact'
         ? '.editor-workflow-compact-switch button:first-child'
         : '.editor-canvas-blocks-toggle';
       const button = document.querySelector(target);
@@ -328,7 +336,7 @@ export function EditPanelLayout({
     if (event.nativeEvent?.isComposing || event.keyCode === 229) return;
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     // Portal menus and galleries own their keyboard interactions.
-    if (!event.currentTarget.contains(event.target)) return;
+    if (!event.currentTarget.contains(event.target) || persistentNavigator) return;
     event.preventDefault();
     closeTask();
   };
@@ -364,7 +372,7 @@ export function EditPanelLayout({
     );
   };
   return (
-    <div className="edit-layout" data-editor-layout="separate-workbench" data-editor-experience="separate-settings" data-inspector-side="right" data-task={task} data-page-only={task === 'page' ? "true" : "false"} data-inspector-kind={showPageOptions ? 'page' : fixedSelected ? 'fixed' : 'block'} data-editor-workflow="page-first" data-inspector-open={inspectorOpen ? 'true' : 'false'} data-selected-block-type={selectedEditorType} data-editor-density={editorDensity} data-compact-view={compactView}>
+    <div className="edit-layout" data-editor-layout="separate-workbench" data-editor-experience="separate-settings" data-inspector-side="left" data-task={task} data-page-only={!persistentNavigator && task === 'page' ? "true" : "false"} data-persistent-navigator={persistentNavigator ? 'true' : 'false'} data-inspector-kind={showPageOptions ? 'page' : fixedSelected ? 'fixed' : 'block'} data-editor-workflow="page-first" data-inspector-open={inspectorOpen ? 'true' : 'false'} data-selected-block-type={selectedEditorType} data-editor-density={editorDensity} data-compact-view={compactView}>
       <div className="editor-workflow-compact-switch" role="group" aria-label="편집 작업 영역 선택">
         <button type="button" aria-pressed={compactView === 'page'} onClick={() => setTask('page')}>실제 페이지</button>
         <button type="button" aria-pressed={compactView === 'blocks'} onClick={() => setTask('blocks')}>블록 목록</button>
@@ -374,15 +382,16 @@ export function EditPanelLayout({
         id="editor-composition-panel"
         className="editor-composition-panel"
         tabIndex={-1}
-        hidden={task !== 'blocks'}
+        hidden={!persistentNavigator && task !== 'blocks'}
         aria-label="페이지 블록 목록"
         onKeyDown={closeListOnEscape}
       >
         <header className="editor-composition-heading">
           <div className="editor-composition-title-row">
             <div className="editor-composition-title-copy">
-              <h2 tabIndex={-1}>블록</h2>
-              <button type="button" className="editor-task-close" aria-label="블록 목록 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>
+              <h2 tabIndex={-1}>위젯 목록</h2>
+              <span className="editor-composition-total">{screenOrderListProps.normalBlocks.length + fixedDescriptors.length}개</span>
+              {!persistentNavigator && <button type="button" className="editor-task-close" aria-label="블록 목록 닫기" onClick={closeTask}><X size={19} aria-hidden="true" /></button>}
             </div>
           </div>
           <AddBlockDock {...addBlockDockProps} compact onAdded={() => { setSection('order'); setTask('edit'); }} />
@@ -426,11 +435,11 @@ export function EditPanelLayout({
           </FixedCompositionGroup>
         </div>
         <footer className="editor-composition-footer">
-          <details className="editor-page-more">
+          <details className="editor-page-more" open={persistentNavigator ? true : undefined}>
             <summary>
               <Settings2 size={18} aria-hidden="true" />
               페이지 전체 설정
-              {stylePanelProps?.hasPendingStyle && <span className="editor-settings-pending" aria-label="미적용 디자인 변경" />}
+              {!persistentNavigator && stylePanelProps?.hasPendingStyle && <span className="editor-settings-pending" aria-label="미적용 디자인 변경" />}
               <ChevronDown size={17} aria-hidden="true" />
             </summary>
             <div className="editor-page-more-actions">
@@ -438,6 +447,7 @@ export function EditPanelLayout({
                 aria-pressed={section === 'design'}
                 onClick={() => openPageOptions('design')}>
                 <Layers3 size={18} aria-hidden="true" /> 전체 디자인
+                {persistentNavigator && stylePanelProps?.hasPendingStyle && <span className="editor-settings-pending" aria-label="미적용 디자인 변경" />}
               </button>
               <button className="editor-page-settings-button" type="button"
                 aria-pressed={section === 'page'}

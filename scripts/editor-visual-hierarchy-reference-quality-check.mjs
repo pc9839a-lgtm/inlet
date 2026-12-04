@@ -19,11 +19,11 @@ assert(layout.includes('data-editor-layout="separate-workbench"')
   && layout.includes('data-editor-experience="separate-settings"')
   && layout.includes('className="editor-composition-panel"')
   && layout.includes('className="editor-properties-panel"')
-  && layout.includes('data-inspector-side="right"')
-  && layout.includes('<h2 tabIndex={-1}>블록</h2>')
+  && layout.includes('data-inspector-side="left"')
+  && layout.includes('<h2 tabIndex={-1}>위젯 목록</h2>')
   && layout.includes('const returnToBlocks = (event) =>')
   && layout.includes('editor-page-options-heading'),
-  'editor must show one readable task on the right and the real page on the left');
+  'editor must show the navigator and selected editor on the left of the real preview');
 assert(layout.includes('listOnly')
   && layout.includes('inspectorOpen && !showStartEditing && !fixedSelected')
   && layout.includes('inspectorOpen && fixedSelected')
@@ -42,7 +42,7 @@ assert(rowCss.includes('min-height: 55px !important;')
   'normal and pinned rows must use the same readable 55px geometry');
 assert(toggle.includes('<strong>블록 추가</strong>')
   && toggle.includes('aria-expanded={open}')
-  && dockCss.includes('background: #1759ee !important;')
+  && dockCss.includes('background: #117a66 !important;')
   && dockCss.includes('height: 52px !important;')
   && layout.includes('<AddBlockDock {...addBlockDockProps} compact onAdded=') && layout.includes("setSection('order'); setTask('edit');"),
   'accessible block creation must be a full-width action in the navigator');
@@ -56,7 +56,7 @@ assert(preview.includes('selectedBlockId={selectedBlockId}')
   && !preview.includes('PREVIEW_WIDTHS')
   && preview.includes("'--editor-preview-content-width': '390px'")
   && previewCss.includes('--editor-preview-frame-width')
-  && shell.includes('grid-template-columns: minmax(0, 1fr) var(--editor-workspace-width) !important;'),
+  && shell.includes('grid-template-columns: var(--editor-workspace-width) minmax(0, 1fr) !important;'),
   'real page preview must be a single 390px result beside the task editor');
 assert(reference.includes('verifyDesktop')
   && reference.includes('beginner-block-list-1672')
