@@ -110,7 +110,7 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
             <div className="panel-editor-heading">
               <div className="panel-page-name">
                 <h1 title={page.title}>{page.title || '제목 없는 페이지'}</h1>
-                {navigation && (wideNavigation ? <nav className="workspace-editor-nav workspace-editor-nav-inline" aria-label="작업 메뉴">{navigation}</nav> : <details className="workspace-editor-nav" ref={pageMenuRef} onKeyDown={(event) => {
+                {navigation && !wideNavigation && (<details className="workspace-editor-nav" ref={pageMenuRef} onKeyDown={(event) => {
                   if (event.key !== 'Escape') return;
                   event.preventDefault();
                   event.currentTarget.open = false;
@@ -133,6 +133,8 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
           </>
         )}
       </div>
+
+      {editorHeader && navigation && wideNavigation && <nav className="workspace-editor-nav workspace-editor-nav-inline" aria-label="작업 메뉴">{navigation}</nav>}
 
       {editorHeader && navigation && <div id="editor-header-task-tools" className="editor-header-task-tools" />}
 
@@ -181,7 +183,7 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
           />
         )}
         {!editorHeader && <button className="ghost-btn" type="button" onClick={onDashboard}>메인</button>}
-        <button className="ghost-btn panel-preview-button" type="button" onClick={onPreview} title="새 탭에서 미리보기">{editorHeader && <Eye size={18} aria-hidden="true" />}미리보기</button>
+        <button className="ghost-btn panel-preview-button" type="button" onClick={onPreview} title="새 탭에서 미리보기">{editorHeader && <Eye size={18} aria-hidden="true" />}<span className="editor-command-label">미리보기</span></button>
         <button
           className="primary-btn"
           type="button"
@@ -192,7 +194,7 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
           data-draft-state={draftState.kind}
           aria-busy={publishing}
         >
-          {editorHeader ? <Upload size={18} aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}{editorHeader ? publishState.actionLabel : publishing ? '발행 중' : publishState.tone === 'ok' && publishState.label === '발행됨' ? '발행됨' : '발행'}
+          {editorHeader ? <Upload size={18} aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}<span className="editor-command-label">{editorHeader ? publishState.actionLabel : publishing ? '발행 중' : publishState.tone === 'ok' && publishState.label === '발행됨' ? '발행됨' : '발행'}</span>
         </button>
       </div>
     </header>
