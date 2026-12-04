@@ -127,6 +127,8 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
         )}
       </div>
 
+      {editorHeader && navigation && <div id="editor-header-task-tools" className="editor-header-task-tools" />}
+
       <span id="panel-save-announce" className="panel-save-announce" role="status" aria-live="polite" aria-atomic="true">
         {statusAnnouncement}
       </span>
@@ -172,7 +174,7 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
           />
         )}
         {!editorHeader && <button className="ghost-btn" type="button" onClick={onDashboard}>메인</button>}
-        <button className="ghost-btn panel-preview-button" type="button" onClick={onPreview} title={previewUrl}>{editorHeader && <Eye size={18} aria-hidden="true" />}미리보기</button>
+        <button className="ghost-btn panel-preview-button" type="button" onClick={onPreview} title="새 탭에서 미리보기">{editorHeader && <Eye size={18} aria-hidden="true" />}미리보기</button>
         <button
           className="primary-btn"
           type="button"
