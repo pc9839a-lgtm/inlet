@@ -16,6 +16,13 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
   const backupFileInputRef = useRef(null);
   const backupMenuRef = useRef(null);
   const pageMenuRef = useRef(null);
+  const [wideNavigation, setWideNavigation] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1280px)');
+    const sync = () => setWideNavigation(media.matches);
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
 
   const closeBackupMenu = () => {
     if (backupMenuRef.current) backupMenuRef.current.open = false;
@@ -50,11 +57,11 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
     if (!editorHeader) return undefined;
     const closeOutside = (event) => {
       if (!backupMenuRef.current?.contains(event.target)) closeBackupMenu();
-      if (pageMenuRef.current && !pageMenuRef.current.contains(event.target)) pageMenuRef.current.open = false;
+      if (!wideNavigation && pageMenuRef.current && !pageMenuRef.current.contains(event.target)) pageMenuRef.current.open = false;
     };
     document.addEventListener('pointerdown', closeOutside);
     return () => document.removeEventListener('pointerdown', closeOutside);
-  }, [editorHeader]);
+  }, [editorHeader, wideNavigation]);
 
   useEffect(() => {
     syncPageEditHistoryScope(page);
@@ -103,7 +110,7 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
             <div className="panel-editor-heading">
               <div className="panel-page-name">
                 <h1 title={page.title}>{page.title || '제목 없는 페이지'}</h1>
-                {navigation && <details className="workspace-editor-nav" ref={pageMenuRef} onKeyDown={(event) => {
+                {navigation && (wideNavigation ? <nav className="workspace-editor-nav workspace-editor-nav-inline" aria-label="작업 메뉴">{navigation}</nav> : <details className="workspace-editor-nav" ref={pageMenuRef} onKeyDown={(event) => {
                   if (event.key !== 'Escape') return;
                   event.preventDefault();
                   event.currentTarget.open = false;
@@ -113,7 +120,7 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
                 }}>
                   <summary aria-label="작업 메뉴" title="편집·접수함·통계·설정"><ChevronDown size={17} aria-hidden="true" /></summary>
                   {navigation}
-                </details>}
+                </details>)}
               </div>
             </div>
           </>
