@@ -91,7 +91,7 @@ export async function checkReferenceEditor({
     'document.querySelectorAll("#editor-block-settings-editor-hero").length === 1'),
     'selected block may only mount one existing editor');
   await capture(client, 'beginner-hero-content-1672');
-  await clickPointer(client, '.editor-properties-panel .editor-task-close');
+  await clickPointer(client, '.editor-header-task-tools .editor-task-close');
   await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.inspectorOpen === "false" && !!document.querySelector(".editor-composition-panel")?.getClientRects().length', 'close editor retains the navigator');
   await showList();
   await clickPointer(client, '#editor-block-editor-hero .screen-order-v2-head');
