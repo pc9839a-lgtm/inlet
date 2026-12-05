@@ -124,13 +124,24 @@ export async function injectPageroRootSeo(url, response) {
   html = replaceOrInject(html, /<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeHtml(ROOT_DESCRIPTION)}">`);
   html = replaceOrInject(html, /<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${ROOT_CANONICAL}">`);
   html = replaceOrInject(html, /<meta\s+name=["']naver-site-verification["'][^>]*>/i, `<meta name="naver-site-verification" content="${ROOT_NAVER_VERIFICATION}">`);
-  if (!html.includes('PAGERO_ROOT_SEO_V1')) html = html.replace(/<\/head>/i, `${rootHeadTags()}\n</head>`);
+  // Replace managed social tags in the head, including reordered attributes.
+  // Preserve unrelated metadata, structured data and the existing robots policy.
+  if (!html.includes('PAGERO_ROOT_SEO_V1')) {
+    const managed = new Set(['og:type', 'og:locale', 'og:site_name', 'og:title', 'og:description', 'og:url', 'twitter:card', 'twitter:title', 'twitter:description']);
+    html = html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, (head) => {
+      const cleaned = head.replace(/<meta\b[^>]*>/gi, (tag) => {
+        const key = tag.match(/\s(?:name|property)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+        return managed.has(key) ? '' : tag;
+      });
+      return cleaned.replace(/<\/head>/i, `${rootHeadTags()}\n</head>`);
+    });
+  }
   html = enrichRootFallback(html);
 
   const headers = new Headers(response.headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('X-Pagero-Root-SEO', 'brand-entity-v1');
-  headers.delete('Content-Length');
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Content-MD5', 'Digest', 'Content-Digest']) headers.delete(name);
   return new Response(html, {
     status: response.status,
     statusText: response.statusText,
