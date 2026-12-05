@@ -6,7 +6,7 @@ const LAZY_EDITOR_ERROR_TEXT = '편집기를 불러오지 못했습니다. 블�
 export function LazyEditorBoundary({ resetKey, children }) {
   return (
     <LazyEditorErrorBoundary resetKey={resetKey}>
-      <Suspense fallback={<div className="lazy-editor-fallback" data-lazy-editor-fallback="true" aria-hidden="true" />}>
+      <Suspense fallback={<div className="lazy-editor-fallback" data-lazy-editor-fallback="true" role="status" aria-live="polite"><span>편집기 불러오는 중</span></div>}>
         {children}
       </Suspense>
     </LazyEditorErrorBoundary>
@@ -32,7 +32,7 @@ class LazyEditorErrorBoundary extends Component {
 
   render() {
     if (this.state.recovering) {
-      return <div className="lazy-editor-fallback" aria-hidden="true" />;
+      return <div className="lazy-editor-fallback" role="status">편집기 불러오는 중</div>;
     }
     if (this.state.error) {
       return (

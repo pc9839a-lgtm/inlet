@@ -90,6 +90,11 @@ export async function checkReferenceEditor({
   assert(await evaluate(client,
     'document.querySelectorAll("#editor-block-settings-editor-hero").length === 1'),
     'selected block may only mount one existing editor');
+  // The inspector container can mount before the lazy editor chunk. A capture
+  // of a blank editor is not valid visual evidence.
+  await waitForBrowser(client, '!!document.querySelector("#editor-block-settings-editor-hero [data-editor-tab-id=content]")?.getClientRects().length', 'hero content tabs actually rendered');
+  await clickPointer(client, '#editor-block-settings-editor-hero [data-editor-tab-id=content]');
+  await waitForBrowser(client, '(() => { const panel=document.querySelector("#editor-block-settings-editor-hero"); const fields=[...panel.querySelectorAll("textarea")].filter(el=>el.getClientRects().length && el.getBoundingClientRect().height>24); return fields.length>=2 && !panel.querySelector("[data-lazy-editor-fallback]"); })()', 'hero title and description actually visible before screenshot');
   await capture(client, 'beginner-hero-content-1672');
   await clickPointer(client, '.editor-header-task-tools .editor-task-close');
   await waitForBrowser(client, 'document.querySelector(".edit-layout")?.dataset.inspectorOpen === "false" && !!document.querySelector(".editor-composition-panel")?.getClientRects().length', 'close editor retains the navigator');
