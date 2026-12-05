@@ -287,8 +287,8 @@ const controlTokens = [
   '--editor-ui-compact-height: 36px;',
   '--editor-ui-touch-height: 44px;',
   '--editor-ui-control-radius: 8px;',
-  '--editor-ui-accent: #4057ed;',
-  '--editor-ui-active-bg: #eef0ff;',
+  '--editor-ui-accent: #117a66;',
+  '--editor-ui-active-bg: #e8f4ef;',
 ];
 assert(controlTokens.every(token => editPanelLayoutCss.includes(token))
   && sharedControlsCss.includes('min-height: var(--editor-ui-input-height, 42px)')
