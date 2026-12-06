@@ -46,4 +46,24 @@ const untouched = await injectPageroRootSeo(
 );
 assert.equal(untouched.headers.get('X-Pagero-Root-SEO'), null);
 
+
+const staleMetaSource = source.replace('</head>', '<meta content="Old social title" property="og:title"><meta name="twitter:description" content="Old description"><meta name="robots" content="noindex,follow"><meta property="og:image" content="https://pagero.kr/example.png"></head>');
+const staleMetaResponse = await injectPageroRootSeo(
+  new URL('https://pagero.kr/'),
+  new Response(staleMetaSource, { headers: { 'content-type': 'text/html', 'Content-Encoding': 'gzip', ETag: '"old"', 'Content-Digest': 'old', 'X-Robots-Tag': 'noindex, follow' } }),
+);
+const staleMetaHtml = await staleMetaResponse.text();
+assert.equal((staleMetaHtml.match(/property="og:title"/g) || []).length, 1);
+assert.equal((staleMetaHtml.match(/name="twitter:description"/g) || []).length, 1);
+assert.doesNotMatch(staleMetaHtml, /Old social title|Old description/);
+assert.match(staleMetaHtml, /name="robots" content="noindex,follow"/);
+assert.match(staleMetaHtml, /property="og:image"/);
+assert.equal(staleMetaResponse.headers.get('X-Robots-Tag'), 'noindex, follow');
+for (const name of ['Content-Encoding', 'ETag', 'Content-Digest']) assert.equal(staleMetaResponse.headers.get(name), null);
+
+const repeated = await injectPageroRootSeo(new URL('https://pagero.kr/'), new Response(staleMetaHtml, { headers: { 'content-type': 'text/html' } }));
+const repeatedHtml = await repeated.text();
+assert.equal((repeatedHtml.match(/PAGERO_ROOT_SEO_V1/g) || []).length, 1);
+assert.equal((repeatedHtml.match(/property="og:title"/g) || []).length, 1);
+
 console.log('Pagero root SEO validation passed');
