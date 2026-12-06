@@ -48,8 +48,8 @@
   --editor-v2-text: #101828;
   --editor-v2-muted: #667085;
   --editor-v2-line: #eaecf0;
-  --editor-v2-primary: #2563eb;
-  --editor-v2-primary-soft: #eff6ff;
+  --editor-v2-primary: var(--editor-ui-accent, #117a66);
+  --editor-v2-primary-soft: var(--editor-ui-active-bg, #e8f4ef);
   --editor-v2-danger: #dc2626;
   display: grid;
   min-width: 0;
@@ -309,11 +309,15 @@ html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-
 }
 html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-list > button {
   min-height: 44px !important;
+  flex: 1 1 0; min-width: 0;
   padding: 0 14px !important;
   font-size: 15px !important;
+  font-weight: 600 !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-list > button[aria-selected='true'] {
-  color: #117a66 !important;
+  color: #0b6554 !important;
+  background: #f1f8f4 !important;
   border-bottom-color: #117a66 !important;
 }
 html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-v2-list > button:focus-visible {
@@ -324,4 +328,19 @@ html body #root .canvas-editor-shell [data-widget-editor='tabbed'] .editor-tabs-
 }
 html body #root .canvas-editor-shell [data-widget-editor='tabbed'] :is(.hero-editor-design-controls,.text-editor-design-controls,.links-editor-design,.form-design-detail) {
   display: grid; min-width: 0; gap: 14px;
+}
+
+html body #root .canvas-editor-shell .block-editor-v2 .lazy-editor-fallback {
+  display: flex; align-items: center; min-height: 64px; gap: 10px;
+  padding: 12px; border-radius: 8px; background: #f1f5f3;
+  color: #52665f; font-size: 14px; line-height: 1.5;
+}
+html body #root .canvas-editor-shell .block-editor-v2 .lazy-editor-fallback::before {
+  content: ''; width: 16px; height: 16px; flex: 0 0 16px;
+  border: 2px solid #b9d2c7; border-top-color: #117a66; border-radius: 50%;
+  animation: editor-loading-spin .8s linear infinite;
+}
+@keyframes editor-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html body #root .canvas-editor-shell .block-editor-v2 .lazy-editor-fallback::before { animation: none; }
 }
