@@ -12,8 +12,8 @@ html body #root .builder-shell.canvas-editor-shell .edit-layout {
   --editor-ui-value-size: 17px;
   --editor-ui-row-size: 16px;
   --editor-ui-helper-size: 14px;
-  --editor-ui-text: #17233d;
-  --editor-ui-muted: #6e7990;
+  --editor-ui-text: #172b29;
+  --editor-ui-muted: #52665f;
   --editor-ui-strong: 650;
   --editor-ui-label-weight: 600;
   --editor-ui-space-1: 4px;
@@ -25,9 +25,9 @@ html body #root .builder-shell.canvas-editor-shell .edit-layout {
   --editor-ui-compact-height: 36px;
   --editor-ui-touch-height: 44px;
   --editor-ui-control-radius: 8px;
-  --editor-ui-control-line: #d7dde8;
-  --editor-ui-accent: #4057ed;
-  --editor-ui-active-bg: #eef0ff;
+  --editor-ui-control-line: #d2dfd9;
+  --editor-ui-accent: #117a66;
+  --editor-ui-active-bg: #e8f4ef;
   --editor-ui-disabled-bg: #f2f4f8;
   --editor-ui-disabled-text: #747c8c;
   display: block !important;
@@ -201,7 +201,7 @@ html body #root .canvas-editor-shell .editor-fixed-group-toggle {
 }
 html body #root .canvas-editor-shell .editor-fixed-group-toggle:hover { color: #223050; }
 html body #root .canvas-editor-shell .editor-fixed-group-toggle:focus-visible {
-  outline: 2px solid #435bef; outline-offset: 2px;
+  outline: 2px solid var(--editor-ui-accent); outline-offset: 2px;
 }
 html body #root .canvas-editor-shell .editor-fixed-group-label { flex: 1 1 auto; }
 html body #root .canvas-editor-shell .editor-fixed-group-count {
@@ -321,7 +321,7 @@ html body #root .canvas-editor-shell .editor-block-switch {
   min-width: 0;
 }
 html body #root .canvas-editor-shell .editor-block-switch-position {
-  color: #9aa3b3; font-size: 12px; font-variant-numeric: tabular-nums;
+  color: var(--editor-ui-muted); font-size: 13px; font-variant-numeric: tabular-nums;
 }
 html body #root .canvas-editor-shell .editor-block-switch-actions {
   display: flex; align-items: center; gap: 5px;
@@ -336,7 +336,7 @@ html body #root .canvas-editor-shell .editor-block-switch-actions button {
   cursor: pointer;
 }
 html body #root .canvas-editor-shell .editor-block-switch-actions button:hover:not(:disabled) {
-  background: #edf0ff; color: #3649ce;
+  background: var(--editor-ui-active-bg); color: var(--editor-ui-accent);
 }
 html body #root .canvas-editor-shell .editor-block-switch-actions button:disabled { opacity: .35; }
 html body #root .canvas-editor-shell .screen-order-v2-settings {
@@ -365,7 +365,7 @@ html body #root .canvas-editor-shell .editor-page-options-heading h2 {
   margin: 0; color: #202b43; font-size: 17px; font-weight: 750;
 }
 html body #root .canvas-editor-shell .editor-page-options-heading h2:focus-visible {
-  outline: 2px solid #435bef;
+  outline: 2px solid var(--editor-ui-accent);
   outline-offset: 3px;
 }
 html body #root .canvas-editor-shell .editor-page-options-stack .style-panel {
@@ -399,7 +399,7 @@ html body #root .canvas-editor-shell .screen-order-v2-settings .inspector-disclo
   padding: 4px 0 14px; min-width: 0;
 }
 html body #root .canvas-editor-shell :is(.editor-page-settings-button, .screen-order-v2-title-wrap, .editor-block-switch button):focus-visible {
-  outline: 2px solid #435bef; outline-offset: 2px;
+  outline: 2px solid var(--editor-ui-accent); outline-offset: 2px;
 }
 @media (max-width: 1100px) and (min-width: 900px) {
   html body #root .builder-shell.canvas-editor-shell .editor-composition-heading {
@@ -451,12 +451,12 @@ html body #root .canvas-editor-shell .editor-properties-heading {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0;
+  gap: 8px;
   flex: 0 0 auto;
-  min-height: 58px;
-  padding: 8px 22px;
-  border-bottom: 1px solid #e9edf2;
-  color: #17243a;
+  min-height: 52px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--editor-ui-control-line);
+  color: var(--editor-ui-text);
   font-size: 19px;
   font-weight: 700;
 }
@@ -471,7 +471,7 @@ html body #root .canvas-editor-shell .editor-properties-content {
   scroll-padding-top: 16px;
 }
 html body #root .canvas-editor-shell .editor-properties-content:focus-visible {
-  outline: 2px solid #2454ff;
+  outline: 2px solid var(--editor-ui-accent);
   outline-offset: -2px;
 }
 html body #root .builder-shell.canvas-editor-shell .editor-properties-content .editor-inspector-panel.editor-inline-settings {
@@ -527,4 +527,22 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .edit-layout[data-persistent-navigator='true'] > .editor-properties-panel {
   grid-column: 2;
   min-width: 0;
+}
+
+/* Selected-item commands belong to the inspector, never the page header. */
+html body #root .canvas-editor-shell .editor-inspector-tools {
+  display: flex; flex: 1 1 auto; min-width: 0; align-items: center;
+}
+html body #root .canvas-editor-shell .editor-inspector-tools .editor-selected-block-tools {
+  display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 4px; margin: 0;
+}
+html body #root .canvas-editor-shell .editor-inspector-tools .editor-block-switch { gap: 8px; flex-wrap: nowrap; }
+html body #root .canvas-editor-shell .editor-inspector-tools .editor-block-switch-actions { gap: 2px; }
+html body #root .canvas-editor-shell .editor-inspector-tools .editor-block-switch-actions button {
+  min-width: 36px; min-height: 36px; color: var(--editor-ui-text);
+}
+html body #root .canvas-editor-shell .editor-inspector-tools .editor-block-switch-actions button:disabled { opacity: .4; }
+html body #root .canvas-editor-shell .editor-properties-heading .editor-task-close {
+  flex: 0 0 40px; min-width: 40px; min-height: 40px; margin-left: 0;
+  padding: 0; color: var(--editor-ui-text); background: transparent;
 }
