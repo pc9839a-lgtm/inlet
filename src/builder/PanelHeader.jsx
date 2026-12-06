@@ -136,8 +136,6 @@ export default function PanelHeader({ page, tab, saved, saveStatus, hasUnapplied
 
       {editorHeader && navigation && wideNavigation && <nav className="workspace-editor-nav workspace-editor-nav-inline" aria-label="작업 메뉴">{navigation}</nav>}
 
-      {editorHeader && navigation && <div id="editor-header-task-tools" className="editor-header-task-tools" />}
-
       <span id="panel-save-announce" className="panel-save-announce" role="status" aria-live="polite" aria-atomic="true">
         {statusAnnouncement}
       </span>
