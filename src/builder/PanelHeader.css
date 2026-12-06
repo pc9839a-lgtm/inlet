@@ -159,14 +159,6 @@ html body #root .canvas-editor-shell .panel-actions > .panel-history-btn:disable
 @media (min-width:900px) and (max-width:1100px) { html body #root .canvas-editor-shell .panel-editor-heading { gap: 10px; } html body #root .canvas-editor-shell .panel-dashboard-button { margin-right: 16px; padding-inline: 16px !important; } html body #root .canvas-editor-shell .panel-actions { gap: 4px !important; } html body #root .canvas-editor-shell .panel-actions > .panel-preview-button, html body #root .canvas-editor-shell .panel-actions > .primary-btn { padding-inline: 10px !important; } }
 @media (max-width:899px) { html body #root .canvas-editor-shell .panel-header.editor-panel-header { height: auto !important; max-height: none !important; padding: 8px 12px !important; flex-wrap: wrap; } html body #root .canvas-editor-shell .workspace-persistent-header { height: auto; } html body #root .canvas-editor-shell .panel-dashboard-button { flex-basis: auto; width: auto !important; min-width: 0 !important; padding-inline: 4px !important; } html body #root .canvas-editor-shell .panel-editor-heading { flex-wrap: wrap; gap: 4px 12px; } }
 
-/* Wide editor commands use the existing empty header space. */
-html body #root .canvas-editor-shell .editor-header-task-tools { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 6px; }
-html body #root .canvas-editor-shell .editor-header-task-tools:empty { display: none; }
-html body #root .canvas-editor-shell .editor-header-task-tools .editor-properties-heading { display: flex; flex: 0 0 auto; min-height: 0; padding: 0 !important; border: 0 !important; background: transparent !important; gap: 4px; }
-html body #root .canvas-editor-shell .editor-header-task-tools .editor-selected-block-tools { margin: 0; order: -1; gap: 4px; }
-html body #root .canvas-editor-shell .editor-header-task-tools :is(.editor-block-switch-actions button,.screen-order-v2-action,.editor-task-close,.editor-workbench-close-inspector) { min-height: 40px !important; height: 40px !important; border: 0 !important; border-radius: 7px !important; background: transparent !important; color: #344c45 !important; }
-html body #root .canvas-editor-shell .editor-header-task-tools :is(.editor-block-switch-actions button,.screen-order-v2-action,.editor-task-close,.editor-workbench-close-inspector):hover:not(:disabled) { background: #e8f4ef !important; color: #0b6554 !important; }
-
 /* Desktop work areas are one-click commands, not a dropdown. */
 html body #root .canvas-editor-shell .workspace-editor-nav-inline > .top-tabs {
   position: static !important; display: flex !important; width: auto !important;
@@ -189,10 +181,7 @@ html body #root .canvas-editor-shell .workspace-editor-nav-inline .top-tabs butt
   html body #root .canvas-editor-shell .workspace-editor-nav-inline .top-tabs button { padding-inline: 6px !important; gap: 4px; }
   html body #root .canvas-editor-shell .panel-actions { gap: 4px !important; }
   html body #root .canvas-editor-shell .panel-actions > :is(.panel-preview-button,.primary-btn) { padding-inline: 10px !important; }
-  html body #root .canvas-editor-shell .editor-header-task-tools { gap: 2px; }
-  html body #root .canvas-editor-shell .editor-header-task-tools .editor-block-switch-actions { gap: 0; }
-  html body #root .canvas-editor-shell .editor-header-task-tools .editor-selected-block-tools { gap: 0; }
-}
+      }
 
 /* Unified editor chrome. Keep page identity, task navigation and publishing
    visually distinct; all editor commands share a single scoped palette. */
@@ -208,7 +197,7 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .panel-header
   border-bottom: 1px solid var(--header-line) !important;
   box-shadow: none !important;
 }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs button,.panel-actions > button,.panel-backup-action > summary,.editor-header-task-tools button,.workspace-editor-nav > summary) {
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs button,.panel-actions > button,.panel-backup-action > summary,.workspace-editor-nav > summary) {
   height: var(--header-control-height) !important;
   min-height: var(--header-control-height) !important;
   border-radius: var(--header-radius) !important;
@@ -249,15 +238,14 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel
   border-radius: 2px;
   background: var(--header-accent);
 }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs > button,.panel-history-btn,.panel-backup-action > summary,.editor-header-task-tools button,.workspace-editor-nav > summary):hover:not(:disabled) {
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs > button,.panel-history-btn,.panel-backup-action > summary,.workspace-editor-nav > summary):hover:not(:disabled) {
   background: var(--header-active) !important;
   color: #0b6554 !important;
 }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.panel-history-btn,.editor-header-task-tools button,.panel-backup-action > summary) {
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.panel-history-btn,.panel-backup-action > summary) {
   min-width: 36px !important;
 }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .editor-header-task-tools :is(.editor-task-close,.screen-order-v2-action,.editor-block-switch-actions button) { width: 36px !important; padding: 0 !important; margin: 0 !important; }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.panel-history-btn,.editor-header-task-tools button):disabled {
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.panel-history-btn):disabled {
   color: #a0aaa5 !important;
   opacity: 1 !important;
   cursor: not-allowed;
@@ -285,7 +273,7 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .panel-header
   outline: 2px solid var(--header-accent) !important;
   outline-offset: 2px !important;
 }
-html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs button,.panel-actions > button,.panel-backup-action > summary,.editor-header-task-tools button) > svg {
+html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header :is(.workspace-editor-nav-inline .top-tabs button,.panel-actions > button,.panel-backup-action > summary) > svg {
   width: 17px !important; height: 17px !important; flex-shrink: 0;
 }
 @media (min-width:1280px) {
@@ -293,8 +281,7 @@ html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel
   html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header > .workspace-editor-nav-inline {
     flex: 1 1 auto; display: flex; justify-content: center; align-items: center; min-width: 0;
   }
-  html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .editor-header-task-tools { border-right: 1px solid var(--header-line); padding-right: 6px; }
-}
+  }
 @media (min-width:1280px) and (max-width:1399px) {
   html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .workspace-editor-nav-inline > .top-tabs { gap: 2px !important; }
   html body #root .builder-shell.canvas-editor-shell.edit-mode-shell .editor-panel-header .workspace-editor-nav-inline .top-tabs > button { padding-inline: 5px !important; }
