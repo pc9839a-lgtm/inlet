@@ -19,7 +19,7 @@ assert.match(html, /"@type":"WebApplication"/);
 assert.match(html, /https:\/\/pagero\.kr\/life\/car\/car-inspection-period\//);
 assert.doesNotMatch(html, /https:\/\/life\.pagero\.kr\//);
 assert.equal((html.match(/PAGERO_ROOT_SEO_V1/g) || []).length, 1);
-assert.match(html, /<meta name="naver-site-verification" content="2b53120b247214ee096be40c7c15795e42a8a24c">/);
+assert.match(html, /<meta name="naver-site-verification" content="ff2bdcfc54a352475afa36bc071ec079de229373">/);
 assert.equal((html.match(/name="naver-site-verification"/g) || []).length, 1);
 
 const previouslyVerifiedSource = source.replace('</head>', '<meta name="naver-site-verification" content="old-token"></head>');
@@ -29,7 +29,7 @@ const updatedResponse = await injectPageroRootSeo(
 );
 const updatedHtml = await updatedResponse.text();
 assert.equal((updatedHtml.match(/name="naver-site-verification"/g) || []).length, 1);
-assert.match(updatedHtml, /content="2b53120b247214ee096be40c7c15795e42a8a24c"/);
+assert.match(updatedHtml, /content="ff2bdcfc54a352475afa36bc071ec079de229373"/);
 assert.doesNotMatch(updatedHtml, /content="old-token"/);
 
 const httpResponse = await injectPageroRootSeo(
