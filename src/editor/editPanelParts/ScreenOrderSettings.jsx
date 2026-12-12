@@ -18,12 +18,12 @@ export function ScreenOrderSettings({ block, identity, renderBlockEditor, action
     <div className="screen-order-v2-settings-view">
       <header className="screen-order-v2-settings-header">
         <div className="screen-order-v2-settings-title">
-          <span className="editor-inspector-kind-icon"><Icon size={17} aria-hidden="true" /></span>
+          <span className="editor-inspector-kind-icon" title={meta.label}><Icon size={17} aria-hidden="true" /></span>
           <div className="editor-inspector-selected-copy">
             {title !== meta.label && !identity?.repeated && <span className="editor-inspector-section-label editor-visually-hidden">{meta.label}</span>}
             <h2 tabIndex={-1} title={title}>{title}</h2>
           </div>
-          {isExplicitlyHidden(block) && <span className="screen-order-settings-hidden">숨김</span>}
+          {isExplicitlyHidden(block) && <span className="screen-order-settings-hidden" role="status">숨김</span>}
           {toolbarTarget ? createPortal(controls, toolbarTarget) : controls}
         </div>
       </header>

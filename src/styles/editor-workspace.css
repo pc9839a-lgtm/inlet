@@ -56,8 +56,8 @@ html body #root .canvas-editor-shell #workspace-panel-edit {
 
 /* Wide navigator and selected inspector widths. */
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout[data-persistent-navigator='true']) {
-  --editor-list-width: clamp(264px, 23vw, 344px);
-  --editor-settings-width: clamp(352px, 28vw, 448px);
+  --editor-list-width: clamp(276px, 20vw, 320px);
+  --editor-settings-width: clamp(394px, 28vw, 448px);
   --editor-workspace-width: var(--editor-list-width);
 }
 html body #root .builder-shell.canvas-editor-shell.edit-mode-shell:has(.edit-layout[data-persistent-navigator='true'][data-inspector-open='true']) {
