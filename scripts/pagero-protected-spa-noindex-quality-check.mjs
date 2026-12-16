@@ -64,6 +64,17 @@ await testRoute('/__pagero_runtime_reset?next=%2Fapp', {
   expectReset: true,
 });
 
+for (const method of ['GET', 'HEAD']) {
+  const request = new Request('https://pagero.kr/app.html?from=legacy', { method });
+  const response = await onRequest({
+    request,
+    next() { throw new Error('Legacy app should redirect before the SPA fallback'); },
+  });
+  assert(response.status === 301, 'Legacy app must return 301 on ' + method);
+  assert(response.headers.get('Location') === 'https://pagero.kr/app?from=legacy', 'Legacy app redirect must preserve the query');
+  checks += 1;
+}
+
 console.log(JSON.stringify({
   ok: true,
   check: 'pagero-protected-spa-noindex',
