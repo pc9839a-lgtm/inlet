@@ -372,6 +372,12 @@ export async function onRequest(context) {
     return Response.redirect(target.toString(), 301);
   }
 
+  if (url.hostname === 'pagero.kr' && url.pathname === '/app.html'
+      && (context.request.method === 'GET' || context.request.method === 'HEAD')) {
+    url.pathname = '/app';
+    return Response.redirect(url.toString(), 301);
+  }
+
   if (url.pathname.startsWith('/api/')) return context.next();
 
   // Standalone CallTag subscription recovery must bypass the PageRo SPA fallback
