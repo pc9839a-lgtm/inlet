@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /api
+# Let crawlers see the legacy redirect and the app shell's X-Robots-Tag.
+Allow: /app$
+Allow: /app/$
+Allow: /app.html$
 Disallow: /app
 Disallow: /dashboard
 Disallow: /account
