@@ -193,6 +193,29 @@ export function stripPlatformAdsFromCustomerPage(html = '') {
     .replace(/<script\b(?=[^>]*\bsrc\s*=\s*["']https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>\s*/gi, '');
 }
 
+function isSharedPageroSpaShell(html = '') {
+  return /<div\s+id=["']root["']\s*><\/div>/i.test(html)
+    && html.includes('PAGERO_GA4_FIRST_PARTY_ONLY');
+}
+
+// Unresolved or reserved SPA paths (e.g. embed/map), and temporarily
+// unavailable DB lookups, must not leak the shared platform publisher tag.
+// Only sanitize the identified Vite shell; real static pages keep their
+// own metadata and the LIFE proxy remains the sole owner of its ad policy.
+async function isolateSharedSpaFallback(response, existingHtml) {
+  const html = existingHtml ?? await response.clone().text();
+  if (!isSharedPageroSpaShell(html)) return response;
+  const isolated = stripPlatformAdsFromCustomerPage(html);
+  if (isolated === html) return response;
+  const headers = new Headers(response.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Content-MD5', 'Digest', 'Content-Digest']) headers.delete(name);
+  return new Response(isolated, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // Do not infer a missing page from a failed or unavailable database lookup.
 const NON_CUSTOMER_ROOTS = new Set(['about', 'contact', 'privacy', 'terms', 'guide', 'tools', 'life', 'login', 'signup', 'app', 'dashboard', 'account', 'admin', 'invite', 'api', 'assets', 'embed', 'call', 'home', 'home-v4', 'home-v5', 'home-v6', 'home-v7', 'preview', 'index', 'favicon', 'robots', 'sitemap']);
 export function canReturnMissingPublicPage(url, html) {
@@ -202,8 +225,7 @@ export function canReturnMissingPublicPage(url, html) {
   if (!slug || NON_CUSTOMER_ROOTS.has(slug.toLowerCase())) return false;
   if (['__pagero_preview','__fresh','__runtime','__runtimefix','__hardreset'].some(key => url.searchParams.has(key))) return false;
   // A real static or service page must never be mistaken for the Vite fallback.
-  return /<div\s+id=["']root["']\s*><\/div>/i.test(html)
-    && html.includes('PAGERO_GA4_FIRST_PARTY_ONLY');
+  return isSharedPageroSpaShell(html);
 }
 
 export async function injectPublicPageMeta(context, url, response) {
@@ -215,13 +237,16 @@ export async function injectPublicPageMeta(context, url, response) {
   const rootSeoResponse = await injectPageroRootSeo(url, response);
   if (rootSeoResponse.headers.get('X-Pagero-Root-SEO')) return rootSeoResponse;
 
+  // The /life/ Pages proxy applies its own editorial-only ad allowlist.
+  if (/^\/life(?:\/|$)/i.test(url.pathname)) return response;
+
   const slug = slugFromPublicPath(url.pathname);
-  if (!slug) return response;
+  if (!slug) return isolateSharedSpaFallback(response);
   const record = await loadPublicPage(context.env, slug, { distinguishMissing: true });
-  if (!record) return response;
+  if (!record) return isolateSharedSpaFallback(response);
   if (record.missing) {
     const html = await response.clone().text();
-    if (!canReturnMissingPublicPage(url, html)) return response;
+    if (!canReturnMissingPublicPage(url, html)) return isolateSharedSpaFallback(response, html);
     const headers = new Headers(response.headers);
     headers.set('X-Robots-Tag', 'noindex, follow');
     headers.set('Cache-Control', 'no-store, max-age=0');
