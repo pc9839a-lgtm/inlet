@@ -3,6 +3,7 @@ name: Deploy Cloudflare Pages
 # Production deploys automatically after a successful QA push run on main.
 # The existing exact-SHA owner-approved manual fallback remains available.
 # Every deployment rechecks the current main SHA and the completed main QA result.
+# Ads-only changes require manual adsense_only scope; existing standard releases are unchanged.
 on:
   workflow_run:
     workflows: ["QA"]
@@ -18,6 +19,14 @@ on:
         description: Type I_APPROVE_PAGERO_PRODUCTION_DEPLOY
         required: true
         type: string
+      release_scope:
+        description: Select adsense_only for the isolated no-maintenance release
+        required: true
+        type: choice
+        default: standard
+        options:
+          - standard
+          - adsense_only
 
 concurrency:
   group: inlet-cloudflare-production
@@ -111,6 +120,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.source.outputs.sha }}
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -178,7 +188,34 @@ jobs:
           PAGERO_CLOUDFLARE_AUTODEPLOY_MODE: audit
         run: node scripts/pagero-cloudflare-git-autodeploy-guard.mjs
 
+      - name: Verify active production diff and release scope
+        id: release_scope
+        env:
+          CLOUDFLARE_ACCOUNT_ID: eec4828f6c3ab1c52683f0d47767e8fc
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PAGERO_DEPLOY_TARGET_SHA: ${{ steps.source.outputs.sha }}
+          PAGERO_DEPLOY_REQUESTED_SCOPE: ${{ github.event_name == 'workflow_dispatch' && inputs.release_scope || 'standard' }}
+        run: node scripts/pagero-adsense-deploy-scope.mjs
+
+      - name: Confirm existing production secret bindings without changing them
+        if: steps.release_scope.outputs.scope == 'adsense_only'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: eec4828f6c3ab1c52683f0d47767e8fc
+        run: |
+          set -euo pipefail
+          npx wrangler pages secret list --project-name inlet > /tmp/pagero-adsense-bindings.txt 2>&1
+          for name in INLET_SESSION_SECRET_V2 INLET_CLOUDFLARE_API_TOKEN INLET_CLOUDFLARE_ACCOUNT_ID INLET_CLOUDFLARE_PAGES_PROJECT; do
+            if ! grep -Eq "(^|[^A-Za-z0-9_])${name}([^A-Za-z0-9_]|$)" /tmp/pagero-adsense-bindings.txt; then
+              echo "::error::Required binding ${name} is missing. Ads-only deployment will not create or rotate it."
+              exit 1
+            fi
+          done
+          echo "All existing required production bindings were confirmed (read only)."
+
       - name: Ensure production session secret
+        if: steps.release_scope.outputs.scope == 'standard'
         shell: bash
         run: |
           set -euo pipefail
@@ -211,6 +248,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: eec4828f6c3ab1c52683f0d47767e8fc
 
       - name: Ensure production custom-domain provider secrets
+        if: steps.release_scope.outputs.scope == 'standard'
         shell: bash
         run: |
           set -euo pipefail
@@ -238,6 +276,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: eec4828f6c3ab1c52683f0d47767e8fc
 
       - name: Rotate production save QA secret
+        if: steps.release_scope.outputs.scope == 'standard'
         shell: bash
         run: |
           set -euo pipefail
@@ -277,6 +316,16 @@ jobs:
             process.exit(1);
           }
           NODE
+
+      - name: Recheck active production deployment and release scope before upload
+        env:
+          CLOUDFLARE_ACCOUNT_ID: eec4828f6c3ab1c52683f0d47767e8fc
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PAGERO_DEPLOY_TARGET_SHA: ${{ steps.source.outputs.sha }}
+          PAGERO_DEPLOY_REQUESTED_SCOPE: ${{ steps.release_scope.outputs.scope }}
+          PAGERO_EXPECTED_DEPLOYMENT_ID: ${{ steps.release_scope.outputs.deployment_id }}
+          PAGERO_EXPECTED_DEPLOYMENT_SHA: ${{ steps.release_scope.outputs.base_sha }}
+        run: node scripts/pagero-adsense-deploy-scope.mjs
 
       - name: Deploy assets and Pages Functions
         id: cloudflare_deploy
@@ -529,9 +578,15 @@ jobs:
           include-hidden-files: true
           retention-days: 14
 
+      - name: Verify adsense-only public response isolation
+        id: adsense_public_smoke
+        if: steps.release_scope.outputs.scope == 'adsense_only' && steps.pagero_browser_smoke.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/pagero-adsense-deploy-scope.mjs verify-public
+
       - name: Verify production D1 save roundtrip
         id: production_save
-        if: steps.readiness.outcome == 'success'
+        if: steps.release_scope.outputs.scope == 'standard' && steps.readiness.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:
@@ -554,7 +609,7 @@ jobs:
 
       - name: Verify CallTag external integration CRUD
         id: calltag_external_smoke
-        if: steps.readiness.outcome == 'success'
+        if: steps.release_scope.outputs.scope == 'standard' && steps.readiness.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:
@@ -576,7 +631,7 @@ jobs:
 
       - name: Restore verified CallTag Google Play subscriptions
         id: calltag_subscription_repair
-        if: steps.readiness.outcome == 'success' && steps.cloudflare_deploy.outcome == 'success'
+        if: steps.release_scope.outputs.scope == 'standard' && steps.readiness.outcome == 'success' && steps.cloudflare_deploy.outcome == 'success'
         continue-on-error: true
         shell: bash
         run: |
@@ -597,11 +652,13 @@ jobs:
         shell: bash
         run: |
           reason="none"
+          release_scope="${{ steps.release_scope.outputs.scope }}"
           outcome="${{ steps.cloudflare_deploy.outcome }}"
           metadata_outcome="${{ steps.deployment_meta.outcome }}"
           readiness_outcome="${{ steps.readiness.outcome }}"
           asset_check_outcome="${{ steps.asset_check.outcome }}"
           pagero_browser_smoke_outcome="${{ steps.pagero_browser_smoke.outcome }}"
+          adsense_public_smoke_outcome="${{ steps.adsense_public_smoke.outcome }}"
           production_save_outcome="${{ steps.production_save.outcome }}"
           calltag_external_smoke_outcome="${{ steps.calltag_external_smoke.outcome }}"
           if [ "$outcome" != "success" ]; then
@@ -625,10 +682,13 @@ jobs:
           elif [ "$pagero_browser_smoke_outcome" != "success" ]; then
             outcome="failure"
             reason="pagero_public_browser_smoke_failed"
-          elif [ "$production_save_outcome" != "success" ]; then
+          elif [ "$release_scope" = "adsense_only" ] && [ "$adsense_public_smoke_outcome" != "success" ]; then
+            outcome="failure"
+            reason="adsense_public_isolation_failed"
+          elif [ "$release_scope" = "standard" ] && [ "$production_save_outcome" != "success" ]; then
             outcome="failure"
             reason="production_save_roundtrip_failed"
-          elif [ "$calltag_external_smoke_outcome" != "success" ]; then
+          elif [ "$release_scope" = "standard" ] && [ "$calltag_external_smoke_outcome" != "success" ]; then
             outcome="failure"
             reason="calltag_external_integration_smoke_failed"
           fi
@@ -637,6 +697,7 @@ jobs:
             echo "## Cloudflare Pages deployment"
             echo ""
             echo "Source: \`${{ steps.source.outputs.sha }}\`"
+            echo "Release scope: `$release_scope`"
             echo "Outcome: **$outcome**"
             echo "Reason: \`$reason\`"
             echo "Environment metadata: \`${metadata_outcome:-not-run}\`"
@@ -647,6 +708,7 @@ jobs:
             echo "Exact deployment readiness: \`${{ steps.readiness.outputs.exact_deployment_ready || 'unknown' }}\`"
             echo "Asset/cache graph: \`${asset_check_outcome:-not-run}\`"
             echo "PageRo production browser: \`${pagero_browser_smoke_outcome:-not-run}\`"
+            echo "AdSense public isolation: \`${adsense_public_smoke_outcome:-not-run}\`"
             echo "Production save roundtrip: \`${production_save_outcome:-not-run}\`"
             echo "CallTag external integration CRUD: \`${calltag_external_smoke_outcome:-not-run}\`"
             if [ -n "${{ steps.readiness.outputs.deployment_url }}" ]; then
@@ -655,6 +717,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail when PageRo browser, readiness, deployment, live save, or external smoke failed
-        if: steps.cloudflare_deploy.outcome != 'success' || steps.deployment_meta.outcome != 'success' || steps.readiness.outcome != 'success' || (steps.readiness.outcome == 'success' && steps.asset_check.outcome != 'success') || (steps.asset_check.outcome == 'success' && steps.pagero_browser_smoke.outcome != 'success') || (steps.readiness.outcome == 'success' && steps.production_save.outcome != 'success') || (steps.readiness.outcome == 'success' && steps.calltag_external_smoke.outcome != 'success')
+        if: steps.cloudflare_deploy.outcome != 'success' || steps.deployment_meta.outcome != 'success' || steps.readiness.outcome != 'success' || (steps.readiness.outcome == 'success' && steps.asset_check.outcome != 'success') || (steps.asset_check.outcome == 'success' && steps.pagero_browser_smoke.outcome != 'success') || (steps.release_scope.outputs.scope == 'adsense_only' && steps.adsense_public_smoke.outcome != 'success') || (steps.release_scope.outputs.scope == 'standard' && steps.readiness.outcome == 'success' && steps.production_save.outcome != 'success') || (steps.release_scope.outputs.scope == 'standard' && steps.readiness.outcome == 'success' && steps.calltag_external_smoke.outcome != 'success')
         run: exit 1
 
