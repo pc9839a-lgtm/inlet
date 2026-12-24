@@ -192,6 +192,9 @@ dead file 삭제 후 build가 통과하지 않으면 실제 사용처를 놓친 
 - GitHub Actions `Deploy Cloudflare Pages`를 `main`에서 **수동 실행**한다.
 - `expected_sha`에 **현재 main 전체 40자리 SHA**, `approval_phrase`에 `I_APPROVE_PAGERO_PRODUCTION_DEPLOY`를 입력한다.
 - workflow는 실행 시작과 실제 업로드 직전에 현재 `main` 일치를 재검증하고, **동일 SHA의 main push QA 성공**이 없으면 실패한다.
+- AdSense 셸 분리 수정은 같은 workflow의 `release_scope=adsense_only`로만 수동 배포한다. 실제 Cloudflare canonical production SHA부터 승인된 main SHA까지의 diff와 마지막 main 변경을 검사하며, AdSense 관련 변경이 감지되면 자동/standard 배포를 쓰기 작업 전에 차단한다.
+- adsense_only는 승인된 AdSense 파일과 배포 gate/QA 문서만 추가·수정할 수 있다. 범위 밖 파일, 이력 불일치, 운영 SHA 미확인·변동은 실패 처리한다. 이미 설정된 세션·도메인 provider 바인딩을 조회만 하며 secret 생성·갱신, D1 저장 왕복, CallTag 외부 CRUD·Google Play 구독 복구는 실행하지 않는다. 기존 정확한 SHA/빌드/Cloudflare Git 자동배포 검사/환경 메타데이터/공개 브라우저·readiness·asset 검사 및 동시 실행 방지는 유지한다.
+- standard는 기존 배포 동작을 그대로 유지하고, AdSense 관련 파일이 실제 운영 diff 또는 승인 SHA의 첫 부모 diff에 있으면 standard로 실행할 수 없다. 다른 서비스 변경이 섞인 diff는 adsense_only에서도 막히므로 별도 검토 후 분리해야 한다.
 - GitHub `production` environment required reviewers를 저장소 설정에서 지정해야 사람의 독립적인 승인 절차도 강제된다. 이 설정은 코드만으로 확인할 수 없다.
 - 기존 운영 배포는 이 문서/코드 PR 병합만으로 재실행하지 않는다.
 - Cloudflare Pages가 Git 연동 상태라면 자동 Production 배포가 GitHub Actions와 별개로 실행될 수 있다.
